@@ -25,8 +25,8 @@ class BatTvGeckoViewManager(
     companion object {
         private const val TAG = "BatTvGeckoManager"
 
-        const val BATTV_SHIELD_ID = "shield_v44@battv.browser"
-        const val BATTV_SHIELD_URI = "resource://android/assets/extensions/battv_shield_v44/"
+        const val BATTV_SHIELD_ID = "shield_v45@battv.browser"
+        const val BATTV_SHIELD_URI = "resource://android/assets/extensions/battv_shield_v45/"
 
         const val NATIVE_BRIDGE_NAME = "battv_bridge"
 
@@ -106,7 +106,7 @@ class BatTvGeckoViewManager(
 
         val sessionSettings = GeckoSessionSettings.Builder()
             .usePrivateMode(false)
-            .useTrackingProtection(true)
+            .useTrackingProtection(false)
             .suspendMediaWhenInactive(true)
             .userAgentMode(
                 if (isDesktopMode) GeckoSessionSettings.USER_AGENT_MODE_DESKTOP
@@ -242,6 +242,11 @@ class BatTvGeckoViewManager(
                   toolkit.telemetry.enabled: false
                   apz.overscroll.enabled: false
                   apz.allow_zooming: false
+                  ui.touch.radius.enabled: false
+                  ui.touch.radius.topmm: 0
+                  ui.touch.radius.rightmm: 0
+                  ui.touch.radius.bottommm: 0
+                  ui.touch.radius.leftmm: 0
                   dom.disable_open_during_load: true
                   dom.popup_maximum: 0
                   full-screen-api.enabled: true
