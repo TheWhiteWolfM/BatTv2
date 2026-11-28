@@ -73,10 +73,10 @@ class MainActivity : AppCompatActivity() {
 
     private const val URL_BAR_INDEX = 2
 
-    private const val BASE_CURSOR_FRAME_SPEED_PX = 6.8f
-    private const val MAX_CURSOR_FRAME_SPEED_PX = 19.5f
-    private const val BASE_SCROLL_STEP_PX = 9.0
-    private const val SHORT_TAP_GLIDE_DISTANCE_PX = 36.0
+    private const val BASE_CURSOR_FRAME_SPEED_PX = 7.4f
+    private const val MAX_CURSOR_FRAME_SPEED_PX = 21.0f
+    private const val BASE_SCROLL_STEP_PX = 9.5
+    private const val SHORT_TAP_GLIDE_DISTANCE_PX = 38.0
     private const val EDGE_SCROLL_ZONE_PX = 14f
     private const val CURSOR_AUTO_HIDE_MS = 5000L
     private const val HOVER_DISPATCH_THROTTLE_MS = 33L
@@ -259,8 +259,8 @@ class MainActivity : AppCompatActivity() {
       var keepAnimatingShortTap = false
 
       if (abs(remainingShortTapCursorX) >= 0.4f || abs(remainingShortTapCursorY) >= 0.4f) {
-        val stepX = remainingShortTapCursorX * 0.32f
-        val stepY = remainingShortTapCursorY * 0.32f
+        val stepX = remainingShortTapCursorX * 0.38f
+        val stepY = remainingShortTapCursorY * 0.38f
         remainingShortTapCursorX -= stepX
         remainingShortTapCursorY -= stepY
         cursorOverlay.moveCursorBy(stepX, stepY)
@@ -461,7 +461,12 @@ class MainActivity : AppCompatActivity() {
     mainHandler.removeCallbacks(autoHideTopBarRunnable)
     mainHandler.removeCallbacks(hideCursorRunnable)
     mainHandler.removeCallbacks(hideVideoSeekRunnable)
+    try {
+      activeMediaSession?.stop()
+    } catch (_: Exception) {}
+    sendVideoCommandToWeb("PAUSE_ALL_MEDIA", 0.0)
     geckoSession?.setActive(false)
+    geckoSession?.setFocused(false)
   }
 
   override fun onStop() {
@@ -1293,7 +1298,7 @@ class MainActivity : AppCompatActivity() {
       .setItems(extItems) { _, _ ->
         Toast.makeText(
           this,
-          "El escudo nativo v44 est\u00E1 activo y optimizado para Google TV.",
+          "El escudo nativo v46 est\u00E1 activo y optimizado para Google TV.",
           Toast.LENGTH_SHORT
         ).show()
       }
@@ -3076,25 +3081,45 @@ class MainActivity : AppCompatActivity() {
     stopSmoothDpadMovement(immediate = true)
     dismissFullscreenPromptDialog()
     mainHandler.removeCallbacksAndMessages(null)
+    try {
+      activeMediaSession?.stop()
+    } catch (_: Exception) {}
+    activeMediaSession = null
     sendVideoCommandToWeb("STOP_ALL_MEDIA", 0.0)
     try {
       geckoSession?.stop()
-      geckoSession?.loadUri("about:blank")
     } catch (_: Exception) {}
-    if (::geckoManager.isInitialized) {
-      geckoManager.closeSessionCleanly()
+
+    var exitFinalized = false
+    fun finalizeProcessShutdown() {
+      if (exitFinalized) return
+      exitFinalized = true
+      mainHandler.removeCallbacksAndMessages(null)
+      runOnUiThread {
+        try {
+          finishAndRemoveTask()
+        } catch (_: Exception) {
+          try { finish() } catch (_: Exception) {}
+        }
+        mainHandler.postDelayed({
+          try {
+            android.os.Process.killProcess(android.os.Process.myPid())
+          } catch (_: Exception) {}
+          exitProcess(0)
+        }, 60L)
+      }
     }
-    try {
-      finishAndRemoveTask()
-    } catch (_: Exception) {
-      finish()
-    }
+
+    mainHandler.postDelayed({ finalizeProcessShutdown() }, 1400L)
     mainHandler.postDelayed({
-      try {
-        android.os.Process.killProcess(android.os.Process.myPid())
-      } catch (_: Exception) {}
-      exitProcess(0)
-    }, 180L)
+      if (::geckoManager.isInitialized) {
+        geckoManager.closeSessionCleanly {
+          finalizeProcessShutdown()
+        }
+      } else {
+        finalizeProcessShutdown()
+      }
+    }, 60L)
   }
 
   private inner class VideoSeekOverlayView(context: Context) : View(context) {
