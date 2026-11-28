@@ -79,7 +79,7 @@ class MainActivity : AppCompatActivity() {
     private const val SHORT_TAP_GLIDE_DISTANCE_PX = 36.0
     private const val EDGE_SCROLL_ZONE_PX = 14f
     private const val CURSOR_AUTO_HIDE_MS = 5000L
-    private const val HOVER_DISPATCH_THROTTLE_MS = 50L
+    private const val HOVER_DISPATCH_THROTTLE_MS = 33L
     private const val DPAD_HOLD_WATCHDOG_MS = 750L
   }
 
@@ -99,6 +99,7 @@ class MainActivity : AppCompatActivity() {
     }
   )
   private val scrollPointerCoords = arrayOf(MotionEvent.PointerCoords())
+  private val mousePointerCoords = arrayOf(MotionEvent.PointerCoords())
 
   // 1. Menu, 2. Recargar, 3. Campo URL/Busqueda, 4. Favoritos, 5. Historial, 6. Boton X
   private lateinit var btnMenu: Button
@@ -154,6 +155,7 @@ class MainActivity : AppCompatActivity() {
   private var pendingSyntheticTapCount: Int = 0
   private var lastCursorInteractionUptimeMs: Long = 0L
   private var lastHoverDispatchUptimeMs: Long = 0L
+  private var hasSentHoverEnter: Boolean = false
   private var wokeCursorKeyCode: Int = 0
 
   private var hasActiveVodVideo: Boolean = false
@@ -255,6 +257,10 @@ class MainActivity : AppCompatActivity() {
         remainingShortTapCursorX -= stepX
         remainingShortTapCursorY -= stepY
         cursorOverlay.moveCursorBy(stepX, stepY)
+        if (now - lastHoverDispatchUptimeMs >= HOVER_DISPATCH_THROTTLE_MS) {
+          lastHoverDispatchUptimeMs = now
+          dispatchHoverMoveAtCursor()
+        }
         keepAnimatingShortTap = true
       } else {
         remainingShortTapCursorX = 0f
@@ -867,8 +873,7 @@ class MainActivity : AppCompatActivity() {
   }
 
   private fun enterVideoFullscreenAutomatically() {
-    val isCbSite = currentUrl.contains("chaturbate.com", ignoreCase = true)
-    applyFullScreenState(true, theaterOnly = isCbSite)
+    applyFullScreenState(true, theaterOnly = false)
     sendVideoCommandToWeb("ENTER_FULLSCREEN", 0.0)
   }
 
@@ -2823,21 +2828,53 @@ class MainActivity : AppCompatActivity() {
   }
 
   private fun dispatchHoverMoveAtCursor() {
-    val x = cursorOverlay.cursorX
-    val y = cursorOverlay.cursorY
+    val w = webContainer.width
+    val h = webContainer.height
+    if (w <= 0 || h <= 0) return
+    val x = cursorOverlay.cursorX.coerceIn(0f, max(0f, w - 1f))
+    val y = cursorOverlay.cursorY.coerceIn(0f, max(0f, h - 1f))
     val now = SystemClock.uptimeMillis()
     try {
-      val hoverEvent = MotionEvent.obtain(now, now, MotionEvent.ACTION_HOVER_MOVE, x, y, 0).apply {
-        source = InputDevice.SOURCE_MOUSE
+      mousePointerCoords[0].apply {
+        clear()
+        this.x = x
+        this.y = y
       }
-      geckoView.dispatchGenericMotionEvent(hoverEvent)
+      if (!hasSentHoverEnter) {
+        hasSentHoverEnter = true
+        val enterEvent = MotionEvent.obtain(
+          now, now, MotionEvent.ACTION_HOVER_ENTER,
+          1, scrollPointerProps, mousePointerCoords,
+          0, 0, 1f, 1f, 0, 0,
+          InputDevice.SOURCE_MOUSE, 0
+        )
+        try {
+          geckoSession?.panZoomController?.onMouseEvent(enterEvent)
+        } catch (_: Exception) {
+          geckoView.dispatchGenericMotionEvent(enterEvent)
+        }
+        enterEvent.recycle()
+      }
+      val hoverEvent = MotionEvent.obtain(
+        now, now, MotionEvent.ACTION_HOVER_MOVE,
+        1, scrollPointerProps, mousePointerCoords,
+        0, 0, 1f, 1f, 0, 0,
+        InputDevice.SOURCE_MOUSE, 0
+      )
+      try {
+        geckoSession?.panZoomController?.onMouseEvent(hoverEvent)
+      } catch (_: Exception) {
+        geckoView.dispatchGenericMotionEvent(hoverEvent)
+      }
       hoverEvent.recycle()
     } catch (_: Exception) {}
   }
 
   private fun simulateTapAtCursor() {
-    val x = cursorOverlay.cursorX
-    val y = cursorOverlay.cursorY
+    val w = webContainer.width
+    val h = webContainer.height
+    val x = if (w > 0) cursorOverlay.cursorX.coerceIn(0f, max(0f, w - 1f)) else cursorOverlay.cursorX
+    val y = if (h > 0) cursorOverlay.cursorY.coerceIn(0f, max(0f, h - 1f)) else cursorOverlay.cursorY
     val downTime = SystemClock.uptimeMillis()
     lastUserWebClickTime = downTime
     lastCursorInteractionUptimeMs = downTime
@@ -2850,19 +2887,43 @@ class MainActivity : AppCompatActivity() {
     dispatchHoverMoveAtCursor()
 
     try {
-      val downEvent = MotionEvent.obtain(downTime, downTime, MotionEvent.ACTION_DOWN, x, y, 0).apply {
-        source = InputDevice.SOURCE_TOUCHSCREEN
+      mousePointerCoords[0].apply {
+        clear()
+        this.x = x
+        this.y = y
       }
-      geckoView.dispatchTouchEvent(downEvent)
+      val downEvent = MotionEvent.obtain(
+        downTime, downTime, MotionEvent.ACTION_DOWN,
+        1, scrollPointerProps, mousePointerCoords,
+        0, MotionEvent.BUTTON_PRIMARY, 1f, 1f, 0, 0,
+        InputDevice.SOURCE_MOUSE, 0
+      )
+      try {
+        geckoSession?.panZoomController?.onMouseEvent(downEvent)
+      } catch (_: Exception) {
+        geckoView.dispatchTouchEvent(downEvent)
+      }
       downEvent.recycle()
 
       mainHandler.postDelayed({
         val upTime = SystemClock.uptimeMillis()
         try {
-          val upEvent = MotionEvent.obtain(downTime, upTime, MotionEvent.ACTION_UP, x, y, 0).apply {
-            source = InputDevice.SOURCE_TOUCHSCREEN
+          mousePointerCoords[0].apply {
+            clear()
+            this.x = x
+            this.y = y
           }
-          geckoView.dispatchTouchEvent(upEvent)
+          val upEvent = MotionEvent.obtain(
+            downTime, upTime, MotionEvent.ACTION_UP,
+            1, scrollPointerProps, mousePointerCoords,
+            0, 0, 1f, 1f, 0, 0,
+            InputDevice.SOURCE_MOUSE, 0
+          )
+          try {
+            geckoSession?.panZoomController?.onMouseEvent(upEvent)
+          } catch (_: Exception) {
+            geckoView.dispatchTouchEvent(upEvent)
+          }
           upEvent.recycle()
         } catch (_: Exception) {
         } finally {
@@ -2897,6 +2958,10 @@ class MainActivity : AppCompatActivity() {
       )
       geckoSession?.panZoomController?.onMotionEvent(scrollEvent)
       scrollEvent.recycle()
+      if (now - lastHoverDispatchUptimeMs >= HOVER_DISPATCH_THROTTLE_MS) {
+        lastHoverDispatchUptimeMs = now
+        dispatchHoverMoveAtCursor()
+      }
     } catch (_: Exception) {
       try {
         geckoSession?.panZoomController?.scrollBy(
@@ -3176,16 +3241,20 @@ class MainActivity : AppCompatActivity() {
       style = Paint.Style.STROKE
       strokeWidth = 3.5f
     }
+    private val tipDotPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+      color = Color.parseColor("#38BDF8")
+      style = Paint.Style.FILL
+    }
     private val pointerPath = Path().apply {
       val ox = 16f
       val oy = 16f
       moveTo(ox, oy)
-      lineTo(ox, oy + 26f)
-      lineTo(ox + 7.5f, oy + 20f)
-      lineTo(ox + 13f, oy + 31f)
-      lineTo(ox + 17.5f, oy + 28.5f)
-      lineTo(ox + 12f, oy + 18f)
-      lineTo(ox + 20f, oy + 18f)
+      lineTo(ox, oy + 32f)
+      lineTo(ox + 9f, oy + 24.5f)
+      lineTo(ox + 15.5f, oy + 38f)
+      lineTo(ox + 21f, oy + 35f)
+      lineTo(ox + 14.5f, oy + 22f)
+      lineTo(ox + 24f, oy + 22f)
       close()
     }
 
@@ -3234,6 +3303,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     fun hideCursorUntilMoved() {
+      hasSentHoverEnter = false
       if (!cursorVisible && visibility == GONE) return
       cursorVisible = false
       pulseRadius = 0f
@@ -3256,6 +3326,7 @@ class MainActivity : AppCompatActivity() {
       }
       canvas.drawPath(pointerPath, fillPaint)
       canvas.drawPath(pointerPath, strokePaint)
+      canvas.drawCircle(hotspotOffsetPx, hotspotOffsetPx, 2.5f, tipDotPaint)
     }
   }
 }
