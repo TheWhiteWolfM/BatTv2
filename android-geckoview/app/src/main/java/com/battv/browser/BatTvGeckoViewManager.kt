@@ -25,8 +25,8 @@ class BatTvGeckoViewManager(
     companion object {
         private const val TAG = "BatTvGeckoManager"
 
-        const val BATTV_SHIELD_ID = "shield_v45@battv.browser"
-        const val BATTV_SHIELD_URI = "resource://android/assets/extensions/battv_shield_v45/"
+        const val BATTV_SHIELD_ID = "shield_v46@battv.browser"
+        const val BATTV_SHIELD_URI = "resource://android/assets/extensions/battv_shield_v46/"
 
         const val NATIVE_BRIDGE_NAME = "battv_bridge"
 
@@ -147,11 +147,10 @@ class BatTvGeckoViewManager(
     private fun getOrCreateRuntime(appContext: Context): GeckoRuntime {
         return sharedRuntime ?: synchronized(Companion) {
             sharedRuntime ?: run {
+                val mozillaDir = File(appContext.filesDir, "mozilla")
                 try {
-                    appContext.externalCacheDir?.let { deleteDirectoryContents(it) }
-                    val mozillaDir = File(appContext.filesDir, "mozilla")
                     if (mozillaDir.exists()) {
-                        cleanDisposableGeckoDirs(mozillaDir)
+                        sanitizePrefsQuick(mozillaDir)
                     }
                 } catch (_: Exception) {}
 
@@ -176,6 +175,17 @@ class BatTvGeckoViewManager(
 
                 GeckoRuntime.create(appContext, builder.build()).also {
                     sharedRuntime = it
+                    Thread {
+                        try {
+                            appContext.externalCacheDir?.let { deleteDirectoryContents(it) }
+                            if (mozillaDir.exists()) {
+                                cleanDisposableGeckoDirs(mozillaDir, sanitizePrefs = false)
+                            }
+                        } catch (_: Exception) {}
+                    }.apply {
+                        priority = Thread.MIN_PRIORITY
+                        start()
+                    }
                 }
             }
         }
@@ -183,10 +193,9 @@ class BatTvGeckoViewManager(
 
     /**
      * Perfil optimizado para Chromecast con Google TV 1080p (1.5 GB RAM, Cortex-A35, Mali-G31 MP2):
-     * - Decodificacion por hardware forzada (MediaCodec) y salto al siguiente keyframe para directos fluidos.
-     * - Limites estrictos de memoria para evitar cierres por LMK de Android TV.
-     * - HTTP/3 desactivado y tope de conexiones moderado para no saturar CPU/Wi-Fi.
-     * - WebRender hardware + desactivacion de backdrop-filter/smoothScroll para eliminar lag de UI.
+     * - Decodificacion por hardware (MediaCodec) con reciclado seguro para no saturar ni bloquear otras apps (YouTube).
+     * - Desactivado skip-to-next-key-frame + mayor readahead para directos continuos sin minipausas.
+     * - Proceso unico de contenido y caches controlados para abrir rapido y no saturar RAM.
      */
     private fun writeHighPerformanceTvGeckoConfig(appContext: Context): File? {
         return try {
@@ -194,11 +203,11 @@ class BatTvGeckoViewManager(
             val yamlContent = """
                 prefs:
                   media.hardware-video-decoding.enabled: true
-                  media.hardware-video-decoding.force-enabled: true
+                  media.hardware-video-decoding.force-enabled: false
                   media.android-media-codec.enabled: true
                   media.android-media-codec.preferred: true
-                  media.decoder.recycle.enabled: false
-                  media.decoder.skip-to-next-key-frame.enabled: true
+                  media.decoder.recycle.enabled: true
+                  media.decoder.skip-to-next-key-frame.enabled: false
                   media.ruin-av-sync.enabled: false
                   media.av1.enabled: false
                   media.suspend-bkgnd-video.enabled: true
@@ -209,11 +218,11 @@ class BatTvGeckoViewManager(
                   media.mediasource.enabled: true
                   media.mediasource.mp4.enabled: true
                   media.mediasource.webm.enabled: true
-                  media.cache_size: 32768
-                  media.memory_cache_max_size: 16384
-                  media.memory_caches_combined_limit_kb: 32768
-                  media.cache_readahead_limit: 24
-                  media.cache_resume_threshold: 10
+                  media.cache_size: 28672
+                  media.memory_cache_max_size: 12288
+                  media.memory_caches_combined_limit_kb: 24576
+                  media.cache_readahead_limit: 40
+                  media.cache_resume_threshold: 25
                   gfx.webrender.all: true
                   gfx.webrender.software: false
                   gfx.canvas.accelerated: true
@@ -222,17 +231,19 @@ class BatTvGeckoViewManager(
                   general.smoothScroll: false
                   general.smoothScroll.msdPhysics.enabled: false
                   nglayout.initialpaint.delay: 0
+                  nglayout.initialpaint.delay_in_oopif: 0
                   browser.sessionhistory.max_total_viewers: 0
                   browser.cache.memory.enable: true
-                  browser.cache.memory.capacity: 24576
+                  browser.cache.memory.capacity: 16384
                   browser.cache.disk.enable: true
-                  browser.cache.disk.capacity: 32768
+                  browser.cache.disk.capacity: 24576
                   browser.cache.disk.smart_size.enabled: false
                   browser.cache.offline.enable: false
+                  dom.ipc.processCount: 1
                   image.decode-immediately.enabled: false
-                  image.mem.surfacecache.max_size_kb: 16384
+                  image.mem.surfacecache.max_size_kb: 12288
                   image.mem.discardable: true
-                  image.mem.min_discard_timeout_ms: 10000
+                  image.mem.min_discard_timeout_ms: 5000
                   dom.min_background_timeout_value: 1000
                   browser.safebrowsing.malware.enabled: false
                   browser.safebrowsing.phishing.enabled: false
@@ -260,10 +271,14 @@ class BatTvGeckoViewManager(
                   full-screen-api.warning.delay: -1
                   full-screen-api.warning.timeout: 0
                   network.http.http3.enable: false
-                  network.http.max-connections: 48
-                  network.http.max-persistent-connections-per-server: 6
+                  network.http.max-connections: 64
+                  network.http.max-persistent-connections-per-server: 8
+                  network.http.pacing.requests.enabled: false
                   network.http.sendRefererHeader: 2
                   network.dns.disablePrefetch: false
+                  network.dnsCacheEntries: 256
+                  network.dnsCacheExpiration: 1800
+                  network.predictor.enabled: false
                   network.cookie.cookieBehavior: 0
                   network.cookie.sameSite.laxByDefault: false
                   network.cookie.sameSite.noneRequiresSecure: false
@@ -468,7 +483,43 @@ class BatTvGeckoViewManager(
         }.start()
     }
 
-    private fun cleanDisposableGeckoDirs(dir: File): Long {
+    private fun sanitizePrefsFile(prefsFile: File) {
+        try {
+            val sanitized = prefsFile.readLines().filterNot { line ->
+                line.contains("dom.ipc.processCount") ||
+                    line.contains("layers.acceleration") ||
+                    line.contains("network.http.http3") ||
+                    line.contains("network.http.max-connections") ||
+                    line.contains("browser.cache.disk.enable") ||
+                    line.contains("browser.cache.memory.capacity") ||
+                    line.contains("media.cache_resume_threshold") ||
+                    line.contains("media.cache_readahead_limit") ||
+                    line.contains("media.decoder.recycle") ||
+                    line.contains("force-enabled") ||
+                    line.contains("skip-to-next-key-frame") ||
+                    line.contains("places.history.enabled") ||
+                    line.contains("browser.chrome.site_icons") ||
+                    line.contains("browser.chrome.favicons") ||
+                    line.contains("network.cookie.cookieBehavior") ||
+                    line.contains("media.hls.enabled")
+            }
+            prefsFile.writeText(sanitized.joinToString("\n") + "\n")
+        } catch (_: Exception) {}
+    }
+
+    private fun sanitizePrefsQuick(mozillaDir: File, depth: Int = 0) {
+        if (depth > 2) return
+        val children = mozillaDir.listFiles() ?: return
+        for (child in children) {
+            if (child.isFile && child.name == "prefs.js") {
+                sanitizePrefsFile(child)
+            } else if (child.isDirectory && child.name != "extensions" && !GECKO_DISPOSABLE_CACHE_DIRS.contains(child.name)) {
+                sanitizePrefsQuick(child, depth + 1)
+            }
+        }
+    }
+
+    private fun cleanDisposableGeckoDirs(dir: File, sanitizePrefs: Boolean = true): Long {
         var bytes = 0L
         val children = dir.listFiles() ?: return 0L
         for (child in children) {
@@ -483,26 +534,10 @@ class BatTvGeckoViewManager(
                         tempDir.deleteRecursively()
                     }
                 } else if (child.name != "extensions") {
-                    bytes += cleanDisposableGeckoDirs(child)
+                    bytes += cleanDisposableGeckoDirs(child, sanitizePrefs)
                 }
-            } else if (child.isFile && child.name == "prefs.js") {
-                try {
-                    val sanitized = child.readLines().filterNot { line ->
-                        line.contains("dom.ipc.processCount") ||
-                            line.contains("layers.acceleration") ||
-                            line.contains("network.http.http3") ||
-                            line.contains("network.http.max-connections") ||
-                            line.contains("browser.cache.disk.enable") ||
-                            line.contains("media.cache_resume_threshold") ||
-                            line.contains("skip-to-next-key-frame") ||
-                            line.contains("places.history.enabled") ||
-                            line.contains("browser.chrome.site_icons") ||
-                            line.contains("browser.chrome.favicons") ||
-                            line.contains("network.cookie.cookieBehavior") ||
-                            line.contains("media.hls.enabled")
-                    }
-                    child.writeText(sanitized.joinToString("\n") + "\n")
-                } catch (_: Exception) {}
+            } else if (sanitizePrefs && child.isFile && child.name == "prefs.js") {
+                sanitizePrefsFile(child)
             }
         }
         return bytes
@@ -530,25 +565,33 @@ class BatTvGeckoViewManager(
         return total
     }
 
-    fun closeSessionCleanly() {
+    fun closeSessionCleanly(onShutdownComplete: (() -> Unit)? = null) {
+        try {
+            geckoView.releaseSession()
+        } catch (_: Exception) {}
         try {
             if (::session.isInitialized) {
                 session.stop()
                 session.setActive(false)
+                session.setFocused(false)
                 session.close()
             }
         } catch (_: Exception) {}
         try {
-            val mozillaDir = File(context.filesDir, "mozilla")
-            if (mozillaDir.exists()) {
-                cleanDisposableGeckoDirs(mozillaDir)
-            }
-        } catch (_: Exception) {}
-        try {
             if (::runtime.isInitialized) {
-                runtime.shutdown()
+                val rt = runtime
                 sharedRuntime = null
+                if (onShutdownComplete != null) {
+                    rt.delegate = GeckoRuntime.Delegate {
+                        onShutdownComplete()
+                    }
+                }
+                rt.shutdown()
+            } else {
+                onShutdownComplete?.invoke()
             }
-        } catch (_: Exception) {}
+        } catch (_: Exception) {
+            onShutdownComplete?.invoke()
+        }
     }
 }
