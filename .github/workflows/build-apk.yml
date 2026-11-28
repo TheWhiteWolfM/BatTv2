@@ -58,11 +58,11 @@ jobs:
           -keep class com.battv.browser.** { *; }
           EOF_PROGUARD
 
-      - name: Generar Motor Nativo Ultraligero v45 (Chaturbate Fullscreen, OnlyJerk Players y Precision Mouse/Hover)
+      - name: Generar Motor Nativo Ultraligero v46 (OnlyJerk Players, Chaturbate Fullscreen/Directos y Chromecast Codec Clean)
         run: |
           set -e
           EXT_BASE="android-geckoview/app/src/main/assets/extensions"
-          SHIELD_DIR="$EXT_BASE/battv_shield_v45"
+          SHIELD_DIR="$EXT_BASE/battv_shield_v46"
           rm -rf "$EXT_BASE"
           mkdir -p "$SHIELD_DIR"
 
@@ -84,11 +84,11 @@ jobs:
           {
             "manifest_version": 2,
             "name": "Bat TV Native Shield & Cinema 60FPS Engine",
-            "version": "45.0.0",
+            "version": "46.0.0",
             "description": "Motor optimizado para Google TV 1080p: directos fluidos, clics limpios en reproductores, pantalla completa estable y bloqueo anti-ads.",
             "browser_specific_settings": {
               "gecko": {
-                "id": "shield_v45@battv.browser",
+                "id": "shield_v46@battv.browser",
                 "strict_min_version": "115.0"
               }
             },
@@ -367,7 +367,7 @@ jobs:
                                            docHost.indexOf("onlyjerk.") !== -1;
 
                     if (isHostInSet(reqHost, BLOCKED_AD_DOMAINS) || AD_SCRIPT_REGEX.test(rawUrl) || VAST_PREROLL_REGEX.test(rawUrl)) {
-                      if (details.frameId > 0 && details.type === "script" && NOOP_JS_URL) {
+                      if (details.type === "script" && NOOP_JS_URL) {
                         return { redirectUrl: NOOP_JS_URL };
                       }
                       return { cancel: true };
@@ -387,7 +387,7 @@ jobs:
 
                       if (!isSameSite) {
                         if (!isHostInSet(reqHost, ALLOWED_TECH_CDNS) && THIRD_PARTY_PUSH_REGEX.test(rawUrl)) {
-                          if (details.frameId > 0 && details.type === "script" && NOOP_JS_URL) {
+                          if (details.type === "script" && NOOP_JS_URL) {
                             return { redirectUrl: NOOP_JS_URL };
                           }
                           return { cancel: true };
@@ -592,6 +592,20 @@ jobs:
                     box-shadow: none !important;
                     text-shadow: none !important;
                   }
+                  html.__battv_lock_scroll .bio-container,
+                  html.__battv_lock_scroll #tabs_content_container,
+                  html.__battv_lock_scroll #footer,
+                  html.__battv_lock_scroll .footer,
+                  html.__battv_lock_scroll #header,
+                  html.__battv_lock_scroll .nav-bar,
+                  html.__battv_lock_scroll .room-list {
+                    display: none !important;
+                  }
+                  html.__battv_lock_scroll .msg-list-wrapper,
+                  html.__battv_lock_scroll [data-testid="chat-message-list"] {
+                    visibility: hidden !important;
+                    pointer-events: none !important;
+                  }
                   ` : `
                   html.__battv_lock_scroll .chat-holder,
                   html.__battv_lock_scroll .chat-box,
@@ -673,8 +687,8 @@ jobs:
                     background: #000 !important;
                     box-sizing: border-box !important;
                   }
-                  .__battv_player_fill_frame > div,
-                  .__battv_player_fill_frame .video-js {
+                  .__battv_player_fill_frame .video-js,
+                  .__battv_player_fill_frame .vjs-tech {
                     width: 100% !important;
                     height: 100% !important;
                     max-width: 100vw !important;
@@ -713,16 +727,23 @@ jobs:
                       const SAFE_1080P_MEM_OPTS = {
                         enableWorker: true,
                         lowLatencyMode: false,
-                        backBufferLength: 4,
-                        maxBufferLength: 12,
-                        maxMaxBufferLength: 20,
-                        maxBufferSize: 20000000,
-                        liveSyncDurationCount: 3,
-                        liveMaxLatencyDurationCount: 6,
+                        backBufferLength: 2,
+                        maxBufferLength: 20,
+                        maxMaxBufferLength: 32,
+                        maxBufferSize: 28000000,
+                        maxBufferHole: 0.5,
+                        highBufferWatchdogPeriod: 1,
+                        nudgeOffset: 0.25,
+                        nudgeMaxRetry: 10,
+                        liveSyncDurationCount: 4,
+                        liveMaxLatencyDurationCount: 10,
+                        abrEwmaDefaultEstimate: 5000000,
+                        abrBandWidthFactor: 0.85,
+                        abrBandWidthUpFactor: 0.6,
                         capLevelToPlayerSize: true,
                         startFragPrefetch: true,
-                        fragLoadingMaxRetry: 8,
-                        manifestLoadingMaxRetry: 8
+                        fragLoadingMaxRetry: 10,
+                        manifestLoadingMaxRetry: 10
                       };
 
                       function patchHlsMemoryOnly(HlsCtor) {
@@ -875,14 +896,32 @@ jobs:
 
                       window.addEventListener("error", function(e) {
                         if (e && e.target && e.target.tagName === "SCRIPT") {
-                          e.stopPropagation();
-                          e.stopImmediatePropagation();
-                          e.preventDefault();
                           if (typeof e.target.onload === "function") {
                             try { e.target.onload(new Event("load")); } catch (_) {}
                           }
                         }
                       }, true);
+
+                      if (${isOnlyJerk ? "true" : "false"}) {
+                        const wakeOnlyJerkScripts = function() {
+                          try {
+                            if (typeof window.litespeed_load_delayed_js_force === "function") {
+                              window.litespeed_load_delayed_js_force();
+                            } else if (document.querySelector('script[type="litespeed/javascript"]')) {
+                              window.dispatchEvent(new Event("mouseover"));
+                            }
+                          } catch (_) {}
+                        };
+                        if (document.readyState === "loading") {
+                          document.addEventListener("DOMContentLoaded", function() {
+                            setTimeout(wakeOnlyJerkScripts, 40);
+                            setTimeout(wakeOnlyJerkScripts, 260);
+                          }, { once: true });
+                        } else {
+                          setTimeout(wakeOnlyJerkScripts, 40);
+                          setTimeout(wakeOnlyJerkScripts, 260);
+                        }
+                      }
 
                       const origAttachShadow = Element.prototype.attachShadow;
                       if (origAttachShadow) {
@@ -1762,6 +1801,75 @@ jobs:
               } catch (_) {}
             }
 
+            function decodeOnlyJerkEncUrl(enc) {
+              if (!enc) return "";
+              try {
+                let url = atob(enc).trim();
+                if (url.startsWith("//")) url = window.location.protocol + url;
+                return url;
+              } catch (_) {
+                return "";
+              }
+            }
+
+            let onlyJerkFallbackScheduled = false;
+            function ensureOnlyJerkPlayersFallback() {
+              if (!isOnlyJerk || !document.body) return;
+              try {
+                const wraps = document.querySelectorAll(".player-wrap");
+                const btns = document.querySelectorAll(".player-btn");
+                if (wraps.length === 0 && btns.length === 0) return;
+
+                for (let i = 0; i < wraps.length; i++) {
+                  const w = wraps[i];
+                  const visible = w.style.display !== "none" && window.getComputedStyle(w).display !== "none";
+                  if (!visible) continue;
+                  const f = w.querySelector("iframe[data-enc]");
+                  if (f) {
+                    const curSrc = (f.getAttribute("src") || "").trim();
+                    if (!curSrc || curSrc === "about:blank") {
+                      const decoded = decodeOnlyJerkEncUrl(f.getAttribute("data-enc"));
+                      if (decoded.startsWith("http")) {
+                        f.setAttribute("src", decoded);
+                      }
+                    }
+                  }
+                }
+
+                for (let b = 0; b < btns.length; b++) {
+                  const btn = btns[b];
+                  if (btn.dataset.battvOjBound === "1") continue;
+                  btn.dataset.battvOjBound = "1";
+                  btn.addEventListener("click", function () {
+                    const num = btn.getAttribute("data-player");
+                    if (!num) return;
+                    setTimeout(function () {
+                      const targetWrap = document.getElementById("player-wrap-" + num);
+                      if (!targetWrap) return;
+                      const visibleAlready = targetWrap.style.display !== "none" && window.getComputedStyle(targetWrap).display !== "none";
+                      if (!visibleAlready) {
+                        for (let j = 0; j < wraps.length; j++) wraps[j].style.display = "none";
+                        targetWrap.style.display = "block";
+                        for (let k = 0; k < btns.length; k++) {
+                          btns[k].classList.toggle("active", btns[k].getAttribute("data-player") === num);
+                        }
+                      }
+                      const f = document.getElementById("player-" + num) || targetWrap.querySelector("iframe[data-enc]");
+                      if (f) {
+                        const curSrc = (f.getAttribute("src") || "").trim();
+                        if (!curSrc || curSrc === "about:blank") {
+                          const decoded = decodeOnlyJerkEncUrl(f.getAttribute("data-enc"));
+                          if (decoded.startsWith("http")) {
+                            f.setAttribute("src", decoded);
+                          }
+                        }
+                      }
+                    }, 90);
+                  });
+                }
+              } catch (_) {}
+            }
+
             function enableIframeFullscreenAndEagerLoad() {
               try {
                 const iframes = document.getElementsByTagName("iframe");
@@ -1795,6 +1903,10 @@ jobs:
                   if (!allow.includes("fullscreen")) {
                     f.setAttribute("allow", (allow ? allow + "; " : "") + "fullscreen *; autoplay *; encrypted-media *");
                   }
+                }
+                if (isOnlyJerk && !onlyJerkFallbackScheduled) {
+                  onlyJerkFallbackScheduled = true;
+                  setTimeout(ensureOnlyJerkPlayersFallback, 550);
                 }
                 if (isDoramaTopSite) {
                   flattenPlayerWrapperForTv();
@@ -2054,9 +2166,9 @@ jobs:
             function getChaturbatePlayerRoot(v) {
               if (!v) return null;
               const direct = v.closest(
-                ".video-js, #hls_video_player, [data-testid='video-player'], [data-testid='player-container'], #theater_mode_video"
+                "#chat-player, #TheaterModePlayer, .video-js, #hls_video_player, [data-testid='video-player'], [data-testid='player-container'], #theater_mode_video"
               );
-              if (direct && direct.querySelector("button, [role='button'], .vjs-control-bar")) {
+              if (direct && direct.querySelector("button, [role='button'], .vjs-control-bar, #full-screen-icon, img[src*='expand-1'], img[src*='contract-1']")) {
                 return direct;
               }
               let best = v.parentElement || v;
@@ -2066,7 +2178,7 @@ jobs:
                 const isForbidden = (curr.matches && curr.matches("#header, header, nav, .nav-bar, .chat-holder, .chat-box, #chat, .bio-container, .room-list, main")) ||
                   (curr.querySelector && curr.querySelector("#header, .nav-bar, .chat-holder, .chat-box, #chat, .msg-list-wrapper, [data-testid='chat-tab-content'], .bio-container, .room-list"));
                 if (isForbidden) break;
-                if (curr.querySelector && curr.querySelector("button, [role='button'], input[type='range'], .vjs-control-bar, svg")) {
+                if (curr.querySelector && curr.querySelector("button, [role='button'], input[type='range'], .vjs-control-bar, #full-screen-icon, img[src*='expand-1'], svg")) {
                   best = curr;
                 }
                 curr = curr.parentElement;
@@ -2144,12 +2256,46 @@ jobs:
               return false;
             }
 
+            function findChaturbateFullscreenButton(root, wantExit) {
+              if (!isChaturbate) return null;
+              const scope = root || document;
+              try {
+                if (!wantExit) {
+                  const iconEl = scope.querySelector("#full-screen-icon") || document.getElementById("full-screen-icon");
+                  if (iconEl) {
+                    const cs = window.getComputedStyle(iconEl);
+                    if (cs.display !== "none" && cs.visibility !== "hidden") {
+                      return iconEl;
+                    }
+                  }
+                }
+                const imgPattern = wantExit ? "img[src*='contract-1']" : "img[src*='expand-1']";
+                const imgs = scope.querySelectorAll(imgPattern);
+                for (let i = 0; i < imgs.length; i++) {
+                  const img = imgs[i];
+                  const csImg = window.getComputedStyle(img);
+                  if (csImg.display === "none" || csImg.visibility === "hidden") continue;
+                  const clickTarget = img.closest("button, a, [role='button']") ||
+                    (img.parentElement && !img.parentElement.querySelector("video") ? img.parentElement : img);
+                  const csTgt = window.getComputedStyle(clickTarget);
+                  if (csTgt.display !== "none" && csTgt.visibility !== "hidden") {
+                    return clickTarget;
+                  }
+                }
+              } catch (_) {}
+              return null;
+            }
+
             function findPlayerFullscreenButtonInScope(root) {
               const scope = root || document;
+              if (isChaturbate) {
+                const cbFs = findChaturbateFullscreenButton(scope, false);
+                if (cbFs) return cbFs;
+              }
               const selector =
                 ".vjs-fullscreen-control, .jw-icon-fullscreen, [data-plyr='fullscreen'], " +
                 ".art-icon-fullscreen, .fp-fullscreen, .dplayer-full-icon, .fluid_control_fullscreen, " +
-                "[data-testid='fullscreen-button'], [data-testid*='fullscreen' i], " +
+                "#full-screen-icon, [data-testid='fullscreen-button'], [data-testid*='fullscreen' i], " +
                 "button[aria-label*='fullscreen' i], button[title*='fullscreen' i], " +
                 "button[aria-label*='pantalla completa' i], button[title*='pantalla completa' i], " +
                 "button[class*='fullscreen' i], [role='button'][class*='fullscreen' i]";
@@ -2157,6 +2303,7 @@ jobs:
               for (let i = 0; i < candidates.length; i++) {
                 const btn = candidates[i];
                 if (!btn || btn.disabled || btn.querySelector("video, button")) continue;
+                if (isChaturbate && isChaturbateTheaterButton(btn)) continue;
                 const label = ((btn.getAttribute("aria-label") || "") + " " + (btn.getAttribute("title") || "")).toLowerCase();
                 if (label.includes("exit") || label.includes("salir") || label.includes("non-fullscreen") || label.includes("minimize")) {
                   continue;
@@ -2254,6 +2401,9 @@ jobs:
                 enableIframeFullscreenAndEagerLoad();
 
                 if (document.fullscreenElement || document.mozFullScreenElement) {
+                  setTimeout(function () {
+                    try { window.dispatchEvent(new Event("resize")); } catch (_) {}
+                  }, 120);
                   return;
                 }
 
@@ -2262,7 +2412,8 @@ jobs:
                   attachStreamStabilizer(v);
                   const playerRoot = getPlayerRootContainer(v);
                   const nativeBtn = findPlayerFullscreenButtonInScope(playerRoot) ||
-                    (playerRoot && playerRoot.parentElement ? findPlayerFullscreenButtonInScope(playerRoot.parentElement) : null);
+                    (playerRoot && playerRoot.parentElement ? findPlayerFullscreenButtonInScope(playerRoot.parentElement) : null) ||
+                    (isChaturbate ? findChaturbateFullscreenButton(document, false) : null);
 
                   if (nativeBtn) {
                     try { nativeBtn.click(); } catch (_) {}
@@ -2271,14 +2422,19 @@ jobs:
                   }
 
                   setTimeout(function () {
+                    try { window.dispatchEvent(new Event("resize")); } catch (_) {}
                     if (document.fullscreenElement || document.mozFullScreenElement) return;
                     requestNativeFsOnElement(playerRoot || v);
 
                     setTimeout(function () {
+                      try { window.dispatchEvent(new Event("resize")); } catch (_) {}
                       if (document.fullscreenElement || document.mozFullScreenElement) return;
                       applyCssFillFallbackForPlayer();
-                    }, 180);
-                  }, 220);
+                      setTimeout(function () {
+                        try { window.dispatchEvent(new Event("resize")); } catch (_) {}
+                      }, 220);
+                    }, 220);
+                  }, 200);
                   return;
                 }
 
@@ -2305,6 +2461,11 @@ jobs:
                   document.mozCancelFullScreen();
                 } else if (document.webkitFullscreenElement && document.webkitExitFullscreen) {
                   document.webkitExitFullscreen();
+                } else if (isChaturbate) {
+                  const exitCbBtn = findChaturbateFullscreenButton(document, true);
+                  if (exitCbBtn) {
+                    try { exitCbBtn.click(); } catch (_) {}
+                  }
                 }
                 if (isTopFrame) {
                   postToNative({ type: "WEB_FULLSCREEN_STATE", enabled: false, theaterOnly: false });
@@ -2318,10 +2479,19 @@ jobs:
             function isPlayerFullscreenButton(target) {
               if (!target || !target.closest) return false;
               if (isChaturbate && isChaturbateTheaterButton(target)) return false;
+              if (isChaturbate) {
+                if (target.id === "full-screen-icon" || target.closest("#full-screen-icon")) return true;
+                const src = (target.tagName === "IMG" ? (target.getAttribute("src") || "") : "");
+                if (src.includes("expand-1") || src.includes("contract-1")) return true;
+                const parentBtn = target.closest("button, a, [role='button'], div");
+                if (parentBtn && !parentBtn.querySelector("video") && parentBtn.querySelector("img[src*='expand-1'], img[src*='contract-1']")) {
+                  return true;
+                }
+              }
               const selector =
                 ".jw-icon-fullscreen, .vjs-fullscreen-control, [data-plyr='fullscreen'], " +
                 ".art-icon-fullscreen, .fp-fullscreen, .dplayer-full-icon, .fluid_control_fullscreen, " +
-                "[data-testid='fullscreen-button'], " +
+                "#full-screen-icon, [data-testid='fullscreen-button'], " +
                 "button[class*='fullscreen' i], [role='button'][class*='fullscreen' i], " +
                 "button[aria-label*='fullscreen' i], button[aria-label*='pantalla completa' i], " +
                 "button[title*='fullscreen' i], button[title*='pantalla completa' i]";
@@ -2545,6 +2715,10 @@ jobs:
                   notifyInputFocus(nextEl);
                 }
               } else if (msg.type === "VIDEO_COMMAND") {
+                if (msg.action === "PAUSE_ALL_MEDIA") {
+                  stopAllMediaInFrame(false);
+                  return;
+                }
                 if (msg.action === "STOP_ALL_MEDIA") {
                   stopAllMediaInFrame(true);
                   return;
