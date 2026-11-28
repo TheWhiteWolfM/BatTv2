@@ -247,6 +247,12 @@ class BatTvGeckoViewManager(
                   ui.touch.radius.rightmm: 0
                   ui.touch.radius.bottommm: 0
                   ui.touch.radius.leftmm: 0
+                  ui.mouse.radius.enabled: false
+                  ui.mouse.radius.reposition: false
+                  ui.mouse.radius.topmm: 0
+                  ui.mouse.radius.rightmm: 0
+                  ui.mouse.radius.bottommm: 0
+                  ui.mouse.radius.leftmm: 0
                   dom.disable_open_during_load: true
                   dom.popup_maximum: 0
                   full-screen-api.enabled: true
