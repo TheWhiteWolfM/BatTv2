@@ -98,8 +98,15 @@ class MainActivity : AppCompatActivity() {
       toolType = MotionEvent.TOOL_TYPE_MOUSE
     }
   )
+  private val touchPointerProps = arrayOf(
+    MotionEvent.PointerProperties().apply {
+      id = 0
+      toolType = MotionEvent.TOOL_TYPE_FINGER
+    }
+  )
   private val scrollPointerCoords = arrayOf(MotionEvent.PointerCoords())
   private val mousePointerCoords = arrayOf(MotionEvent.PointerCoords())
+  private val touchPointerCoords = arrayOf(MotionEvent.PointerCoords())
 
   // 1. Menu, 2. Recargar, 3. Campo URL/Busqueda, 4. Favoritos, 5. Historial, 6. Boton X
   private lateinit var btnMenu: Button
@@ -2840,6 +2847,7 @@ class MainActivity : AppCompatActivity() {
         this.x = x
         this.y = y
       }
+      val pzc = geckoSession?.panZoomController
       if (!hasSentHoverEnter) {
         hasSentHoverEnter = true
         val enterEvent = MotionEvent.obtain(
@@ -2848,9 +2856,9 @@ class MainActivity : AppCompatActivity() {
           0, 0, 1f, 1f, 0, 0,
           InputDevice.SOURCE_MOUSE, 0
         )
-        try {
-          geckoSession?.panZoomController?.onMouseEvent(enterEvent)
-        } catch (_: Exception) {
+        if (pzc != null) {
+          pzc.onMotionEvent(enterEvent)
+        } else {
           geckoView.dispatchGenericMotionEvent(enterEvent)
         }
         enterEvent.recycle()
@@ -2861,9 +2869,9 @@ class MainActivity : AppCompatActivity() {
         0, 0, 1f, 1f, 0, 0,
         InputDevice.SOURCE_MOUSE, 0
       )
-      try {
-        geckoSession?.panZoomController?.onMouseEvent(hoverEvent)
-      } catch (_: Exception) {
+      if (pzc != null) {
+        pzc.onMotionEvent(hoverEvent)
+      } else {
         geckoView.dispatchGenericMotionEvent(hoverEvent)
       }
       hoverEvent.recycle()
@@ -2887,43 +2895,37 @@ class MainActivity : AppCompatActivity() {
     dispatchHoverMoveAtCursor()
 
     try {
-      mousePointerCoords[0].apply {
+      touchPointerCoords[0].apply {
         clear()
         this.x = x
         this.y = y
+        pressure = 1.0f
       }
       val downEvent = MotionEvent.obtain(
         downTime, downTime, MotionEvent.ACTION_DOWN,
-        1, scrollPointerProps, mousePointerCoords,
-        0, MotionEvent.BUTTON_PRIMARY, 1f, 1f, 0, 0,
-        InputDevice.SOURCE_MOUSE, 0
+        1, touchPointerProps, touchPointerCoords,
+        0, 0, 1f, 1f, 0, 0,
+        InputDevice.SOURCE_TOUCHSCREEN, 0
       )
-      try {
-        geckoSession?.panZoomController?.onMouseEvent(downEvent)
-      } catch (_: Exception) {
-        geckoView.dispatchTouchEvent(downEvent)
-      }
+      geckoView.dispatchTouchEvent(downEvent)
       downEvent.recycle()
 
       mainHandler.postDelayed({
         val upTime = SystemClock.uptimeMillis()
         try {
-          mousePointerCoords[0].apply {
+          touchPointerCoords[0].apply {
             clear()
             this.x = x
             this.y = y
+            pressure = 1.0f
           }
           val upEvent = MotionEvent.obtain(
             downTime, upTime, MotionEvent.ACTION_UP,
-            1, scrollPointerProps, mousePointerCoords,
+            1, touchPointerProps, touchPointerCoords,
             0, 0, 1f, 1f, 0, 0,
-            InputDevice.SOURCE_MOUSE, 0
+            InputDevice.SOURCE_TOUCHSCREEN, 0
           )
-          try {
-            geckoSession?.panZoomController?.onMouseEvent(upEvent)
-          } catch (_: Exception) {
-            geckoView.dispatchTouchEvent(upEvent)
-          }
+          geckoView.dispatchTouchEvent(upEvent)
           upEvent.recycle()
         } catch (_: Exception) {
         } finally {
@@ -3234,7 +3236,8 @@ class MainActivity : AppCompatActivity() {
     private val strokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
       color = Color.parseColor("#7C3AED")
       style = Paint.Style.STROKE
-      strokeWidth = 3.5f
+      strokeWidth = 2.5f
+      strokeJoin = Paint.Join.ROUND
     }
     private val pulsePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
       color = Color.parseColor("#8038BDF8")
