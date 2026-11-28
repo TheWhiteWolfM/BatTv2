@@ -58,11 +58,11 @@ jobs:
           -keep class com.battv.browser.** { *; }
           EOF_PROGUARD
 
-      - name: Generar Motor Nativo Ultraligero v44 (Google TV 1080p, Directos Fluidos y Clics Limpios)
+      - name: Generar Motor Nativo Ultraligero v45 (Chaturbate Fullscreen, OnlyJerk Players y Precision Mouse/Hover)
         run: |
           set -e
           EXT_BASE="android-geckoview/app/src/main/assets/extensions"
-          SHIELD_DIR="$EXT_BASE/battv_shield_v44"
+          SHIELD_DIR="$EXT_BASE/battv_shield_v45"
           rm -rf "$EXT_BASE"
           mkdir -p "$SHIELD_DIR"
 
@@ -84,11 +84,11 @@ jobs:
           {
             "manifest_version": 2,
             "name": "Bat TV Native Shield & Cinema 60FPS Engine",
-            "version": "44.0.0",
+            "version": "45.0.0",
             "description": "Motor optimizado para Google TV 1080p: directos fluidos, clics limpios en reproductores, pantalla completa estable y bloqueo anti-ads.",
             "browser_specific_settings": {
               "gecko": {
-                "id": "shield_v44@battv.browser",
+                "id": "shield_v45@battv.browser",
                 "strict_min_version": "115.0"
               }
             },
@@ -367,7 +367,7 @@ jobs:
                                            docHost.indexOf("onlyjerk.") !== -1;
 
                     if (isHostInSet(reqHost, BLOCKED_AD_DOMAINS) || AD_SCRIPT_REGEX.test(rawUrl) || VAST_PREROLL_REGEX.test(rawUrl)) {
-                      if (details.frameId > 0 && !isIsolatedSite && details.type === "script" && NOOP_JS_URL) {
+                      if (details.frameId > 0 && details.type === "script" && NOOP_JS_URL) {
                         return { redirectUrl: NOOP_JS_URL };
                       }
                       return { cancel: true };
@@ -387,7 +387,7 @@ jobs:
 
                       if (!isSameSite) {
                         if (!isHostInSet(reqHost, ALLOWED_TECH_CDNS) && THIRD_PARTY_PUSH_REGEX.test(rawUrl)) {
-                          if (details.frameId > 0 && !isIsolatedSite && details.type === "script" && NOOP_JS_URL) {
+                          if (details.frameId > 0 && details.type === "script" && NOOP_JS_URL) {
                             return { redirectUrl: NOOP_JS_URL };
                           }
                           return { cancel: true };
@@ -407,18 +407,11 @@ jobs:
                         if (details.type === "script") {
                           const onProtectedRoot = (details.frameId === 0 && isHostInSet(docHost, PROTECTED_ROOT_SITES)) ||
                                                   docHost.includes("jkdesu.") ||
-                                                  docHost.includes("jkdesa.") ||
-                                                  isStrictAdPlayer;
+                                                  docHost.includes("jkdesa.");
                           if (onProtectedRoot &&
                               !isHostInSet(reqHost, ALLOWED_TECH_CDNS) &&
                               !isHostInSet(reqHost, PROTECTED_ROOT_SITES) &&
                               !isHostInSet(reqHost, STRICT_PLAYER_AD_HOSTS)) {
-                            if (isStrictAdPlayer && LEGIT_PLAYER_SCRIPT_PATH_REGEX.test(parsed.path)) {
-                              return {};
-                            }
-                            if (isStrictAdPlayer && NOOP_JS_URL) {
-                              return { redirectUrl: NOOP_JS_URL };
-                            }
                             return { cancel: true };
                           }
                         }
@@ -680,6 +673,15 @@ jobs:
                     background: #000 !important;
                     box-sizing: border-box !important;
                   }
+                  .__battv_player_fill_frame > div,
+                  .__battv_player_fill_frame .video-js {
+                    width: 100% !important;
+                    height: 100% !important;
+                    max-width: 100vw !important;
+                    max-height: 100vh !important;
+                    padding-top: 0 !important;
+                    padding-bottom: 0 !important;
+                  }
                   .__battv_player_fill_frame video {
                     width: 100% !important;
                     height: 100% !important;
@@ -776,18 +778,24 @@ jobs:
                     try {
                       const dummyWin = {
                         closed: false,
+                        opener: window,
                         focus: function(){},
                         blur: function(){},
-                        close: function(){},
+                        close: function(){ this.closed = true; },
                         postMessage: function(){},
+                        addEventListener: function(){},
                         location: { href: "about:blank", assign: function(){}, replace: function(){} }
                       };
+                      const fakeOpen = function(url) {
+                        if (url && typeof url === "string" && url.startsWith(location.origin) && window === window.top) {
+                          location.href = url;
+                        }
+                        return dummyWin;
+                      };
                       Object.defineProperty(window, "open", {
-                        value: function() {
-                          return dummyWin;
-                        },
-                        writable: false,
-                        configurable: false
+                        get: function() { return fakeOpen; },
+                        set: function() {},
+                        configurable: true
                       });
 
                       if (window.Notification) {
@@ -807,7 +815,7 @@ jobs:
                         try {
                           const href = (this.getAttribute("href") || "").trim();
                           const target = (this.getAttribute("target") || "").toLowerCase();
-                          if (target === "_blank" || (href.startsWith("http") && !href.includes(location.hostname))) {
+                          if (target === "_blank" && href.startsWith("http") && !href.includes(location.hostname)) {
                             return;
                           }
                         } catch (_) {}
@@ -818,17 +826,19 @@ jobs:
                       const POP_EVENTS = new Set(["click", "mousedown", "mouseup", "pointerdown", "pointerup", "touchstart"]);
                       const POP_CODE_REGEX = /window\\.open|popunder|tabunder|clickunder|BetterJsPop|jsPopunder|yellowishgather|\\/ciG\\./i;
 
-                      EventTarget.prototype.addEventListener = function(type, listener) {
-                        try {
-                          if (POP_EVENTS.has(type) && typeof listener === "function") {
-                            const fnStr = Function.prototype.toString.call(listener);
-                            if (POP_CODE_REGEX.test(fnStr)) {
-                              return;
+                      if (!${isOnlyJerk ? "true" : "false"}) {
+                        EventTarget.prototype.addEventListener = function(type, listener) {
+                          try {
+                            if (POP_EVENTS.has(type) && typeof listener === "function") {
+                              const fnStr = Function.prototype.toString.call(listener);
+                              if (POP_CODE_REGEX.test(fnStr)) {
+                                return;
+                              }
                             }
-                          }
-                        } catch (_) {}
-                        return origAddEventListener.apply(this, arguments);
-                      };
+                          } catch (_) {}
+                          return origAddEventListener.apply(this, arguments);
+                        };
+                      }
 
                       const adGlobals = ["atOptions", "_pop", "popns", "exoOpts", "adsbyvidoomy", "pJSDom", "__Y"];
                       for (let i = 0; i < adGlobals.length; i++) {
@@ -836,7 +846,7 @@ jobs:
                           Object.defineProperty(window, adGlobals[i], {
                             get: function() { return undefined; },
                             set: function() {},
-                            configurable: false
+                            configurable: true
                           });
                         } catch (_) {}
                       }
@@ -877,20 +887,8 @@ jobs:
                       const origAttachShadow = Element.prototype.attachShadow;
                       if (origAttachShadow) {
                         Element.prototype.attachShadow = function() {
-                          const root = origAttachShadow.call(this, { mode: "open" });
+                          const root = origAttachShadow.apply(this, arguments);
                           this.setAttribute("data-battv-shadow", "1");
-                          const id = (this.id || "").toLowerCase();
-                          const cls = (typeof this.className === "string") ? this.className.toLowerCase() : "";
-                          const isPlayerHost = id.includes("player") || cls.includes("player") || cls.includes("plyr") || cls.includes("jw-") || cls.includes("vjs-");
-                          if (!isPlayerHost) {
-                            this.style.cssText = "display:none!important;visibility:hidden!important;opacity:0!important;width:0!important;height:0!important;pointer-events:none!important;";
-                            const selfEl = this;
-                            setTimeout(function() {
-                              if (selfEl && !root.querySelector("video")) {
-                                selfEl.remove();
-                              }
-                            }, 0);
-                          }
                           return root;
                         };
                       }
@@ -1375,7 +1373,7 @@ jobs:
               if (!el || !el.tagName) return true;
               if (el === document.fullscreenElement || el === document.mozFullScreenElement) return true;
               const tag = el.tagName.toUpperCase();
-              if (tag === "VIDEO" || tag === "BUTTON" || tag === "BODY" || tag === "HTML" ||
+              if (tag === "VIDEO" || tag === "IFRAME" || tag === "BUTTON" || tag === "BODY" || tag === "HTML" ||
                   tag === "MAIN" || tag === "HEADER" || tag === "NAV" || tag === "SCRIPT" || tag === "STYLE") {
                 return true;
               }
@@ -1406,11 +1404,14 @@ jobs:
                   cls.includes("play-btn") || cls.includes("play_btn") || cls.includes("big-play")) {
                 return true;
               }
-              if (el.closest && el.closest(".jwplayer, .video-js, .plyr, .art-video-player, .fluid_video_wrapper")) {
+              if (el.closest && el.closest(
+                  ".jwplayer, .video-js, .plyr, .art-video-player, .fluid_video_wrapper, " +
+                  ".fp-player, .dplayer, .clappr-player, #vplayer, #os_player, #video_player, #video_box, #pframe, #player, .video-player"
+              )) {
                 return true;
               }
               if (el.querySelector && el.querySelector(
-                  "video, #__next, #root, #app, #vplayer, #player, #vstr, #os_player, #video_player, #video_box, #pframe, #kt_player, " +
+                  "video, iframe, #__next, #root, #app, #vplayer, #player, #vstr, #os_player, #video_player, #video_box, #pframe, #kt_player, " +
                   ".jwplayer, .video-js, .vjs-big-play-button, .vjs-control-bar, .plyr, .plyr__control--overlaid, " +
                   ".art-video-player, .fluid_video_wrapper, .player_conte, .servers, .bg-servers, .anime__item, header, nav"
               )) {
@@ -1570,9 +1571,8 @@ jobs:
                     }
                     if (!hasInteractiveChild && txt.length === 0) {
                       const cs = window.getComputedStyle(topEl);
-                      const zIdx = parseInt(cs.zIndex, 10) || 0;
                       const bgAlphaZero = (cs.backgroundColor === "rgba(0, 0, 0, 0)" || cs.backgroundColor === "transparent" || parseFloat(cs.opacity) < 0.08);
-                      if ((topEl.parentElement === document.body || topEl.parentElement === document.documentElement || zIdx >= 50) && bgAlphaZero) {
+                      if ((topEl.parentElement === document.body || topEl.parentElement === document.documentElement) && bgAlphaZero) {
                         topEl.style.setProperty("pointer-events", "none", "important");
                       }
                     }
@@ -1773,8 +1773,15 @@ jobs:
                   if (isOnlyJerk) {
                     const curSrc = (f.getAttribute("src") || "").trim();
                     if (!curSrc || curSrc === "about:blank") {
-                      const lazySrc = f.getAttribute("data-src") || f.getAttribute("data-litespeed-src") || f.getAttribute("data-lazy-src");
-                      if (lazySrc && lazySrc.startsWith("http")) {
+                      let lazySrc = (f.getAttribute("data-src") || f.getAttribute("data-litespeed-src") || f.getAttribute("data-lazy-src") || "").trim();
+                      if (lazySrc.startsWith("//")) {
+                        lazySrc = window.location.protocol + lazySrc;
+                      }
+                      const lowLazy = lazySrc.toLowerCase();
+                      const isAdLazy = lowLazy.includes("chatmate") || lowLazy.includes("exoclick") ||
+                                       lowLazy.includes("stripchat") || lowLazy.includes("bongacams") ||
+                                       lowLazy.includes("rotator-marketing") || lowLazy.includes("adsterra");
+                      if (lazySrc.startsWith("http") && !isAdLazy) {
                         f.setAttribute("src", lazySrc);
                       }
                     }
@@ -2219,7 +2226,7 @@ jobs:
             }
 
             function applyCssFillFallbackForPlayer() {
-              const v = findActiveVideo();
+              const v = findActiveVideo() || (isChaturbate ? findChaturbateVideoAnyState() : null);
               if (v) {
                 const playerRoot = getPlayerRootContainer(v);
                 if (playerRoot) {
@@ -2246,20 +2253,11 @@ jobs:
                 injectTvStyles();
                 enableIframeFullscreenAndEagerLoad();
 
-                if (isChaturbate) {
-                  if (!clickChaturbateNativeTheaterButton(true)) {
-                    setTimeout(function () {
-                      clickChaturbateNativeTheaterButton(true);
-                    }, 260);
-                  }
-                  return;
-                }
-
                 if (document.fullscreenElement || document.mozFullScreenElement) {
                   return;
                 }
 
-                const v = findActiveVideo();
+                const v = findActiveVideo() || (isChaturbate ? findChaturbateVideoAnyState() : null);
                 if (v) {
                   attachStreamStabilizer(v);
                   const playerRoot = getPlayerRootContainer(v);
