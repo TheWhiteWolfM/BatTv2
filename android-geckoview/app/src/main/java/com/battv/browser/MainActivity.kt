@@ -79,7 +79,7 @@ class MainActivity : AppCompatActivity() {
     private const val SHORT_TAP_GLIDE_DISTANCE_PX = 38.0
     private const val EDGE_SCROLL_ZONE_PX = 14f
     private const val CURSOR_AUTO_HIDE_MS = 5000L
-    private const val HOVER_DISPATCH_THROTTLE_MS = 33L
+    private const val HOVER_DISPATCH_THROTTLE_MS = 50L
     private const val DPAD_HOLD_WATCHDOG_MS = 750L
   }
 
@@ -143,6 +143,7 @@ class MainActivity : AppCompatActivity() {
   private var latestExtractedHeading: String = ""
   private var lastSavedHistoryUrl: String = ""
   private var lastSavedHistoryTitle: String = ""
+  private var pendingNavigationToken: Long = 0L
 
   private var isDesktopMode: Boolean = false
   private var isCursorModeActive: Boolean = false
@@ -424,11 +425,9 @@ class MainActivity : AppCompatActivity() {
     if (!::geckoManager.isInitialized) return
     try {
       if (level >= ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL || level >= ComponentCallbacks2.TRIM_MEMORY_COMPLETE) {
-        geckoManager.runtime.storageController.clearData(
-          StorageController.ClearFlags.IMAGE_CACHE or StorageController.ClearFlags.NETWORK_CACHE
-        )
-      } else if (level >= ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW) {
-        geckoManager.runtime.storageController.clearData(StorageController.ClearFlags.IMAGE_CACHE)
+        geckoManager.releasePageMemoryCaches(clearNetworkToo = true)
+      } else if (level >= ComponentCallbacks2.TRIM_MEMORY_RUNNING_MODERATE) {
+        geckoManager.releasePageMemoryCaches(clearNetworkToo = false)
       }
     } catch (_: Exception) {}
   }
@@ -436,11 +435,7 @@ class MainActivity : AppCompatActivity() {
   override fun onLowMemory() {
     super.onLowMemory()
     if (::geckoManager.isInitialized) {
-      try {
-        geckoManager.runtime.storageController.clearData(
-          StorageController.ClearFlags.IMAGE_CACHE or StorageController.ClearFlags.NETWORK_CACHE
-        )
-      } catch (_: Exception) {}
+      geckoManager.releasePageMemoryCaches(clearNetworkToo = true)
     }
   }
 
@@ -901,13 +896,19 @@ class MainActivity : AppCompatActivity() {
     isHomeScreenVisible = true
     isHomeToolbarFocused = false
     isCursorModeActive = false
+    pendingNavigationToken++
     mainHandler.removeCallbacks(autoHideTopBarRunnable)
     setTopBarOverlayVisible(true, animate = false)
+    try {
+      activeMediaSession?.stop()
+    } catch (_: Exception) {}
+    activeMediaSession = null
     sendVideoCommandToWeb("STOP_ALL_MEDIA", 0.0)
     geckoSession?.stop()
     try {
       geckoSession?.loadUri("about:blank")
     } catch (_: Exception) {}
+    geckoManager.releasePageMemoryCaches(clearNetworkToo = false)
     geckoSession?.setActive(false)
     cursorOverlay.hideCursorUntilMoved()
     videoSeekOverlay.hideOverlayImmediate()
@@ -1219,7 +1220,13 @@ class MainActivity : AppCompatActivity() {
     if (!isHomeScreenVisible && canGoBackState) {
       items.add("\u25C4  P\u00E1gina anterior (Atr\u00E1s)")
       actions.add {
+        pendingNavigationToken++
+        try {
+          activeMediaSession?.stop()
+        } catch (_: Exception) {}
+        activeMediaSession = null
         sendVideoCommandToWeb("STOP_ALL_MEDIA", 0.0)
+        geckoManager.releasePageMemoryCaches(clearNetworkToo = false)
         geckoSession?.goBack()
         activateCursorMode(showPointerNow = false)
       }
@@ -1227,7 +1234,13 @@ class MainActivity : AppCompatActivity() {
     if (!isHomeScreenVisible && canGoForwardState) {
       items.add("\u25BA  P\u00E1gina siguiente (Adelante)")
       actions.add {
+        pendingNavigationToken++
+        try {
+          activeMediaSession?.stop()
+        } catch (_: Exception) {}
+        activeMediaSession = null
         sendVideoCommandToWeb("STOP_ALL_MEDIA", 0.0)
+        geckoManager.releasePageMemoryCaches(clearNetworkToo = false)
         geckoSession?.goForward()
         activateCursorMode(showPointerNow = false)
       }
@@ -1298,7 +1311,7 @@ class MainActivity : AppCompatActivity() {
       .setItems(extItems) { _, _ ->
         Toast.makeText(
           this,
-          "El escudo nativo v46 est\u00E1 activo y optimizado para Google TV.",
+          "El escudo nativo v47 est\u00E1 activo y optimizado para Google TV.",
           Toast.LENGTH_SHORT
         ).show()
       }
@@ -2350,6 +2363,16 @@ class MainActivity : AppCompatActivity() {
 
   private fun loadUrlOrSearch(input: String) {
     val finalUri = geckoManager.resolveInputToUrl(input)
+    val previousHost = runCatching { Uri.parse(currentUrl).host?.lowercase()?.removePrefix("www.") ?: "" }.getOrDefault("")
+    val targetHost = runCatching { Uri.parse(finalUri).host?.lowercase()?.removePrefix("www.") ?: "" }.getOrDefault("")
+    val hadActiveMediaOrCrossSite = !isHomeScreenVisible && (
+      hasActiveVodVideo ||
+        isLiveStreamVideo ||
+        activeMediaSession != null ||
+        (previousHost.isNotEmpty() && targetHost.isNotEmpty() && previousHost != targetHost)
+      )
+    val navToken = ++pendingNavigationToken
+
     stopSmoothDpadMovement(immediate = true)
     dismissFullscreenPromptDialog()
     if (isFullScreenVideo || isTheaterModeActive) {
@@ -2374,9 +2397,23 @@ class MainActivity : AppCompatActivity() {
 
     geckoSession?.setActive(true)
     setTopBarOverlayVisible(true, animate = false)
+    try {
+      activeMediaSession?.stop()
+    } catch (_: Exception) {}
+    activeMediaSession = null
     sendVideoCommandToWeb("STOP_ALL_MEDIA", 0.0)
     geckoSession?.stop()
-    geckoSession?.loadUri(finalUri)
+
+    if (hadActiveMediaOrCrossSite) {
+      geckoManager.releasePageMemoryCaches(clearNetworkToo = false)
+      mainHandler.postDelayed({
+        if (pendingNavigationToken == navToken && !isExitingCompletely && !isHomeScreenVisible) {
+          geckoSession?.loadUri(finalUri)
+        }
+      }, 45L)
+    } else {
+      geckoSession?.loadUri(finalUri)
+    }
     activateCursorMode(showPointerNow = false)
   }
 
@@ -2616,7 +2653,13 @@ class MainActivity : AppCompatActivity() {
           isFullScreenVideo || isTheaterModeActive -> exitFullScreenSafely()
           !isHomeScreenVisible && !isCursorModeActive -> activateCursorMode(showPointerNow = true)
           !isHomeScreenVisible && canGoBackState -> {
+            pendingNavigationToken++
+            try {
+              activeMediaSession?.stop()
+            } catch (_: Exception) {}
+            activeMediaSession = null
             sendVideoCommandToWeb("STOP_ALL_MEDIA", 0.0)
+            geckoManager.releasePageMemoryCaches(clearNetworkToo = false)
             geckoSession?.goBack()
           }
           !isHomeScreenVisible && !canGoBackState -> showHomeScreen()
@@ -2965,10 +3008,6 @@ class MainActivity : AppCompatActivity() {
       )
       geckoSession?.panZoomController?.onMotionEvent(scrollEvent)
       scrollEvent.recycle()
-      if (now - lastHoverDispatchUptimeMs >= HOVER_DISPATCH_THROTTLE_MS) {
-        lastHoverDispatchUptimeMs = now
-        dispatchHoverMoveAtCursor()
-      }
     } catch (_: Exception) {
       try {
         geckoSession?.panZoomController?.scrollBy(
