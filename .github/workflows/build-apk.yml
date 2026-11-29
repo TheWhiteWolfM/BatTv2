@@ -58,11 +58,11 @@ jobs:
           -keep class com.battv.browser.** { *; }
           EOF_PROGUARD
 
-      - name: Generar Motor Nativo Ultraligero v47 (Doramasflix/Filemoon 60FPS, Dramachino/pkaa Unblock, OnlyJerk AdBlock y Optimizacion RAM)
+      - name: Generar Motor Nativo Ultraligero v48 (Doramasflix UI Fix, Filemoon/Byse Fix, Dramachino AdBlock y Switch Rápido)
         run: |
           set -e
           EXT_BASE="android-geckoview/app/src/main/assets/extensions"
-          SHIELD_DIR="$EXT_BASE/battv_shield_v47"
+          SHIELD_DIR="$EXT_BASE/battv_shield_v48"
           rm -rf "$EXT_BASE"
           mkdir -p "$SHIELD_DIR"
 
@@ -84,11 +84,11 @@ jobs:
           {
             "manifest_version": 2,
             "name": "Bat TV Native Shield & Cinema 60FPS Engine",
-            "version": "47.0.0",
+            "version": "48.0.0",
             "description": "Motor optimizado para Google TV 1080p: directos fluidos, clics limpios en reproductores, pantalla completa estable y bloqueo anti-ads.",
             "browser_specific_settings": {
               "gecko": {
-                "id": "shield_v47@battv.browser",
+                "id": "shield_v48@battv.browser",
                 "strict_min_version": "115.0"
               }
             },
@@ -140,6 +140,7 @@ jobs:
               "vidoomy.com", "viwom.com", "wortise.com", "aniview.com", "primis.tech",
               "adinplay.com", "brid.tv", "doubleclick.net", "googlesyndication.com",
               "googleadservices.com", "google-analytics.com", "googletagmanager.com",
+              "imasdk.googleapis.com", "static.ads-twitter.com",
               "popads.net", "popcash.net", "propellerads.com", "exoclick.com", "exosrv.com",
               "exdynsrv.com", "orbsrv.com", "magsrv.com", "realsrv.com", "juicyads.com",
               "adsterra.com", "monetag.com", "acscdn.com", "onclckmn.com", "onclicka.com",
@@ -155,6 +156,8 @@ jobs:
               "pushground.com", "yllix.com", "plugrush.com", "adspyglass.com",
               "clksite.com", "clkmon.com", "betteradsystem.com", "blurtsbrerd.com",
               "capsidsflyleaf.com", "skypipevatican.com", "21wiz.com", "aarems.org",
+              "phruk.org", "cartographicalrunafoulstreet.com", "chaliceguzzlerlandlord.com",
+              "periodpennavigation.com",
               "twinrdsyn.com", "adsco.re", "a-ads.com", "adskeeper.com",
               "adskeeper.co.uk", "wpadmngr.com", "onmarshtompor.com", "alwingulla.com",
               "profitablecpmrate.com", "highperformanceformat.com", "effectivegatecpm.com",
@@ -184,6 +187,7 @@ jobs:
             ]);
 
             const STRICT_PLAYER_AD_HOSTS = new Set([
+              "pkaa.top", "caseyseemavoid.com", "ghbrisk.com", "primeload.co",
               "dood.watch", "dood.to", "dood.la", "dood.so", "dood.pm", "dood.sh", "dood.wf",
               "dood.yt", "dood.li", "dood.cx", "dood.re", "dood.ws", "d000d.com", "d0000d.com",
               "d0o0d.com", "do0od.com", "ds2play.com", "ds2video.com", "dsvplay.com",
@@ -191,7 +195,9 @@ jobs:
               "vide0.net", "d-s.io", "do7go.com",
               "streamtape.com", "streamtape.to", "streamtape.net", "streamtape.xyz",
               "streamtape.cc", "strtape.tech", "strcloud.in", "strtpe.link",
-              "tapeblocker.com", "shavetape.cash", "adblocktape.wiki", "streamadblockplus.com"
+              "tapeblocker.com", "shavetape.cash", "adblocktape.wiki", "streamadblockplus.com",
+              "streamwish.com", "streamwish.to", "sfastwish.com", "wishembed.pro",
+              "vidhide.com", "vidhidepro.com", "lulustream.com", "voe.sx"
             ]);
 
             const ALLOWED_TECH_CDNS = new Set([
@@ -202,7 +208,7 @@ jobs:
               "onlyjerk.net", "onlyjerk.com", "fluidplayer.com", "tailwindcss.com",
               "disqus.com", "disquscdn.com", "cloudflare.com", "cdnjs.cloudflare.com",
               "challenges.cloudflare.com", "cloudflarestorage.com",
-              "pkaa.top", "primeload.co", "primecdn.co", "shortvid.b-cdn.net",
+              "pkaa.top", "caseyseemavoid.com", "primeload.co", "primecdn.co", "shortvid.b-cdn.net",
               "bysefujedu.com", "bysebuho.com", "bysekoze.com", "vidara.to", "lplaygo.com", "playmogo.com", "hqq.to",
               "r2.dev", "pages.dev", "workers.dev", "vercel.app", "netlify.app",
               "b-cdn.net", "bunnycdn.com", "bunny.net", "cdn77.org", "gcorelabs.com",
@@ -222,9 +228,9 @@ jobs:
               "myvidplay.com", "dsvplay.com", "doply.net", "vide0.net", "ds2play.com",
               "ds2video.com", "d000d.com", "d0000d.com", "do7go.com", "d-s.io",
               "tapecontent.net", "stape.fun", "streamadblockplus.com", "strcloud.in",
-              "streamwish.com", "streamwish.to", "wishembed.pro", "vidhide.com",
-              "vidhidepro.com", "filemoon.sx", "filemoon.to", "mixdrop.co",
-              "mixdrop.ag", "lulustream.com", "voe.sx"
+              "streamwish.com", "streamwish.to", "sfastwish.com", "wishembed.pro",
+              "ghbrisk.com", "vidhide.com", "vidhidepro.com", "filemoon.sx", "filemoon.to",
+              "mixdrop.co", "mixdrop.ag", "lulustream.com", "voe.sx"
             ]);
 
             const VERIFICATION_DOMAINS = new Set([
@@ -233,11 +239,10 @@ jobs:
             ]);
 
             const THIRD_PARTY_PUSH_REGEX = /(in-?page[-_.]?push|push[-_.]?(sdk|notif|worker|ad|ads|popup)|popunder|tabunder|clickunder|tag\.min\.js|\/sw\.js(\?|$)|service-?worker\.js(\?|$)|\/ntfc\.php|\/pfe\/current\/|\/invoke\.js|\/on\.js(\?|$))/i;
-            const THIRD_PARTY_ROTATING_AD_PATH_REGEX = /^\/[A-Za-z0-9_-]{8,28}\/\d{5,8}(\?|$)/;
-            const AD_SCRIPT_REGEX = /(\/[0-9a-f]{2}\/[0-9a-f]{2}\/[0-9a-f]{2}\/[0-9a-f]{32}\.js|\/[0-9a-f]{32}\/invoke\.js|\/invoke\.js|\/fingerprint-sw\.js|\/aclib\.js|\/adcash-lib\.php|\/wp-content\/plugins\/advanced-ads|\/wp-statistics\/assets\/js\/tracker\.js|\/tag\.min\.js|\/ntfc\.php|\/pfe\/current\/|\/popunder|\/tabunder|\/clickunder|\/inpagepush|\/socialbar|\/push-sdk|\/apu\.php|\/afu\.php|\/ciG\.[A-Za-z0-9_-]{8,}|\/b\/[A-Za-z0-9]{2,6}\/0\/P\.|\/splash\.php|rotator-marketing|marketingg\.com|utm_source=pop|ad_type=pop|zoneid=|directlink|reclama-tu|felicitaciones|ruleta|1xbet|mostbet|bet365|apuestasroyal)/i;
+            const THIRD_PARTY_ROTATING_AD_PATH_REGEX = /^(?:\/[A-Za-z0-9_-]{8,28}\/\d{5,8}|\/\d{1,3}\/[0-9a-f]{24,64})(\?|$)/i;
+            const AD_SCRIPT_REGEX = /(\/[0-9a-f]{2}\/[0-9a-f]{2}\/[0-9a-f]{2}\/[0-9a-f]{32}\.js|\/[0-9a-f]{32}\/invoke\.js|\/invoke\.js|\/fingerprint-sw\.js|\/aclib\.js|\/adcash-lib\.php|\/wp-content\/plugins\/advanced-ads|\/wp-content\/ajax-handler\.php|\/wp-statistics\/assets\/js\/tracker\.js|\/tag\.min\.js|\/ntfc\.php|\/pfe\/current\/|\/popunder|\/tabunder|\/clickunder|\/inpagepush|\/socialbar|\/push-sdk|\/apu\.php|\/afu\.php|\/ciG\.[A-Za-z0-9_-]{8,}|\/b\/[A-Za-z0-9]{2,6}\/0\/P\.|\/splash\.php|rotator-marketing|marketingg\.com|utm_source=pop|ad_type=pop|zoneid=|directlink|reclama-tu|felicitaciones|ruleta|1xbet|mostbet|bet365|apuestasroyal)/i;
             const ANTI_DEVTOOL_REGEX = /(disable-devtool|devtools-detector|devtools-detect|fuckadblock|blockadblock)/i;
             const VAST_PREROLL_REGEX = /([?&/](vast|preroll|midroll|postroll|ad_tag|adtag|vmap)([=&/.?_]|$)|syndication\.|splash\.php)/i;
-            const LEGIT_PLAYER_SCRIPT_PATH_REGEX = /(video(\.min)?\.js|videojs|vjs|hls(\.min)?\.js|jwplayer|plyr|vidstack|fluidplayer|artplayer|dplayer|clappr|shaka|dash\.all|jquery|bootstrap|dood|player|\/assets\/|\/static\/|\/dist\/|\/lib\/|\/js\/(video|player|main|app|embed|jquery))/i;
 
             function extractHostAndPathFast(rawUrl) {
               const schemeEnd = rawUrl.indexOf("://");
@@ -276,6 +281,26 @@ jobs:
               return false;
             }
 
+            function isStrictAdPlayerHost(host) {
+              return isHostInSet(host, STRICT_PLAYER_AD_HOSTS) ||
+                     host.includes("dood") ||
+                     host.includes("d000d") ||
+                     host.includes("d0000d") ||
+                     host.includes("ds2play") ||
+                     host.includes("dsvplay") ||
+                     host.includes("myvidplay") ||
+                     host.includes("doply") ||
+                     host.includes("streamtape") ||
+                     host.includes("strtape") ||
+                     host.includes("streamwish") ||
+                     host.includes("sfastwish") ||
+                     host.includes("wishembed") ||
+                     host.includes("vidhide") ||
+                     host.includes("voe.") ||
+                     host.includes("caseyseemavoid") ||
+                     host.includes("ghbrisk");
+            }
+
             if (typeof browser !== "undefined" && browser.webRequest && browser.webRequest.onBeforeRequest) {
               const XHR_AD_URL_PATTERNS = Array.from(BLOCKED_AD_DOMAINS).map(function (d) {
                 return "*://*." + d + "/*";
@@ -291,7 +316,8 @@ jobs:
                 "*://*/*splash.php*",
                 "*://*/*adblock.html*",
                 "*://*/*inpage*",
-                "*://*/*popunder*"
+                "*://*/*popunder*",
+                "*://*/wp-content/ajax-handler.php*"
               ]);
 
               try {
@@ -367,13 +393,6 @@ jobs:
                       ? extractHostAndPathFast(docUrl).host
                       : "";
 
-                    const isIsolatedSite = docHost.indexOf("chaturbate.com") !== -1 ||
-                                           docHost.indexOf("jkanime.") !== -1 ||
-                                           docHost.indexOf("jkdesu.") !== -1 ||
-                                           docHost.indexOf("jkdesa.") !== -1 ||
-                                           docHost.indexOf("livecamrip") !== -1 ||
-                                           docHost.indexOf("onlyjerk.") !== -1;
-
                     if (isHostInSet(reqHost, BLOCKED_AD_DOMAINS) || AD_SCRIPT_REGEX.test(rawUrl) || VAST_PREROLL_REGEX.test(rawUrl)) {
                       if (details.type === "script" && NOOP_JS_URL) {
                         return { redirectUrl: NOOP_JS_URL };
@@ -403,26 +422,17 @@ jobs:
                           return { cancel: true };
                         }
 
-                        const isStrictAdPlayer = isHostInSet(docHost, STRICT_PLAYER_AD_HOSTS) ||
-                                                 docHost.includes("dood") ||
-                                                 docHost.includes("d000d") ||
-                                                 docHost.includes("d0000d") ||
-                                                 docHost.includes("ds2play") ||
-                                                 docHost.includes("dsvplay") ||
-                                                 docHost.includes("myvidplay") ||
-                                                 docHost.includes("doply") ||
-                                                 docHost.includes("streamtape") ||
-                                                 docHost.includes("strtape");
+                        const isStrictAdPlayer = isStrictAdPlayerHost(docHost);
 
                         if (details.type === "script") {
                           const onProtectedRoot = (details.frameId === 0 && isHostInSet(docHost, PROTECTED_ROOT_SITES)) ||
                                                   docHost.includes("jkdesu.") ||
                                                   docHost.includes("jkdesa.");
-                          if (onProtectedRoot &&
+                          if ((onProtectedRoot || isStrictAdPlayer) &&
                               !isHostInSet(reqHost, ALLOWED_TECH_CDNS) &&
                               !isHostInSet(reqHost, PROTECTED_ROOT_SITES) &&
                               !isHostInSet(reqHost, STRICT_PLAYER_AD_HOSTS)) {
-                            return { cancel: true };
+                            return NOOP_JS_URL ? { redirectUrl: NOOP_JS_URL } : { cancel: true };
                           }
                         }
 
@@ -479,8 +489,17 @@ jobs:
             const isLiveCamRips = currentHost.includes("livecamrip");
             const isOnlyJerk = currentHost.includes("onlyjerk");
 
+            const isDramachino = currentHost.includes("dramachino");
+            const isEmbedShortener = !isTopFrame && currentHost.includes("embedshortener");
+
             const isKnownNonByseEmbed = !isTopFrame && (
+              currentHost.includes("embedshortener") ||
               currentHost.includes("primeload") ||
+              currentHost.includes("caseyseemavoid") ||
+              currentHost.includes("ghbrisk") ||
+              currentHost.includes("lulustream") ||
+              currentHost.includes("mixdrop") ||
+              currentHost.includes("filelions") ||
               currentHost.includes("voe.") ||
               currentHost.includes("dood") ||
               currentHost.includes("d000d") ||
@@ -568,6 +587,51 @@ jobs:
                   }
                 ` : "";
 
+                const dramachinoAdCss = isDramachino ? `
+                  .drama-popup-and-layer-ads, [class*="drama-popup-and-layer-ads"],
+                  .drama-layer, .drama-layer-onload, .advads-background,
+                  #movie_video, [id^="advads"], [class*="advads-" i] {
+                    display: none !important;
+                    visibility: hidden !important;
+                    opacity: 0 !important;
+                    pointer-events: none !important;
+                    width: 0 !important;
+                    height: 0 !important;
+                  }
+                ` : "";
+
+                const embedShortenerCleanCss = isEmbedShortener ? `
+                  div.h-screen.w-screen {
+                    background: #000 !important;
+                  }
+                  div.opacity-20 > div.animate-pulse {
+                    display: none !important;
+                    animation: none !important;
+                  }
+                  iframe[title="Video Player"] {
+                    position: fixed !important;
+                    inset: 0 !important;
+                    width: 100vw !important;
+                    height: 100vh !important;
+                    border: 0 !important;
+                    z-index: 50 !important;
+                    background: #000 !important;
+                  }
+                ` : "";
+
+                const byseVisibilityCss = isByseStealthEmbed ? `
+                  html.video-embed-mode, html.video-embed-mode body, html.video-embed-mode #root,
+                  .video-embed-page, .video-embed-page .video-page__player,
+                  .video-embed-page .video-page__player-frame, .jw8-player-shell, .captcha-gate {
+                    width: 100% !important;
+                    height: 100% !important;
+                    min-width: 100% !important;
+                    min-height: 100% !important;
+                    visibility: visible !important;
+                    opacity: 1 !important;
+                  }
+                ` : "";
+
                 const tvPerfBaseCss = `
                   html, body {
                     scroll-behavior: auto !important;
@@ -576,22 +640,10 @@ jobs:
                     backdrop-filter: none !important;
                     -webkit-backdrop-filter: none !important;
                   }
-                  .Backdrop, .backdrop, .bg-blur, [class*="backdrop" i], [class*="blur" i],
-                  [class*="shadow" i], .td_module_wrap, footer, .footer,
-                  .jw8-dx-card, .jw8-dx-card::before, .jw8-dx-dot, .captcha-gate__scrim {
-                    filter: none !important;
+                  .td_module_wrap, footer, .footer {
                     box-shadow: none !important;
                     text-shadow: none !important;
-                    animation: none !important;
                   }
-                  ${isDoramaTopSite ? `
-                  article, [class*="card" i], [class*="episode" i], [class*="item" i] {
-                    box-shadow: none !important;
-                    transition: none !important;
-                    content-visibility: auto !important;
-                    contain-intrinsic-size: auto 260px !important;
-                  }
-                  ` : ""}
                   ${isOnlyJerk ? `
                   .td_module_wrap, article.post, .tdb_module_loop {
                     content-visibility: auto !important;
@@ -613,7 +665,7 @@ jobs:
                   }
                 `;
 
-                const adHideCss = isByseStealthEmbed ? tvPerfBaseCss + `
+                const adHideCss = isByseStealthEmbed ? tvPerfBaseCss + byseVisibilityCss + `
                   #sf-overlay, .exo-native-widget, .vast_clickthrough_layer, .fluid_ad_cta,
                   div[class*="popunder" i], div[id*="popunder" i] {
                     display: none !important;
@@ -669,7 +721,7 @@ jobs:
                     pointer-events: none !important;
                   }
                   `}
-                ` : tvPerfBaseCss + jkAnimeZeroFlashCss + liveCamZeroFlashCss + onlyJerkAdCss + `
+                ` : tvPerfBaseCss + jkAnimeZeroFlashCss + liveCamZeroFlashCss + onlyJerkAdCss + dramachinoAdCss + embedShortenerCleanCss + `
                   #sf-overlay, .appGlobalMsj, .exo-native-widget, .vast_clickthrough_layer, .fluid_ad_cta,
                   [id*="vidoomy" i], [class*="vidoomy" i],
                   [id*="viwom" i], [class*="viwom" i],
@@ -677,7 +729,7 @@ jobs:
                   [id*="primis" i], [class*="primis" i],
                   [id*="adinplay" i], [class*="adinplay" i],
                   [id*="adsterra" i], [class*="adsterra" i],
-                  [id*="inpage" i], [class*="inpage" i],
+                  [id^="inpage" i], [class*="inpagepush" i], [class*="in-page-push" i],
                   iframe[src*="vidoomy" i], iframe[src*="viwom" i],
                   iframe[src*="exoclick" i], iframe[src*="exosrv" i],
                   iframe[src*="adsterra" i], iframe[src*="tsyndicate" i],
@@ -1077,17 +1129,17 @@ jobs:
 
                       const VOD_1080P_HLS_OPTS = {
                         enableWorker: true,
-                        backBufferLength: 6,
-                        maxBufferLength: 16,
-                        maxMaxBufferLength: 24,
-                        maxBufferSize: 22000000,
+                        backBufferLength: 4,
+                        maxBufferLength: 10,
+                        maxMaxBufferLength: 16,
+                        maxBufferSize: 12000000,
                         maxBufferHole: 0.5,
                         nudgeOffset: 0.25,
                         nudgeMaxRetry: 8,
                         capLevelToPlayerSize: true,
-                        abrEwmaDefaultEstimate: 5000000,
-                        fragLoadingMaxRetry: 8,
-                        manifestLoadingMaxRetry: 8
+                        abrEwmaDefaultEstimate: 3000000,
+                        fragLoadingMaxRetry: 10,
+                        manifestLoadingMaxRetry: 10
                       };
                       function patchVodHlsConfig(HlsCtor) {
                         try {
@@ -1120,7 +1172,7 @@ jobs:
                       ]);
 
                       function sanitizeEmbedConfig(obj, depth) {
-                        if (!obj || typeof obj !== "object" || depth > 7) return obj;
+                        if (!obj || typeof obj !== "object" || depth > 5) return obj;
                         if (Array.isArray(obj)) {
                           for (let i = 0; i < obj.length; i++) {
                             sanitizeEmbedConfig(obj[i], depth + 1);
@@ -1132,19 +1184,19 @@ jobs:
                           const key = keys[k];
                           const low = key.toLowerCase();
                           if (BOOL_DISABLE_KEYS.has(low)) {
-                            obj[key] = false;
+                            try { obj[key] = false; } catch (_) {}
                             continue;
                           }
                           if (low === "ads_suppressed") {
-                            obj[key] = true;
+                            try { obj[key] = true; } catch (_) {}
                             continue;
                           }
                           if (low === "ads_mode" || low === "ads_mode_dl") {
-                            obj[key] = "0";
+                            try { obj[key] = "0"; } catch (_) {}
                             continue;
                           }
                           if (low === "vast" || low === "custom_ads") {
-                            obj[key] = null;
+                            try { obj[key] = null; } catch (_) {}
                             continue;
                           }
                           const val = obj[key];
@@ -1174,7 +1226,8 @@ jobs:
                         Response.prototype.json = spoofNative(function() {
                           return origRespJson.apply(this, arguments).then(function(data) {
                             try {
-                              if (data && typeof data === "object") {
+                              if (data && typeof data === "object" &&
+                                  ("ads_mode" in data || "adblock_detection" in data || "force_disable_adblock" in data || "custom_ads" in data || "vast" in data)) {
                                 sanitizeEmbedConfig(data, 0);
                               }
                             } catch (_) {}
@@ -1275,6 +1328,43 @@ jobs:
                         } catch (_) {}
                       }
 
+                      const origAnchorClick = HTMLAnchorElement.prototype.click;
+                      HTMLAnchorElement.prototype.click = function() {
+                        try {
+                          const href = (this.getAttribute("href") || "").trim();
+                          const target = (this.getAttribute("target") || "").toLowerCase();
+                          if (target === "_blank" && href.startsWith("http") && !href.includes(location.hostname)) {
+                            return;
+                          }
+                        } catch (_) {}
+                        return origAnchorClick.apply(this, arguments);
+                      };
+
+                      if (${isDramachino || !isTopFrame ? "true" : "false"}) {
+                        const origAddEventListener = EventTarget.prototype.addEventListener;
+                        const POP_EVENTS = new Set(["click", "mousedown", "mouseup", "pointerdown", "pointerup", "touchstart"]);
+                        const POP_CODE_REGEX = /window\\.open|popunder|tabunder|clickunder|BetterJsPop|jsPopunder|blurtsbrerd|skypipevatican|phruk|cartographical/i;
+                        EventTarget.prototype.addEventListener = function(type, listener) {
+                          try {
+                            if (POP_EVENTS.has(type) && typeof listener === "function") {
+                              const fnStr = Function.prototype.toString.call(listener);
+                              if (POP_CODE_REGEX.test(fnStr)) {
+                                return;
+                              }
+                            }
+                          } catch (_) {}
+                          return origAddEventListener.apply(this, arguments);
+                        };
+                      }
+
+                      if (${isDramachino ? "true" : "false"}) {
+                        try {
+                          window.advads = { close: function() {}, privacy: { get_state: function() { return "accepted"; } } };
+                          window.can_remove_background = function() { return true; };
+                          window.advadsProCfp = { addElement: function() {} };
+                        } catch (_) {}
+                      }
+
                       const adGlobals = ["atOptions", "_pop", "popns", "exoOpts", "adsbyvidoomy", "pJSDom", "__Y", "adcashMacros"];
                       for (let i = 0; i < adGlobals.length; i++) {
                         try {
@@ -1364,6 +1454,9 @@ jobs:
                   for (let fIdx = iframes.length - 1; fIdx >= 0; fIdx--) {
                     try {
                       const ifr = iframes[fIdx];
+                      try {
+                        if (ifr.contentWindow) ifr.contentWindow.postMessage({ __battvCleanupMedia: true }, "*");
+                      } catch (_) {}
                       ifr.src = "about:blank";
                       ifr.remove();
                     } catch (_) {}
@@ -1373,12 +1466,40 @@ jobs:
             }
 
             window.addEventListener("pagehide", function () {
-              stopAllMediaInFrame(true, false);
+              stopAllMediaInFrame(true, !isTopFrame);
             }, true);
 
             window.addEventListener("beforeunload", function () {
-              stopAllMediaInFrame(true, false);
+              stopAllMediaInFrame(true, !isTopFrame);
             }, true);
+
+            if (!isTopFrame) {
+              window.addEventListener("message", function (ev) {
+                if (ev && ev.data && ev.data.__battvCleanupMedia === true) {
+                  stopAllMediaInFrame(true, true);
+                }
+              });
+            }
+
+            function proactivelyReleaseOldPlayerIframesOnSwitch(target) {
+              if (!target || !target.closest) return;
+              const isSwitchBtn = target.closest(
+                ".dooplay_player_option, .ODDIV li, .player-btn, .DisplayVideo > span, div.bg-card div.flex-wrap button"
+              );
+              if (!isSwitchBtn) return;
+              try {
+                stopAllMediaInFrame(false, false);
+                const iframes = document.getElementsByTagName("iframe");
+                for (let i = 0; i < iframes.length; i++) {
+                  const f = iframes[i];
+                  const src = (f.getAttribute("src") || "").toLowerCase();
+                  if (src.includes("disqus") || src.includes("facebook")) continue;
+                  try {
+                    if (f.contentWindow) f.contentWindow.postMessage({ __battvCleanupMedia: true }, "*");
+                  } catch (_) {}
+                }
+              } catch (_) {}
+            }
 
             if (isChaturbate) {
               window.addEventListener("__battv_cb_route_change", function () {
@@ -1555,6 +1676,7 @@ jobs:
               "transferir dinero",
               "retirar dinero",
               "confirma que no eres un robot",
+              "no soy un robot",
               "haz clic en el bot\u00f3n",
               "reclama tu bono",
               "primeros 4 dep\u00f3sitos",
@@ -1618,19 +1740,25 @@ jobs:
               if (cls.includes("jwplayer") || cls.includes("video-js") || cls.includes("vjs-") ||
                   cls.includes("plyr") || cls.includes("art-video-player") || cls.includes("fluid_video_wrapper") ||
                   cls.includes("player_conte") || cls.includes("servers") || cls.includes("play-overlay") ||
-                  cls.includes("play-btn") || cls.includes("play_btn") || cls.includes("big-play")) {
+                  cls.includes("play-btn") || cls.includes("play_btn") || cls.includes("big-play") ||
+                  cls.includes("video-embed-page") || cls.includes("video-page__player") || cls.includes("jw8-") ||
+                  cls.includes("captcha-gate") || cls.includes("processing-notice") || cls.includes("dooplay_player") ||
+                  cls.includes("displayvideo") || cls.includes("g-recaptcha") || cls.includes("h-captcha") ||
+                  cls.includes("cf-turnstile")) {
                 return true;
               }
               if (el.closest && el.closest(
                   ".jwplayer, .video-js, .plyr, .art-video-player, .fluid_video_wrapper, " +
-                  ".fp-player, .dplayer, .clappr-player, #vplayer, #os_player, #video_player, #video_box, #pframe, #player, .video-player"
+                  ".fp-player, .dplayer, .clappr-player, #vplayer, #os_player, #video_player, #video_box, #pframe, #player, .video-player, " +
+                  ".video-embed-page, .jw8-player-shell, .captcha-gate, #DisplayContent, #PlayerDisplay, .DisplayVideo, .dooplay_player, #playeroptions, .g-recaptcha, .h-captcha, .cf-turnstile"
               )) {
                 return true;
               }
               if (el.querySelector && el.querySelector(
                   "video, iframe, #__next, #root, #app, #vplayer, #player, #vstr, #os_player, #video_player, #video_box, #pframe, #kt_player, " +
                   ".jwplayer, .video-js, .vjs-big-play-button, .vjs-control-bar, .plyr, .plyr__control--overlaid, " +
-                  ".art-video-player, .fluid_video_wrapper, .player_conte, .servers, .bg-servers, .anime__item, header, nav"
+                  ".art-video-player, .fluid_video_wrapper, .player_conte, .servers, .bg-servers, .anime__item, header, nav, " +
+                  ".video-embed-page, .jw8-player-shell, .captcha-gate, #DisplayContent, .DisplayVideo, .dooplay_player, .g-recaptcha, .h-captcha, .cf-turnstile"
               )) {
                 return true;
               }
@@ -1661,6 +1789,15 @@ jobs:
               if (isProtectedAppOrPlayerElement(el)) return;
 
               try {
+                if (isDramachino && el.matches && el.matches(".drama-popup-and-layer-ads, [class*='drama-popup-and-layer-ads'], .drama-layer, .drama-layer-onload, .advads-background, #movie_video")) {
+                  el.style.cssText = "display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important;";
+                  el.remove();
+                  return;
+                }
+                if (el.querySelector && el.querySelector("iframe[src*='recaptcha'], iframe[src*='hcaptcha'], iframe[src*='turnstile'], iframe[src*='cloudflare']")) {
+                  return;
+                }
+
                 if (el.hasAttribute && el.hasAttribute("data-battv-shadow")) {
                   const sr = el.shadowRoot;
                   if (sr && !sr.querySelector("video, iframe")) {
@@ -1698,11 +1835,11 @@ jobs:
                   }
                 }
 
-                if (el.childElementCount <= 25) {
+                if (el.childElementCount <= 40) {
                   const txt = (el.textContent || "").trim();
                   if (txt.toLowerCase().includes("verificaci\u00f3n de seguridad")) return;
 
-                  if (txt.length >= 5 && txt.length <= 500 && containsScamText(txt)) {
+                  if (txt.length >= 5 && txt.length <= 700 && containsScamText(txt)) {
                     el.style.cssText = "display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important;";
                     el.remove();
                     return;
@@ -1967,6 +2104,13 @@ jobs:
                         wasActive = false;
                       }, 3200);
                     }
+                    if (currentHost.includes("pkaa.top")) {
+                      const dv = document.querySelector(".DisplayVideo");
+                      const wpw = document.querySelector(".wpw");
+                      if (wpw && dv && dv.classList.contains("DisplayVideoA")) {
+                        wpw.style.setProperty("display", "none", "important");
+                      }
+                    }
                   } catch (_) {}
                 };
 
@@ -2017,9 +2161,26 @@ jobs:
               } catch (_) {}
             }
 
+            function cleanDramachinoAdsOnce() {
+              if (!isDramachino || !document.body) return;
+              try {
+                const adSelectors = ".drama-popup-and-layer-ads, [class*='drama-popup-and-layer-ads'], .drama-layer, .drama-layer-onload, .advads-background, #movie_video, [id^='advads'], [class*='advads-']";
+                const adNodes = document.querySelectorAll(adSelectors);
+                for (let i = adNodes.length - 1; i >= 0; i--) {
+                  const el = adNodes[i];
+                  if (!el || isProtectedAppOrPlayerElement(el)) continue;
+                  el.style.setProperty("display", "none", "important");
+                  el.style.setProperty("visibility", "hidden", "important");
+                  el.style.setProperty("pointer-events", "none", "important");
+                  el.remove();
+                }
+              } catch (_) {}
+            }
+
             function nukeIsolatedSitesAdsOnce() {
               removePrimeloadClickOverlay();
               setupPkaaAndDramachinoUnblocker();
+              cleanDramachinoAdsOnce();
               if (!isOtherProtectedSite) return;
               try {
                 if (isOnlyJerk) {
@@ -2876,13 +3037,18 @@ jobs:
               if (isOnlyJerk) {
                 cleanOnlyJerkCloseAdWidget();
               }
+              if (isDramachino) {
+                cleanDramachinoAdsOnce();
+              }
             }, true);
 
             document.addEventListener("click", function (e) {
+              proactivelyReleaseOldPlayerIframesOnSwitch(e.target);
               if (isOtherProtectedSite) {
                 enableIframeFullscreenAndEagerLoad();
                 nukeIsolatedSitesAdsOnce();
               } else if (!isCleanLiveStreamSite) {
+                cleanDramachinoAdsOnce();
                 scheduleSweepDirectBodyAds();
                 setTimeout(enableIframeFullscreenAndEagerLoad, 220);
               }
@@ -2999,6 +3165,7 @@ jobs:
                 extractMediaMetadata();
                 enableIframeFullscreenAndEagerLoad();
                 optimizeImagesAsyncDecoding();
+                cleanDramachinoAdsOnce();
                 if (isChaturbate) {
                   optimizeChaturbateBioImages();
                 } else if (isOtherProtectedSite) {
@@ -3105,6 +3272,9 @@ jobs:
                     cleanOnlyJerkPromoCards();
                     enableIframeFullscreenAndEagerLoad();
                   }
+                  if (isDramachino) {
+                    cleanDramachinoAdsOnce();
+                  }
                   setupPkaaAndDramachinoUnblocker();
                 };
 
@@ -3135,7 +3305,7 @@ jobs:
                       }
                       if (n.id === "sf-overlay" || t === "DIV" || t === "IFRAME" || (n.hasAttribute && n.hasAttribute("data-battv-shadow"))) {
                         pendingNodes.add(n);
-                      } else if (isOtherProtectedSite && !skipMutationTags.has(t)) {
+                      } else if ((isOtherProtectedSite || isDramachino) && !skipMutationTags.has(t)) {
                         pendingNodes.add(n);
                       }
                     }
@@ -3153,7 +3323,7 @@ jobs:
                       obs.observe(document.documentElement, { childList: true, subtree: false });
                     }
                     if (document.body) {
-                      obs.observe(document.body, { childList: true, subtree: !isTopFrame });
+                      obs.observe(document.body, { childList: true, subtree: isDramachino });
                     }
                   };
                   if (document.body) {
@@ -3177,6 +3347,7 @@ jobs:
               optimizeImagesAsyncDecoding();
               removePrimeloadClickOverlay();
               setupPkaaAndDramachinoUnblocker();
+              cleanDramachinoAdsOnce();
               if (isChaturbate) {
                 optimizeChaturbateBioImages();
               } else if (isOtherProtectedSite) {
