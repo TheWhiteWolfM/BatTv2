@@ -25,8 +25,8 @@ class BatTvGeckoViewManager(
     companion object {
         private const val TAG = "BatTvGeckoManager"
 
-        const val BATTV_SHIELD_ID = "shield_v47@battv.browser"
-        const val BATTV_SHIELD_URI = "resource://android/assets/extensions/battv_shield_v47/"
+        const val BATTV_SHIELD_ID = "shield_v48@battv.browser"
+        const val BATTV_SHIELD_URI = "resource://android/assets/extensions/battv_shield_v48/"
 
         const val NATIVE_BRIDGE_NAME = "battv_bridge"
 
@@ -37,6 +37,7 @@ class BatTvGeckoViewManager(
             "vidoomy.com", "viwom.com", "wortise.com", "aniview.com", "primis.tech",
             "adinplay.com", "brid.tv", "doubleclick.net", "googlesyndication.com",
             "googleadservices.com", "google-analytics.com", "googletagmanager.com",
+            "imasdk.googleapis.com", "static.ads-twitter.com",
             "popads.net", "popcash.net", "propellerads.com", "exoclick.com", "exosrv.com",
             "exdynsrv.com", "orbsrv.com", "magsrv.com", "realsrv.com", "juicyads.com",
             "adsterra.com", "monetag.com", "acscdn.com", "onclckmn.com", "onclicka.com",
@@ -52,6 +53,8 @@ class BatTvGeckoViewManager(
             "pushground.com", "yllix.com", "plugrush.com", "adspyglass.com",
             "clksite.com", "clkmon.com", "betteradsystem.com", "blurtsbrerd.com",
             "capsidsflyleaf.com", "skypipevatican.com", "21wiz.com", "aarems.org",
+            "phruk.org", "cartographicalrunafoulstreet.com", "chaliceguzzlerlandlord.com",
+            "periodpennavigation.com",
             "twinrdsyn.com", "adsco.re", "a-ads.com", "adskeeper.com",
             "adskeeper.co.uk", "wpadmngr.com", "onmarshtompor.com", "alwingulla.com",
             "profitablecpmrate.com", "highperformanceformat.com", "effectivegatecpm.com",
@@ -76,7 +79,7 @@ class BatTvGeckoViewManager(
             "reclama-tu", "felicitaciones", "spin-wheel", "lucky-winner",
             "phone-cleaner", "virus-scan", "battery-alert", "/splash.php",
             "rotator-marketing", "/adcash-lib.php", "/wp-content/plugins/advanced-ads",
-            "/wp-statistics/assets/js/tracker.js"
+            "/wp-content/ajax-handler.php", "/wp-statistics/assets/js/tracker.js"
         )
 
         private val GECKO_DISPOSABLE_CACHE_DIRS = setOf(
@@ -227,8 +230,8 @@ class BatTvGeckoViewManager(
                   media.cache_size: 24576
                   media.memory_cache_max_size: 8192
                   media.memory_caches_combined_limit_kb: 16384
-                  media.cache_readahead_limit: 40
-                  media.cache_resume_threshold: 25
+                  media.cache_readahead_limit: 30
+                  media.cache_resume_threshold: 18
                   gfx.webrender.all: true
                   gfx.webrender.software: false
                   gfx.canvas.accelerated: true
@@ -240,21 +243,21 @@ class BatTvGeckoViewManager(
                   nglayout.initialpaint.delay_in_oopif: 0
                   browser.sessionhistory.max_total_viewers: 0
                   browser.cache.memory.enable: true
-                  browser.cache.memory.capacity: 12288
+                  browser.cache.memory.capacity: 20480
                   browser.cache.disk.enable: true
                   browser.cache.disk.capacity: 24576
                   browser.cache.disk.smart_size.enabled: false
                   browser.cache.offline.enable: false
                   dom.ipc.processCount: 1
                   javascript.options.compact_on_user_inactive: true
-                  javascript.options.compact_on_user_inactive_delay: 12000
+                  javascript.options.compact_on_user_inactive_delay: 8000
                   image.cache.size: 4194304
                   image.decode-immediately.enabled: false
                   image.mem.decode_bytes_at_a_time: 16384
-                  image.mem.surfacecache.max_size_kb: 8192
+                  image.mem.surfacecache.max_size_kb: 6144
                   image.mem.discardable: true
-                  image.mem.min_discard_timeout_ms: 4000
-                  dom.min_background_timeout_value: 1000
+                  image.mem.min_discardable_timeout_ms: 4000
+                  dom.min_background_timeout_value: 2000
                   browser.safebrowsing.malware.enabled: false
                   browser.safebrowsing.phishing.enabled: false
                   browser.safebrowsing.downloads.enabled: false
