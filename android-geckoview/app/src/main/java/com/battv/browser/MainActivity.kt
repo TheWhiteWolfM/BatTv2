@@ -424,9 +424,9 @@ class MainActivity : AppCompatActivity() {
     super.onTrimMemory(level)
     if (!::geckoManager.isInitialized) return
     try {
-      if (level >= ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL || level >= ComponentCallbacks2.TRIM_MEMORY_COMPLETE) {
+      if (level >= ComponentCallbacks2.TRIM_MEMORY_COMPLETE) {
         geckoManager.releasePageMemoryCaches(clearNetworkToo = true)
-      } else if (level >= ComponentCallbacks2.TRIM_MEMORY_RUNNING_MODERATE) {
+      } else if (level >= ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL) {
         geckoManager.releasePageMemoryCaches(clearNetworkToo = false)
       }
     } catch (_: Exception) {}
@@ -1311,7 +1311,7 @@ class MainActivity : AppCompatActivity() {
       .setItems(extItems) { _, _ ->
         Toast.makeText(
           this,
-          "El escudo nativo v47 est\u00E1 activo y optimizado para Google TV.",
+          "El escudo nativo v48 est\u00E1 activo y optimizado para Google TV.",
           Toast.LENGTH_SHORT
         ).show()
       }
