@@ -11,8 +11,8 @@ android {
         applicationId "com.battv.browser"
         minSdk 23
         targetSdk 34
-        versionCode 49
-        versionName "7.5"
+        versionCode 50
+        versionName "7.6"
 
         ndk {
             abiFilters "armeabi-v7a"
