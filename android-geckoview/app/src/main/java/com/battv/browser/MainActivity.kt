@@ -79,7 +79,8 @@ class MainActivity : AppCompatActivity() {
     private const val SHORT_TAP_GLIDE_DISTANCE_PX = 38.0
     private const val EDGE_SCROLL_ZONE_PX = 14f
     private const val CURSOR_AUTO_HIDE_MS = 5000L
-    private const val HOVER_DISPATCH_THROTTLE_MS = 50L
+    private const val CURSOR_VIDEO_INLINE_HIDE_MS = 2600L
+    private const val HOVER_DISPATCH_THROTTLE_MS = 64L
     private const val DPAD_HOLD_WATCHDOG_MS = 750L
   }
 
@@ -164,6 +165,8 @@ class MainActivity : AppCompatActivity() {
   private var lastCursorInteractionUptimeMs: Long = 0L
   private var lastHoverDispatchUptimeMs: Long = 0L
   private var hasSentHoverEnter: Boolean = false
+  private var lastSentHoverX: Float = -1f
+  private var lastSentHoverY: Float = -1f
   private var wokeCursorKeyCode: Int = 0
 
   private var hasActiveVodVideo: Boolean = false
@@ -2444,7 +2447,12 @@ class MainActivity : AppCompatActivity() {
 
   private fun scheduleCursorAutoHide() {
     mainHandler.removeCallbacks(hideCursorRunnable)
-    mainHandler.postDelayed(hideCursorRunnable, CURSOR_AUTO_HIDE_MS)
+    val delayMs = if ((hasActiveVodVideo || isLiveStreamVideo) && !isFullScreenVideo) {
+      CURSOR_VIDEO_INLINE_HIDE_MS
+    } else {
+      CURSOR_AUTO_HIDE_MS
+    }
+    mainHandler.postDelayed(hideCursorRunnable, delayMs)
   }
 
   private fun activateCursorMode(showPointerNow: Boolean = true) {
@@ -2888,8 +2896,13 @@ class MainActivity : AppCompatActivity() {
     if (w <= 0 || h <= 0) return
     val x = cursorOverlay.cursorX.coerceIn(0f, max(0f, w - 1f))
     val y = cursorOverlay.cursorY.coerceIn(0f, max(0f, h - 1f))
+    if (hasSentHoverEnter && abs(x - lastSentHoverX) < 1f && abs(y - lastSentHoverY) < 1f) {
+      return
+    }
     val now = SystemClock.uptimeMillis()
     try {
+      lastSentHoverX = x
+      lastSentHoverY = y
       mousePointerCoords[0].apply {
         clear()
         this.x = x
@@ -3371,6 +3384,8 @@ class MainActivity : AppCompatActivity() {
 
     fun hideCursorUntilMoved() {
       hasSentHoverEnter = false
+      lastSentHoverX = -1f
+      lastSentHoverY = -1f
       if (!cursorVisible && visibility == GONE) return
       cursorVisible = false
       pulseRadius = 0f
