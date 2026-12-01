@@ -58,11 +58,11 @@ jobs:
           -keep class com.battv.browser.** { *; }
           EOF_PROGUARD
 
-      - name: Generar Motor Nativo Ultraligero v48 (Doramasflix UI Fix, Filemoon/Byse Fix, Dramachino AdBlock y Switch Rápido)
+      - name: Generar Motor Nativo Ultraligero v49 (VOE Anti-Adblock, DOOD Seek/Replay Fix, Filemoon 60FPS y Chromecast 1080p)
         run: |
           set -e
           EXT_BASE="android-geckoview/app/src/main/assets/extensions"
-          SHIELD_DIR="$EXT_BASE/battv_shield_v48"
+          SHIELD_DIR="$EXT_BASE/battv_shield_v49"
           rm -rf "$EXT_BASE"
           mkdir -p "$SHIELD_DIR"
 
@@ -84,11 +84,11 @@ jobs:
           {
             "manifest_version": 2,
             "name": "Bat TV Native Shield & Cinema 60FPS Engine",
-            "version": "48.0.0",
-            "description": "Motor optimizado para Google TV 1080p: directos fluidos, clics limpios en reproductores, pantalla completa estable y bloqueo anti-ads.",
+            "version": "49.0.0",
+            "description": "Motor optimizado para Google TV 1080p: directos fluidos, anti-adblock VOE/DOOD, Filemoon 60FPS y seek estable.",
             "browser_specific_settings": {
               "gecko": {
-                "id": "shield_v48@battv.browser",
+                "id": "shield_v49@battv.browser",
                 "strict_min_version": "115.0"
               }
             },
@@ -157,7 +157,11 @@ jobs:
               "clksite.com", "clkmon.com", "betteradsystem.com", "blurtsbrerd.com",
               "capsidsflyleaf.com", "skypipevatican.com", "21wiz.com", "aarems.org",
               "phruk.org", "cartographicalrunafoulstreet.com", "chaliceguzzlerlandlord.com",
-              "periodpennavigation.com",
+              "periodpennavigation.com", "openfpcdn.io",
+              "americanacademyofthermology.org", "ydheypen.com", "runative-syndicate.com",
+              "lockoutphotons.cyou", "blockadsnot.com", "jtouggwtel.com", "ywxnxynechcps.com",
+              "werefilledwit.org", "dgoldsaidthewal.org",
+              "d2pf0ys5xus6n.cloudfront.net", "dnhfi5nn2dt67.cloudfront.net", "d7oc8z3lu6svo.cloudfront.net",
               "twinrdsyn.com", "adsco.re", "a-ads.com", "adskeeper.com",
               "adskeeper.co.uk", "wpadmngr.com", "onmarshtompor.com", "alwingulla.com",
               "profitablecpmrate.com", "highperformanceformat.com", "effectivegatecpm.com",
@@ -197,7 +201,8 @@ jobs:
               "streamtape.cc", "strtape.tech", "strcloud.in", "strtpe.link",
               "tapeblocker.com", "shavetape.cash", "adblocktape.wiki", "streamadblockplus.com",
               "streamwish.com", "streamwish.to", "sfastwish.com", "wishembed.pro",
-              "vidhide.com", "vidhidepro.com", "lulustream.com", "voe.sx"
+              "vidhide.com", "vidhidepro.com", "lulustream.com", "voe.sx",
+              "m1xdrop.bz", "mixdrop.co", "mixdrop.ag"
             ]);
 
             const ALLOWED_TECH_CDNS = new Set([
@@ -209,7 +214,7 @@ jobs:
               "disqus.com", "disquscdn.com", "cloudflare.com", "cdnjs.cloudflare.com",
               "challenges.cloudflare.com", "cloudflarestorage.com",
               "pkaa.top", "caseyseemavoid.com", "primeload.co", "primecdn.co", "shortvid.b-cdn.net",
-              "bysefujedu.com", "bysebuho.com", "bysekoze.com", "vidara.to", "lplaygo.com", "playmogo.com", "hqq.to",
+              "bysefujedu.com", "bysebuho.com", "bysekoze.com", "fpgvjbo5k8c8rd.org", "vidara.to", "lplaygo.com", "playmogo.com", "hqq.to",
               "r2.dev", "pages.dev", "workers.dev", "vercel.app", "netlify.app",
               "b-cdn.net", "bunnycdn.com", "bunny.net", "cdn77.org", "gcorelabs.com",
               "llnwd.net", "edgecastcdn.net", "stackpathcdn.com", "esm.sh",
@@ -223,14 +228,14 @@ jobs:
               "zencdn.net", "videojs.com", "vidstack.io", "hls.js.org",
               "tmdb.org", "themoviedb.org", "imgur.com", "wp.com", "gitlab.io",
               "github.io", "ok.ru", "mycdn.me", "mp4upload.com",
-              "akamaihd.net", "akamaized.net", "cloudfront.net", "fastly.net",
-              "doodcdn.com", "doodcdn.co", "doodcdn.io", "doodcdn.net", "cloudatacdn.com",
+              "akamaihd.net", "akamaized.net", "fastly.net",
+              "doodcdn.com", "doodcdn.co", "doodcdn.io", "doodcdn.net", "cloudatacdn.com", "imgds.net", "dood.video",
               "myvidplay.com", "dsvplay.com", "doply.net", "vide0.net", "ds2play.com",
-              "ds2video.com", "d000d.com", "d0000d.com", "do7go.com", "d-s.io",
+              "ds2video.com", "d000d.com", "d0000d.com", "do7go.com", "d-s.io", "doodstream.com",
               "tapecontent.net", "stape.fun", "streamadblockplus.com", "strcloud.in",
               "streamwish.com", "streamwish.to", "sfastwish.com", "wishembed.pro",
               "ghbrisk.com", "vidhide.com", "vidhidepro.com", "filemoon.sx", "filemoon.to",
-              "mixdrop.co", "mixdrop.ag", "lulustream.com", "voe.sx"
+              "mixdrop.co", "mixdrop.ag", "m1xdrop.bz", "lulustream.com", "voe.sx"
             ]);
 
             const VERIFICATION_DOMAINS = new Set([
@@ -240,7 +245,7 @@ jobs:
 
             const THIRD_PARTY_PUSH_REGEX = /(in-?page[-_.]?push|push[-_.]?(sdk|notif|worker|ad|ads|popup)|popunder|tabunder|clickunder|tag\.min\.js|\/sw\.js(\?|$)|service-?worker\.js(\?|$)|\/ntfc\.php|\/pfe\/current\/|\/invoke\.js|\/on\.js(\?|$))/i;
             const THIRD_PARTY_ROTATING_AD_PATH_REGEX = /^(?:\/[A-Za-z0-9_-]{8,28}\/\d{5,8}|\/\d{1,3}\/[0-9a-f]{24,64})(\?|$)/i;
-            const AD_SCRIPT_REGEX = /(\/[0-9a-f]{2}\/[0-9a-f]{2}\/[0-9a-f]{2}\/[0-9a-f]{32}\.js|\/[0-9a-f]{32}\/invoke\.js|\/invoke\.js|\/fingerprint-sw\.js|\/aclib\.js|\/adcash-lib\.php|\/wp-content\/plugins\/advanced-ads|\/wp-content\/ajax-handler\.php|\/wp-statistics\/assets\/js\/tracker\.js|\/tag\.min\.js|\/ntfc\.php|\/pfe\/current\/|\/popunder|\/tabunder|\/clickunder|\/inpagepush|\/socialbar|\/push-sdk|\/apu\.php|\/afu\.php|\/ciG\.[A-Za-z0-9_-]{8,}|\/b\/[A-Za-z0-9]{2,6}\/0\/P\.|\/splash\.php|rotator-marketing|marketingg\.com|utm_source=pop|ad_type=pop|zoneid=|directlink|reclama-tu|felicitaciones|ruleta|1xbet|mostbet|bet365|apuestasroyal)/i;
+            const AD_SCRIPT_REGEX = /(\/[0-9a-f]{2}\/[0-9a-f]{2}\/[0-9a-f]{2}\/[0-9a-f]{32}\.js|\/[0-9a-f]{32}\/invoke\.js|\/invoke\.js|\/fingerprint-sw\.js|\/aclib\.js|\/adcash-lib\.php|\/wp-content\/plugins\/advanced-ads|\/wp-content\/ajax-handler\.php|\/wp-statistics\/assets\/js\/tracker\.js|\/tag\.min\.js|\/ntfc\.php|\/pfe\/current\/|\/popunder|\/tabunder|\/clickunder|\/inpagepush|\/socialbar|\/push-sdk|\/apu\.php|\/afu\.php|\/ciG\.[A-Za-z0-9_-]{8,}|\/b\/[A-Za-z0-9]{2,6}\/0\/P\.|\/splash\.php|[?&#]syfpd=|\/(?:g|m)toastr(?:\.min)?\.js|\/(?:p|t)SAT(?:\.min)?\.js|\/(?:js\/)?sdk\/v1\/p\.js|rotator-marketing|marketingg\.com|utm_source=pop|ad_type=pop|zoneid=|directlink|reclama-tu|felicitaciones|ruleta|1xbet|mostbet|bet365|apuestasroyal)/i;
             const ANTI_DEVTOOL_REGEX = /(disable-devtool|devtools-detector|devtools-detect|fuckadblock|blockadblock)/i;
             const VAST_PREROLL_REGEX = /([?&/](vast|preroll|midroll|postroll|ad_tag|adtag|vmap)([=&/.?_]|$)|syndication\.|splash\.php)/i;
 
@@ -452,6 +457,42 @@ jobs:
                 },
                 ["blocking"]
               );
+
+              if (browser.webRequest.onBeforeSendHeaders) {
+                try {
+                  browser.webRequest.onBeforeSendHeaders.addListener(
+                    function (details) {
+                      try {
+                        const headers = details.requestHeaders || [];
+                        let hasReferer = false;
+                        for (let i = 0; i < headers.length; i++) {
+                          if ((headers[i].name || "").toLowerCase() === "referer" && headers[i].value) {
+                            hasReferer = true;
+                            break;
+                          }
+                        }
+                        if (!hasReferer) {
+                          const docUrl = details.originUrl || details.documentUrl || "";
+                          const docHost = docUrl.charCodeAt(0) === 104
+                            ? extractHostAndPathFast(docUrl).host
+                            : "";
+                          const refVal = (docHost && (docHost.includes("do7go") || docHost.includes("dood") || docHost.includes("d000") || docHost.includes("dsvplay") || docHost.includes("ds2")))
+                            ? ("https://" + docHost + "/")
+                            : "https://do7go.com/";
+                          headers.push({ name: "Referer", value: refVal });
+                          return { requestHeaders: headers };
+                        }
+                      } catch (_) {}
+                      return {};
+                    },
+                    {
+                      urls: ["*://*.cloudatacdn.com/*", "*://*.dood.video/*"],
+                      types: ["media", "xmlhttprequest"]
+                    },
+                    ["blocking", "requestHeaders"]
+                  );
+                } catch (_) {}
+              }
             }
 
             if (typeof browser !== "undefined" && browser.tabs && browser.tabs.onCreated) {
@@ -491,24 +532,38 @@ jobs:
 
             const isDramachino = currentHost.includes("dramachino");
             const isEmbedShortener = !isTopFrame && currentHost.includes("embedshortener");
-
-            const isKnownNonByseEmbed = !isTopFrame && (
-              currentHost.includes("embedshortener") ||
-              currentHost.includes("primeload") ||
-              currentHost.includes("caseyseemavoid") ||
-              currentHost.includes("ghbrisk") ||
-              currentHost.includes("lulustream") ||
-              currentHost.includes("mixdrop") ||
-              currentHost.includes("filelions") ||
-              currentHost.includes("voe.") ||
+            const isDoodEmbed = !isTopFrame && (
+              currentHost.includes("do7go") ||
               currentHost.includes("dood") ||
               currentHost.includes("d000d") ||
               currentHost.includes("d0000d") ||
+              currentHost.includes("d0o0d") ||
+              currentHost.includes("do0od") ||
               currentHost.includes("ds2play") ||
+              currentHost.includes("ds2video") ||
               currentHost.includes("dsvplay") ||
               currentHost.includes("myvidplay") ||
               currentHost.includes("doply") ||
               currentHost.includes("vide0.") ||
+              currentHost.includes("d-s.io")
+            );
+            const isVoeEmbed = !isTopFrame && (
+              currentHost.includes("caseyseemavoid") ||
+              currentHost === "voe.sx" ||
+              currentHost.endsWith(".voe.sx") ||
+              currentHost.includes("voe.")
+            );
+
+            const isKnownNonByseEmbed = !isTopFrame && (
+              isEmbedShortener ||
+              isDoodEmbed ||
+              isVoeEmbed ||
+              currentHost.includes("primeload") ||
+              currentHost.includes("ghbrisk") ||
+              currentHost.includes("lulustream") ||
+              currentHost.includes("mixdrop") ||
+              currentHost.includes("m1xdrop") ||
+              currentHost.includes("filelions") ||
               currentHost.includes("streamtape") ||
               currentHost.includes("strtape") ||
               currentHost.includes("streamwish") ||
@@ -603,10 +658,20 @@ jobs:
                 const embedShortenerCleanCss = isEmbedShortener ? `
                   div.h-screen.w-screen {
                     background: #000 !important;
+                    background-image: none !important;
                   }
+                  div.opacity-20,
+                  div.opacity-20 > div,
                   div.opacity-20 > div.animate-pulse {
                     display: none !important;
                     animation: none !important;
+                    filter: none !important;
+                  }
+                  .backdrop-blur-xl {
+                    backdrop-filter: none !important;
+                    -webkit-backdrop-filter: none !important;
+                    box-shadow: none !important;
+                    background-color: #111827 !important;
                   }
                   iframe[title="Video Player"] {
                     position: fixed !important;
@@ -616,6 +681,26 @@ jobs:
                     border: 0 !important;
                     z-index: 50 !important;
                     background: #000 !important;
+                  }
+                ` : "";
+
+                const doodCleanCss = isDoodEmbed ? `
+                  iframe.sPreload,
+                  .ima-controls-div,
+                  #vjs-logobrand-image,
+                  #vjs-logobrand-image-autoHide,
+                  #vjs-logobrand-image-destination {
+                    display: none !important;
+                    pointer-events: none !important;
+                  }
+                  .video-js.vjs-has-started:not(.vjs-ended) .vjs-poster {
+                    display: none !important;
+                    opacity: 0 !important;
+                  }
+                  .video-js video,
+                  .video-js .vjs-tech {
+                    visibility: visible !important;
+                    opacity: 1 !important;
                   }
                 ` : "";
 
@@ -629,6 +714,52 @@ jobs:
                     min-height: 100% !important;
                     visibility: visible !important;
                     opacity: 1 !important;
+                    border-radius: 0 !important;
+                    box-shadow: none !important;
+                    transform: none !important;
+                  }
+                  .jw8-dx-card:before {
+                    animation: none !important;
+                  }
+                  .jw8-resume, .jw8-dx-card {
+                    backdrop-filter: none !important;
+                    -webkit-backdrop-filter: none !important;
+                    box-shadow: none !important;
+                  }
+                ` : "";
+
+                const doramaPerfCss = isDoramaTopSite ? `
+                  [class*="blur-"] {
+                    filter: none !important;
+                    -webkit-filter: none !important;
+                    backdrop-filter: none !important;
+                    -webkit-backdrop-filter: none !important;
+                  }
+                  .animate-heartbeat {
+                    animation: none !important;
+                  }
+                  div:has(> iframe[src*="embedshortener"]) {
+                    border-radius: 0 !important;
+                    box-shadow: none !important;
+                    filter: none !important;
+                    backdrop-filter: none !important;
+                    clip-path: none !important;
+                    transform: none !important;
+                  }
+                  html.__battv_playing_inline .animate-pulse,
+                  html.__battv_playing_inline .animate-spin,
+                  html.__battv_playing_inline .animate-ping {
+                    animation: none !important;
+                  }
+                  html.__battv_playing_inline main *:not(.__battv_flat_player_host):not(.__battv_flat_player_host *) {
+                    box-shadow: none !important;
+                    text-shadow: none !important;
+                    transition: none !important;
+                  }
+                  html.__battv_playing_inline [role="tablist"] ~ *,
+                  html.__battv_playing_inline footer {
+                    content-visibility: auto !important;
+                    contain-intrinsic-size: auto 300px !important;
                   }
                 ` : "";
 
@@ -652,6 +783,7 @@ jobs:
                     transition: none !important;
                   }
                   ` : ""}
+                  ${doramaPerfCss}
                   .DisplayVideo > span {
                     z-index: 99 !important;
                   }
@@ -659,9 +791,21 @@ jobs:
                     border-radius: 0 !important;
                     box-shadow: none !important;
                     filter: none !important;
+                    backdrop-filter: none !important;
                     clip-path: none !important;
                     mask: none !important;
                     -webkit-mask: none !important;
+                    transform: none !important;
+                  }
+                  .f69cdbe6669ef44e99366e980652b121,
+                  .slot1,
+                  .guestMode {
+                    display: none !important;
+                    visibility: hidden !important;
+                    opacity: 0 !important;
+                    pointer-events: none !important;
+                    width: 0 !important;
+                    height: 0 !important;
                   }
                 `;
 
@@ -721,7 +865,7 @@ jobs:
                     pointer-events: none !important;
                   }
                   `}
-                ` : tvPerfBaseCss + jkAnimeZeroFlashCss + liveCamZeroFlashCss + onlyJerkAdCss + dramachinoAdCss + embedShortenerCleanCss + `
+                ` : tvPerfBaseCss + jkAnimeZeroFlashCss + liveCamZeroFlashCss + onlyJerkAdCss + dramachinoAdCss + embedShortenerCleanCss + doodCleanCss + `
                   #sf-overlay, .appGlobalMsj, .exo-native-widget, .vast_clickthrough_layer, .fluid_ad_cta,
                   [id*="vidoomy" i], [class*="vidoomy" i],
                   [id*="viwom" i], [class*="viwom" i],
@@ -817,9 +961,194 @@ jobs:
               injectTvStyles();
             }
 
+            const isKnownPlayerHost = !isTopFrame || isEmbedShortener ||
+              currentHost.includes("voe.") || currentHost.includes("caseyseemavoid") ||
+              currentHost.includes("do7go") || currentHost.includes("dood") ||
+              currentHost.includes("d000d") || currentHost.includes("byse");
+
+            const buildEmbedVoeDoodShimJs = function () {
+              return `(function(){
+                try {
+                  var spoofNative = function(fn, name) {
+                    try {
+                      Object.defineProperty(fn, "toString", {
+                        value: function() { return "function " + name + "() { [native code] }"; },
+                        configurable: true,
+                        writable: true
+                      });
+                    } catch (_) {}
+                    return fn;
+                  };
+
+                  var noopDevtool = function() { return { isRunning: false, isSuspend: true }; };
+                  noopDevtool.isRunning = false;
+                  noopDevtool.isSuspend = true;
+                  try {
+                    Object.defineProperty(window, "DisableDevtool", {
+                      get: function() { return noopDevtool; },
+                      set: function() {},
+                      configurable: true
+                    });
+                  } catch (_) {}
+
+                  try {
+                    if (!window.google || typeof window.google !== "object") {
+                      window.google = {};
+                    }
+                    if (!Object.prototype.hasOwnProperty.call(window.google, "ima")) {
+                      window.google.ima = {
+                        VERSION: "3.0.0",
+                        AdDisplayContainer: function() { this.initialize = function(){}; this.destroy = function(){}; },
+                        AdsLoader: function() {
+                          this.addEventListener = function(){};
+                          this.removeEventListener = function(){};
+                          this.requestAds = function(){};
+                          this.contentComplete = function(){};
+                          this.destroy = function(){};
+                        },
+                        AdsRequest: function() {},
+                        AdsRenderingSettings: function() {},
+                        ViewMode: { NORMAL: "normal", FULLSCREEN: "fullscreen" },
+                        AdsManagerLoadedEvent: { Type: { ADS_MANAGER_LOADED: "adsManagerLoaded" } },
+                        AdErrorEvent: { Type: { AD_ERROR: "adError" } },
+                        AdEvent: { Type: { LOADED: "loaded", STARTED: "started", COMPLETE: "complete", ALL_ADS_COMPLETED: "allAdsCompleted", SKIPPED: "skipped" } },
+                        settings: { setVpaidMode: function(){}, setLocale: function(){}, setDisableCustomPlaybackForIOS10Plus: function(){} }
+                      };
+                    }
+                    if (!window.twttr || typeof window.twttr !== "object") {
+                      window.twttr = {};
+                    }
+                    if (!Object.prototype.hasOwnProperty.call(window.twttr, "conversion")) {
+                      window.twttr.conversion = { trackPid: function(){} };
+                    }
+                  } catch (_) {}
+
+                  window.googleAd = true;
+                  window.sk = true;
+                  window.canRunAds = true;
+                  window.isAdBlockActive = false;
+                  window.adBlockEnabled = false;
+
+                  try {
+                    var noopPromiseNull = spoofNative(function() { return Promise.resolve(null); }, "runBotDetection");
+                    ["runBotDetection", "runGpuCheck", "runFingerprintDetection"].forEach(function(fnName) {
+                      try {
+                        Object.defineProperty(window, fnName, {
+                          get: function() { return noopPromiseNull; },
+                          set: function() {},
+                          configurable: true
+                        });
+                      } catch (_) {}
+                    });
+                  } catch (_) {}
+
+                  try {
+                    if (window.console && typeof window.console.clear === "function") {
+                      window.console.clear = spoofNative(function(){}, "clear");
+                    }
+                    var origSetTimeout = window.setTimeout;
+                    window.setTimeout = spoofNative(function(fn, delay) {
+                      if (typeof fn === "function" && delay === 100) {
+                        try {
+                          var src = Function.prototype.toString.call(fn);
+                          if (src.indexOf("debugger") !== -1 && (src.indexOf("before") !== -1 || src.indexOf("after") !== -1)) {
+                            return 0;
+                          }
+                        } catch (_) {}
+                      }
+                      return origSetTimeout.apply(this, arguments);
+                    }, "setTimeout");
+                  } catch (_) {}
+
+                  var BOOL_DISABLE_KEYS = new Set([
+                    "adblock_detection",
+                    "force_disable_adblock",
+                    "adblock_detect",
+                    "disable_adblock",
+                    "anti_adblock",
+                    "detect_adblock",
+                    "custom_ads_allowed"
+                  ]);
+                  var sanitizeEmbedConfig = function(obj, depth) {
+                    if (!obj || typeof obj !== "object" || depth > 5) return obj;
+                    if (Array.isArray(obj)) {
+                      for (var i = 0; i < obj.length; i++) {
+                        sanitizeEmbedConfig(obj[i], depth + 1);
+                      }
+                      return obj;
+                    }
+                    if ("check" in obj && ("file_code" in obj || "direct_access_allowed" in obj || "sdk_version" in obj)) {
+                      try { obj.check = false; } catch (_) {}
+                    }
+                    var keys = Object.keys(obj);
+                    for (var k = 0; k < keys.length; k++) {
+                      var key = keys[k];
+                      var low = key.toLowerCase();
+                      if (BOOL_DISABLE_KEYS.has(low)) {
+                        try { obj[key] = false; } catch (_) {}
+                        continue;
+                      }
+                      if (low === "ads_suppressed") {
+                        try { obj[key] = true; } catch (_) {}
+                        continue;
+                      }
+                      if (low === "ads_mode" || low === "ads_mode_dl") {
+                        try { obj[key] = "0"; } catch (_) {}
+                        continue;
+                      }
+                      if (low === "vast" || low === "custom_ads") {
+                        try { obj[key] = null; } catch (_) {}
+                        continue;
+                      }
+                      var val = obj[key];
+                      if (val && typeof val === "object") {
+                        sanitizeEmbedConfig(val, depth + 1);
+                      }
+                    }
+                    return obj;
+                  };
+
+                  var origJsonParse = JSON.parse;
+                  JSON.parse = spoofNative(function(text) {
+                    var res = origJsonParse.apply(this, arguments);
+                    try {
+                      if (res && typeof res === "object" && typeof text === "string" && text.length < 180000) {
+                        var lower = text.toLowerCase();
+                        if (lower.indexOf("adblock") !== -1 || lower.indexOf("ads_mode") !== -1 ||
+                            lower.indexOf("custom_ads") !== -1 || lower.indexOf('"file_code"') !== -1 ||
+                            lower.indexOf('"check"') !== -1) {
+                          sanitizeEmbedConfig(res, 0);
+                        }
+                      }
+                    } catch (_) {}
+                    return res;
+                  }, "parse");
+
+                  if (window.Response && Response.prototype && typeof Response.prototype.json === "function") {
+                    var origRespJson = Response.prototype.json;
+                    Response.prototype.json = spoofNative(function() {
+                      return origRespJson.apply(this, arguments).then(function(data) {
+                        try {
+                          if (data && typeof data === "object" &&
+                              ("ads_mode" in data || "adblock_detection" in data || "force_disable_adblock" in data ||
+                               "custom_ads" in data || "vast" in data || ("check" in data && "file_code" in data))) {
+                            sanitizeEmbedConfig(data, 0);
+                          }
+                        } catch (_) {}
+                        return data;
+                      });
+                    }, "json");
+                  }
+                } catch(_) {}
+              })();`;
+            };
+
             const injectMainWorldKiller = function () {
               try {
                 const s = document.createElement("script");
+                const embedPrefixJs = (!isCleanLiveStreamSite && !isOtherProtectedSite && isKnownPlayerHost)
+                  ? buildEmbedVoeDoodShimJs() + "\n"
+                  : "";
                 if (isChaturbate) {
                   s.textContent = `(function(){
                     try {
@@ -1064,7 +1393,7 @@ jobs:
                     } catch(_) {}
                   })();`;
                 } else if (isByseStealthEmbed) {
-                  s.textContent = `(function(){
+                  s.textContent = embedPrefixJs + `(function(){
                     try {
                       const spoofNative = function(fn, name) {
                         try {
@@ -1088,17 +1417,6 @@ jobs:
                           navigator.serviceWorker.register = spoofNative(function() { return Promise.reject(new Error("blocked")); }, "register");
                         } catch (_) {}
                       }
-
-                      const noopDevtool = function() { return { isRunning: false, isSuspend: true }; };
-                      noopDevtool.isRunning = false;
-                      noopDevtool.isSuspend = true;
-                      try {
-                        Object.defineProperty(window, "DisableDevtool", {
-                          get: function() { return noopDevtool; },
-                          set: function() {},
-                          configurable: true
-                        });
-                      } catch (_) {}
 
                       try {
                         Object.defineProperty(window, "ZorDon", {
@@ -1161,81 +1479,6 @@ jobs:
                         });
                       } catch (_) {}
 
-                      const BOOL_DISABLE_KEYS = new Set([
-                        "adblock_detection",
-                        "force_disable_adblock",
-                        "adblock_detect",
-                        "disable_adblock",
-                        "anti_adblock",
-                        "detect_adblock",
-                        "custom_ads_allowed"
-                      ]);
-
-                      function sanitizeEmbedConfig(obj, depth) {
-                        if (!obj || typeof obj !== "object" || depth > 5) return obj;
-                        if (Array.isArray(obj)) {
-                          for (let i = 0; i < obj.length; i++) {
-                            sanitizeEmbedConfig(obj[i], depth + 1);
-                          }
-                          return obj;
-                        }
-                        const keys = Object.keys(obj);
-                        for (let k = 0; k < keys.length; k++) {
-                          const key = keys[k];
-                          const low = key.toLowerCase();
-                          if (BOOL_DISABLE_KEYS.has(low)) {
-                            try { obj[key] = false; } catch (_) {}
-                            continue;
-                          }
-                          if (low === "ads_suppressed") {
-                            try { obj[key] = true; } catch (_) {}
-                            continue;
-                          }
-                          if (low === "ads_mode" || low === "ads_mode_dl") {
-                            try { obj[key] = "0"; } catch (_) {}
-                            continue;
-                          }
-                          if (low === "vast" || low === "custom_ads") {
-                            try { obj[key] = null; } catch (_) {}
-                            continue;
-                          }
-                          const val = obj[key];
-                          if (val && typeof val === "object") {
-                            sanitizeEmbedConfig(val, depth + 1);
-                          }
-                        }
-                        return obj;
-                      }
-
-                      const origJsonParse = JSON.parse;
-                      JSON.parse = spoofNative(function(text) {
-                        const res = origJsonParse.apply(this, arguments);
-                        try {
-                          if (typeof text === "string" && text.length < 150000) {
-                            const lower = text.toLowerCase();
-                            if (lower.indexOf("adblock") !== -1 || lower.indexOf("ads_mode") !== -1 || lower.indexOf("custom_ads") !== -1) {
-                              sanitizeEmbedConfig(res, 0);
-                            }
-                          }
-                        } catch (_) {}
-                        return res;
-                      }, "parse");
-
-                      if (window.Response && Response.prototype && typeof Response.prototype.json === "function") {
-                        const origRespJson = Response.prototype.json;
-                        Response.prototype.json = spoofNative(function() {
-                          return origRespJson.apply(this, arguments).then(function(data) {
-                            try {
-                              if (data && typeof data === "object" &&
-                                  ("ads_mode" in data || "adblock_detection" in data || "force_disable_adblock" in data || "custom_ads" in data || "vast" in data)) {
-                                sanitizeEmbedConfig(data, 0);
-                              }
-                            } catch (_) {}
-                            return data;
-                          });
-                        }, "json");
-                      }
-
                       const innerHtmlDesc = Object.getOwnPropertyDescriptor(Element.prototype, "innerHTML");
                       if (innerHtmlDesc && innerHtmlDesc.set) {
                         const origInnerHtmlSet = innerHtmlDesc.set;
@@ -1285,14 +1528,10 @@ jobs:
                         location: { href: "about:blank", assign: function(){}, replace: function(){} }
                       };
                       window.open = spoofNative(function() { return dummyWin; }, "open");
-
-                      window.canRunAds = true;
-                      window.isAdBlockActive = false;
-                      window.adBlockEnabled = false;
                     } catch(_) {}
                   })();`;
                 } else if (!isCleanLiveStreamSite) {
-                  s.textContent = `(function(){
+                  s.textContent = embedPrefixJs + `(function(){
                     try {
                       const dummyWin = {
                         closed: false,
@@ -1343,7 +1582,7 @@ jobs:
                       if (${isDramachino || !isTopFrame ? "true" : "false"}) {
                         const origAddEventListener = EventTarget.prototype.addEventListener;
                         const POP_EVENTS = new Set(["click", "mousedown", "mouseup", "pointerdown", "pointerup", "touchstart"]);
-                        const POP_CODE_REGEX = /window\\.open|popunder|tabunder|clickunder|BetterJsPop|jsPopunder|blurtsbrerd|skypipevatican|phruk|cartographical/i;
+                        const POP_CODE_REGEX = /window\\.open|popunder|tabunder|clickunder|BetterJsPop|jsPopunder|blurtsbrerd|skypipevatican|phruk|cartographical|syfpd|gtoastr|mtoastr|runative|ydheypen|lockoutphotons/i;
                         EventTarget.prototype.addEventListener = function(type, listener) {
                           try {
                             if (POP_EVENTS.has(type) && typeof listener === "function") {
@@ -1466,10 +1705,20 @@ jobs:
             }
 
             window.addEventListener("pagehide", function () {
+              if (!isTopFrame) {
+                try { window.top.postMessage({ __battvInlineVideo: false }, "*"); } catch (_) {}
+              } else if (document.documentElement) {
+                document.documentElement.classList.remove("__battv_playing_inline");
+              }
               stopAllMediaInFrame(true, !isTopFrame);
             }, true);
 
             window.addEventListener("beforeunload", function () {
+              if (!isTopFrame) {
+                try { window.top.postMessage({ __battvInlineVideo: false }, "*"); } catch (_) {}
+              } else if (document.documentElement) {
+                document.documentElement.classList.remove("__battv_playing_inline");
+              }
               stopAllMediaInFrame(true, !isTopFrame);
             }, true);
 
@@ -1479,15 +1728,24 @@ jobs:
                   stopAllMediaInFrame(true, true);
                 }
               });
+            } else {
+              window.addEventListener("message", function (ev) {
+                if (ev && ev.data && typeof ev.data.__battvInlineVideo === "boolean" && document.documentElement) {
+                  document.documentElement.classList.toggle("__battv_playing_inline", ev.data.__battvInlineVideo);
+                }
+              });
             }
 
             function proactivelyReleaseOldPlayerIframesOnSwitch(target) {
               if (!target || !target.closest) return;
               const isSwitchBtn = target.closest(
-                ".dooplay_player_option, .ODDIV li, .player-btn, .DisplayVideo > span, div.bg-card div.flex-wrap button"
+                ".dooplay_player_option, .ODDIV li, .player-btn, .DisplayVideo > span, div.bg-card div.flex-wrap button, main div.flex-wrap button"
               );
               if (!isSwitchBtn) return;
               try {
+                if (isTopFrame && document.documentElement) {
+                  document.documentElement.classList.remove("__battv_playing_inline");
+                }
                 stopAllMediaInFrame(false, false);
                 const iframes = document.getElementsByTagName("iframe");
                 for (let i = 0; i < iframes.length; i++) {
@@ -1837,7 +2095,19 @@ jobs:
 
                 if (el.childElementCount <= 40) {
                   const txt = (el.textContent || "").trim();
-                  if (txt.toLowerCase().includes("verificaci\u00f3n de seguridad")) return;
+                  const lowTxt = txt.toLowerCase();
+                  if (lowTxt.includes("verificaci\u00f3n de seguridad")) return;
+
+                  if (!isTopFrame && !el.querySelector("video") && (
+                        lowTxt.includes("bloqueadores de anuncios no est\u00e1n permitidos") ||
+                        lowTxt.includes("bloqueadores de anuncios no estan permitidos") ||
+                        lowTxt.includes("adblockers are not allowed") ||
+                        lowTxt.includes("puede ir sin publicidad con voe")
+                      )) {
+                    el.style.cssText = "display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important;";
+                    el.remove();
+                    return;
+                  }
 
                   if (txt.length >= 5 && txt.length <= 700 && containsScamText(txt)) {
                     el.style.cssText = "display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important;";
@@ -2232,7 +2502,7 @@ jobs:
             }
 
             function flattenPlayerWrapperForTv() {
-              if (!isDoramaTopSite || !document.body) return;
+              if ((!isDoramaTopSite && !isDramachino && !isOnlyJerk) || !document.body) return;
               try {
                 const iframes = document.getElementsByTagName("iframe");
                 for (let i = 0; i < iframes.length; i++) {
@@ -2242,7 +2512,7 @@ jobs:
                   f.classList.add("__battv_flat_player_host");
                   let p = f.parentElement;
                   let depth = 0;
-                  while (p && p !== document.body && p !== document.documentElement && depth < 5) {
+                  while (p && p !== document.body && p !== document.documentElement && depth < 6) {
                     p.classList.add("__battv_flat_player_host");
                     p = p.parentElement;
                     depth++;
@@ -2392,7 +2662,7 @@ jobs:
                   onlyJerkFallbackScheduled = true;
                   setTimeout(ensureOnlyJerkPlayersFallback, 550);
                 }
-                if (isDoramaTopSite) {
+                if (isDoramaTopSite || isDramachino || isOnlyJerk) {
                   flattenPlayerWrapperForTv();
                 }
               } catch (_) {}
@@ -2566,6 +2836,16 @@ jobs:
               }
             }
 
+            function notifyInlineVideoState(isPlaying) {
+              try {
+                if (!isTopFrame && window.top) {
+                  window.top.postMessage({ __battvInlineVideo: !!isPlaying }, "*");
+                } else if (isTopFrame && document.documentElement) {
+                  document.documentElement.classList.toggle("__battv_playing_inline", !!isPlaying);
+                }
+              } catch (_) {}
+            }
+
             function attachStreamStabilizer(v) {
               if (!v || watchedVideosSet.has(v)) return;
               watchedVideosSet.add(v);
@@ -2573,12 +2853,99 @@ jobs:
               try {
                 v.playsInline = true;
               } catch (_) {}
+
+              if (isDoodEmbed) {
+                let doodRecoveryCount = 0;
+                let lastDoodRecoveryMs = 0;
+                let doodStallTimer = null;
+
+                const clearDoodSpinner = function () {
+                  try {
+                    v.style.setProperty("visibility", "visible", "important");
+                    v.style.setProperty("opacity", "1", "important");
+                    const shell = v.closest(".video-js");
+                    if (shell && v.readyState >= 2) {
+                      shell.classList.remove("vjs-waiting", "vjs-seeking");
+                      const poster = shell.querySelector(".vjs-poster");
+                      if (poster && v.currentTime > 0.1) {
+                        poster.style.setProperty("display", "none", "important");
+                      }
+                    }
+                  } catch (_) {}
+                };
+
+                const attemptDoodSeekOrPlayRecover = function () {
+                  if (!v.isConnected || v.paused || v.ended) return;
+                  if (!v.error && v.readyState >= 2) {
+                    clearDoodSpinner();
+                    return;
+                  }
+                  const now = Date.now();
+                  if (doodRecoveryCount >= 3 || now - lastDoodRecoveryMs < 3500) return;
+                  doodRecoveryCount++;
+                  lastDoodRecoveryMs = now;
+                  try {
+                    const resumeAt = Number.isFinite(v.currentTime) ? v.currentTime : 0;
+                    const activeSrc = v.currentSrc || v.src || "";
+                    if (!activeSrc) return;
+                    const onReadyMeta = function () {
+                      v.removeEventListener("loadedmetadata", onReadyMeta);
+                      try {
+                        if (resumeAt > 0.5 && Number.isFinite(v.duration) && resumeAt < v.duration - 1) {
+                          v.currentTime = resumeAt;
+                        }
+                        v.play().catch(function () {});
+                        clearDoodSpinner();
+                      } catch (_) {}
+                    };
+                    v.addEventListener("loadedmetadata", onReadyMeta, { once: true });
+                    v.load();
+                  } catch (_) {}
+                };
+
+                const armDoodStallCheck = function () {
+                  if (doodStallTimer) clearTimeout(doodStallTimer);
+                  doodStallTimer = setTimeout(function () {
+                    doodStallTimer = null;
+                    attemptDoodSeekOrPlayRecover();
+                  }, 1800);
+                };
+
+                v.addEventListener("seeking", armDoodStallCheck);
+                v.addEventListener("waiting", armDoodStallCheck);
+                v.addEventListener("stalled", armDoodStallCheck);
+                v.addEventListener("play", armDoodStallCheck);
+                v.addEventListener("seeked", function () {
+                  clearDoodSpinner();
+                  if (!v.paused && v.readyState < 2) armDoodStallCheck();
+                });
+                v.addEventListener("playing", function () {
+                  if (doodStallTimer) {
+                    clearTimeout(doodStallTimer);
+                    doodStallTimer = null;
+                  }
+                  doodRecoveryCount = 0;
+                  clearDoodSpinner();
+                });
+                v.addEventListener("error", function () {
+                  if (!v.paused) {
+                    setTimeout(attemptDoodSeekOrPlayRecover, 250);
+                  }
+                });
+              }
             }
+
+            document.addEventListener("loadedmetadata", function (e) {
+              const v = e && e.target;
+              if (!v || v.tagName !== "VIDEO") return;
+              attachStreamStabilizer(v);
+            }, true);
 
             document.addEventListener("playing", function (e) {
               const v = e && e.target;
               if (!v || v.tagName !== "VIDEO") return;
               attachStreamStabilizer(v);
+              notifyInlineVideoState(true);
 
               if (isChaturbate) {
                 const allVids = document.getElementsByTagName("video");
@@ -2607,12 +2974,14 @@ jobs:
             document.addEventListener("pause", function (e) {
               const v = e && e.target;
               if (!v || v.tagName !== "VIDEO") return;
+              notifyInlineVideoState(false);
               sendVideoStateOnce(v);
             }, true);
 
             document.addEventListener("ended", function (e) {
               const v = e && e.target;
               if (!v || v.tagName !== "VIDEO") return;
+              notifyInlineVideoState(false);
               sendVideoStateOnce(v);
             }, true);
 
@@ -3235,7 +3604,25 @@ jobs:
                 if (!v) return;
                 if (msg.action === "SEEK_TO" && typeof msg.time === "number" && Number.isFinite(v.duration)) {
                   const targetSec = Math.max(0, Math.min(v.duration || msg.time, msg.time));
-                  v.currentTime = targetSec;
+                  const wasPlaying = !v.paused && !v.ended;
+                  try {
+                    const rw = window.wrappedJSObject || window;
+                    if (rw && typeof rw.videojs === "function" && v.id) {
+                      const p = rw.videojs(v.id);
+                      if (p && typeof p.currentTime === "function") {
+                        p.currentTime(targetSec);
+                      } else {
+                        v.currentTime = targetSec;
+                      }
+                    } else {
+                      v.currentTime = targetSec;
+                    }
+                  } catch (_) {
+                    v.currentTime = targetSec;
+                  }
+                  if (wasPlaying && v.paused) {
+                    v.play().catch(function () {});
+                  }
                 } else if (msg.action === "TOGGLE_PLAY") {
                   if (v.paused) {
                     v.play().catch(function () {});
@@ -3254,8 +3641,12 @@ jobs:
 
                 const flushPendingNodes = function () {
                   flushTimer = null;
+                  let sawIframe = false;
                   pendingNodes.forEach(function (n) {
                     if (!n || !n.isConnected) return;
+                    if (n.tagName === "IFRAME" || (n.querySelector && n.querySelector("iframe"))) {
+                      sawIframe = true;
+                    }
                     if (n.id === "sf-overlay") {
                       removePrimeloadClickOverlay();
                       return;
@@ -3270,6 +3661,8 @@ jobs:
                   if (isOnlyJerk) {
                     cleanOnlyJerkCloseAdWidget();
                     cleanOnlyJerkPromoCards();
+                    enableIframeFullscreenAndEagerLoad();
+                  } else if (sawIframe && (isDoramaTopSite || isDramachino)) {
                     enableIframeFullscreenAndEagerLoad();
                   }
                   if (isDramachino) {
@@ -3305,7 +3698,7 @@ jobs:
                       }
                       if (n.id === "sf-overlay" || t === "DIV" || t === "IFRAME" || (n.hasAttribute && n.hasAttribute("data-battv-shadow"))) {
                         pendingNodes.add(n);
-                      } else if ((isOtherProtectedSite || isDramachino) && !skipMutationTags.has(t)) {
+                      } else if ((isOtherProtectedSite || isDramachino || isDoramaTopSite) && !skipMutationTags.has(t)) {
                         pendingNodes.add(n);
                       }
                     }
@@ -3323,7 +3716,7 @@ jobs:
                       obs.observe(document.documentElement, { childList: true, subtree: false });
                     }
                     if (document.body) {
-                      obs.observe(document.body, { childList: true, subtree: isDramachino });
+                      obs.observe(document.body, { childList: true, subtree: isDramachino || isDoramaTopSite });
                     }
                   };
                   if (document.body) {
