@@ -25,8 +25,8 @@ class BatTvGeckoViewManager(
     companion object {
         private const val TAG = "BatTvGeckoManager"
 
-        const val BATTV_SHIELD_ID = "shield_v48@battv.browser"
-        const val BATTV_SHIELD_URI = "resource://android/assets/extensions/battv_shield_v48/"
+        const val BATTV_SHIELD_ID = "shield_v49@battv.browser"
+        const val BATTV_SHIELD_URI = "resource://android/assets/extensions/battv_shield_v49/"
 
         const val NATIVE_BRIDGE_NAME = "battv_bridge"
 
@@ -54,7 +54,11 @@ class BatTvGeckoViewManager(
             "clksite.com", "clkmon.com", "betteradsystem.com", "blurtsbrerd.com",
             "capsidsflyleaf.com", "skypipevatican.com", "21wiz.com", "aarems.org",
             "phruk.org", "cartographicalrunafoulstreet.com", "chaliceguzzlerlandlord.com",
-            "periodpennavigation.com",
+            "periodpennavigation.com", "openfpcdn.io",
+            "americanacademyofthermology.org", "ydheypen.com", "runative-syndicate.com",
+            "lockoutphotons.cyou", "blockadsnot.com", "jtouggwtel.com", "ywxnxynechcps.com",
+            "werefilledwit.org", "dgoldsaidthewal.org",
+            "d2pf0ys5xus6n.cloudfront.net", "dnhfi5nn2dt67.cloudfront.net", "d7oc8z3lu6svo.cloudfront.net",
             "twinrdsyn.com", "adsco.re", "a-ads.com", "adskeeper.com",
             "adskeeper.co.uk", "wpadmngr.com", "onmarshtompor.com", "alwingulla.com",
             "profitablecpmrate.com", "highperformanceformat.com", "effectivegatecpm.com",
@@ -79,7 +83,9 @@ class BatTvGeckoViewManager(
             "reclama-tu", "felicitaciones", "spin-wheel", "lucky-winner",
             "phone-cleaner", "virus-scan", "battery-alert", "/splash.php",
             "rotator-marketing", "/adcash-lib.php", "/wp-content/plugins/advanced-ads",
-            "/wp-content/ajax-handler.php", "/wp-statistics/assets/js/tracker.js"
+            "/wp-content/ajax-handler.php", "/wp-statistics/assets/js/tracker.js",
+            "syfpd=", "gtoastr.min.js", "mtoastr.min.js", "psat.min.js", "tsat.min.js",
+            "/sdk/v1/p.js"
         )
 
         private val GECKO_DISPOSABLE_CACHE_DIRS = setOf(
@@ -202,8 +208,8 @@ class BatTvGeckoViewManager(
 
     /**
      * Perfil optimizado para Chromecast con Google TV 1080p (1.5 GB RAM, Cortex-A35, Mali-G31 MP2):
-     * - Decodificacion por hardware (MediaCodec) con reciclado seguro para no saturar ni bloquear otras apps (YouTube).
-     * - Desactivado skip-to-next-key-frame + mayor readahead para directos continuos sin minipausas.
+     * - Decodificacion por hardware (MediaCodec) con skip-to-next-key-frame activo y recycle desactivado para evitar pantalla negra en seek/replay MP4 (DOOD).
+     * - Picture caching + OMTP + texture uploads por lotes en WebRender para mayor fluidez fuera de pantalla completa.
      * - Proceso unico de contenido y caches controlados para abrir rapido y no saturar RAM.
      */
     private fun writeHighPerformanceTvGeckoConfig(appContext: Context): File? {
@@ -215,8 +221,8 @@ class BatTvGeckoViewManager(
                   media.hardware-video-decoding.force-enabled: false
                   media.android-media-codec.enabled: true
                   media.android-media-codec.preferred: true
-                  media.decoder.recycle.enabled: true
-                  media.decoder.skip-to-next-key-frame.enabled: false
+                  media.decoder.recycle.enabled: false
+                  media.decoder.skip-to-next-key-frame.enabled: true
                   media.ruin-av-sync.enabled: false
                   media.av1.enabled: false
                   media.suspend-bkgnd-video.enabled: true
@@ -230,11 +236,16 @@ class BatTvGeckoViewManager(
                   media.cache_size: 24576
                   media.memory_cache_max_size: 8192
                   media.memory_caches_combined_limit_kb: 16384
-                  media.cache_readahead_limit: 30
-                  media.cache_resume_threshold: 18
+                  media.cache_readahead_limit: 45
+                  media.cache_resume_threshold: 25
                   gfx.webrender.all: true
                   gfx.webrender.software: false
+                  gfx.webrender.picture-caching: true
+                  gfx.webrender.batched-texture-uploads: true
+                  gfx.webrender.pbo-uploads: false
                   gfx.canvas.accelerated: true
+                  layers.omtp.enabled: true
+                  apz.frame_delay.enabled: false
                   layout.css.backdrop-filter.enabled: false
                   layout.css.scroll-driven-animations.enabled: false
                   general.smoothScroll: false
@@ -258,6 +269,7 @@ class BatTvGeckoViewManager(
                   image.mem.discardable: true
                   image.mem.min_discardable_timeout_ms: 4000
                   dom.min_background_timeout_value: 2000
+                  dom.timeout.throttling_delay: 4000
                   browser.safebrowsing.malware.enabled: false
                   browser.safebrowsing.phishing.enabled: false
                   browser.safebrowsing.downloads.enabled: false
