@@ -25,8 +25,8 @@ class BatTvGeckoViewManager(
     companion object {
         private const val TAG = "BatTvGeckoManager"
 
-        const val BATTV_SHIELD_ID = "shield_v50@battv.browser"
-        const val BATTV_SHIELD_URI = "resource://android/assets/extensions/battv_shield_v50/"
+        const val BATTV_SHIELD_ID = "shield_v51@battv.browser"
+        const val BATTV_SHIELD_URI = "resource://android/assets/extensions/battv_shield_v51/"
 
         const val NATIVE_BRIDGE_NAME = "battv_bridge"
 
@@ -74,7 +74,8 @@ class BatTvGeckoViewManager(
             "medfoodsafety.com", "theporndude.com", "beganiwishram.com",
             "janitorprecisiontrio.com", "subgumgutwise.com", "lumbarssweepup.com",
             "fulahunslack.com", "crittereasilyhangover.com", "llvpn.com",
-            "cloudflareinsights.com"
+            "cloudflareinsights.com", "doomsarchaic.com", "ym.doomsarchaic.com",
+            "users.vidy.st"
         )
 
         private val SCAM_AND_AD_URL_PATTERNS = listOf(
@@ -85,7 +86,7 @@ class BatTvGeckoViewManager(
             "rotator-marketing", "/adcash-lib.php", "/wp-content/plugins/advanced-ads",
             "/wp-content/ajax-handler.php", "/wp-statistics/assets/js/tracker.js",
             "syfpd=", "gtoastr.min.js", "mtoastr.min.js", "psat.min.js", "tsat.min.js",
-            "/sdk/v1/p.js"
+            "/sdk/v1/p.js", "/scripts/movy.js"
         )
 
         private val GECKO_DISPOSABLE_CACHE_DIRS = setOf(
@@ -233,9 +234,9 @@ class BatTvGeckoViewManager(
                   media.mediasource.enabled: true
                   media.mediasource.mp4.enabled: true
                   media.mediasource.webm.enabled: true
-                  media.cache_size: 24576
-                  media.memory_cache_max_size: 8192
-                  media.memory_caches_combined_limit_kb: 16384
+                  media.cache_size: 32768
+                  media.memory_cache_max_size: 16384
+                  media.memory_caches_combined_limit_kb: 24576
                   media.cache_readahead_limit: 45
                   media.cache_resume_threshold: 25
                   gfx.webrender.all: true
