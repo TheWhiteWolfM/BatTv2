@@ -58,11 +58,11 @@ jobs:
           -keep class com.battv.browser.** { *; }
           EOF_PROGUARD
 
-      - name: Generar Motor Nativo Ultraligero v50 (Filemoon 60FPS Modo Ventana, VOE/DOOD Fix y Chromecast 1080p)
+      - name: Generar Motor Nativo Ultraligero v51 (Movy 1080p, SoloLatino, Favoritos Secretos y Filemoon 60FPS)
         run: |
           set -e
           EXT_BASE="android-geckoview/app/src/main/assets/extensions"
-          SHIELD_DIR="$EXT_BASE/battv_shield_v50"
+          SHIELD_DIR="$EXT_BASE/battv_shield_v51"
           rm -rf "$EXT_BASE"
           mkdir -p "$SHIELD_DIR"
 
@@ -84,11 +84,11 @@ jobs:
           {
             "manifest_version": 2,
             "name": "Bat TV Native Shield & Cinema 60FPS Engine",
-            "version": "50.0.0",
-            "description": "Motor optimizado para Google TV 1080p: directos fluidos, anti-adblock VOE/DOOD, Filemoon 60FPS modo ventana y seek estable.",
+            "version": "51.0.0",
+            "description": "Motor optimizado para Google TV 1080p: directos fluidos, anti-adblock VOE/DOOD, Filemoon 60FPS, Movy 1080p y SoloLatino.",
             "browser_specific_settings": {
               "gecko": {
-                "id": "shield_v50@battv.browser",
+                "id": "shield_v51@battv.browser",
                 "strict_min_version": "115.0"
               }
             },
@@ -180,14 +180,16 @@ jobs:
               "medfoodsafety.com", "theporndude.com",
               "beganiwishram.com", "janitorprecisiontrio.com", "subgumgutwise.com",
               "lumbarssweepup.com", "fulahunslack.com", "crittereasilyhangover.com",
-              "llvpn.com", "cloudflareinsights.com"
+              "llvpn.com", "cloudflareinsights.com", "doomsarchaic.com",
+              "ym.doomsarchaic.com", "users.vidy.st"
             ]);
 
             const PROTECTED_ROOT_SITES = new Set([
               "jkanime.net", "jkanime.bz", "jkdesu.com", "jkdesa.com",
               "livecamrips.to", "livecamrips.com", "livecamrips.net", "livecamrip.tl",
               "doramasflix.io", "doramasflix.co", "dramachino.com", "tudorama.com",
-              "asialiveaction.com", "kisskh.do", "kisskh.co"
+              "asialiveaction.com", "kisskh.do", "kisskh.co",
+              "sololatino.net", "movy.sx"
             ]);
 
             const STRICT_PLAYER_AD_HOSTS = new Set([
@@ -209,6 +211,7 @@ jobs:
               "jkanime.net", "jkanime.bz", "jkdesa.com", "jkdesu.com",
               "doramasflix.io", "doramasflix.co", "dramachino.com", "tudorama.com",
               "asialiveaction.com", "kisskh.do", "kisskh.co", "embedshortener.co",
+              "sololatino.net", "movy.sx", "embed69.org", "subtitles.vidy.st", "anime.vidy.st", "wecollege.net",
               "livecamrips.to", "livecamrips.com", "livecamrips.net",
               "onlyjerk.net", "onlyjerk.com", "fluidplayer.com", "tailwindcss.com",
               "disqus.com", "disquscdn.com", "cloudflare.com", "cdnjs.cloudflare.com",
@@ -245,7 +248,7 @@ jobs:
 
             const THIRD_PARTY_PUSH_REGEX = /(in-?page[-_.]?push|push[-_.]?(sdk|notif|worker|ad|ads|popup)|popunder|tabunder|clickunder|tag\.min\.js|\/sw\.js(\?|$)|service-?worker\.js(\?|$)|\/ntfc\.php|\/pfe\/current\/|\/invoke\.js|\/on\.js(\?|$))/i;
             const THIRD_PARTY_ROTATING_AD_PATH_REGEX = /^(?:\/[A-Za-z0-9_-]{8,28}\/\d{5,8}|\/\d{1,3}\/[0-9a-f]{24,64})(\?|$)/i;
-            const AD_SCRIPT_REGEX = /(\/[0-9a-f]{2}\/[0-9a-f]{2}\/[0-9a-f]{2}\/[0-9a-f]{32}\.js|\/[0-9a-f]{32}\/invoke\.js|\/invoke\.js|\/fingerprint-sw\.js|\/aclib\.js|\/adcash-lib\.php|\/wp-content\/plugins\/advanced-ads|\/wp-content\/ajax-handler\.php|\/wp-statistics\/assets\/js\/tracker\.js|\/tag\.min\.js|\/ntfc\.php|\/pfe\/current\/|\/popunder|\/tabunder|\/clickunder|\/inpagepush|\/socialbar|\/push-sdk|\/apu\.php|\/afu\.php|\/ciG\.[A-Za-z0-9_-]{8,}|\/b\/[A-Za-z0-9]{2,6}\/0\/P\.|\/splash\.php|[?&#]syfpd=|\/(?:g|m)toastr(?:\.min)?\.js|\/(?:p|t)SAT(?:\.min)?\.js|\/(?:js\/)?sdk\/v1\/p\.js|rotator-marketing|marketingg\.com|utm_source=pop|ad_type=pop|zoneid=|directlink|reclama-tu|felicitaciones|ruleta|1xbet|mostbet|bet365|apuestasroyal)/i;
+            const AD_SCRIPT_REGEX = /(\/[0-9a-f]{2}\/[0-9a-f]{2}\/[0-9a-f]{2}\/[0-9a-f]{32}\.js|\/[0-9a-f]{32}\/invoke\.js|\/invoke\.js|\/fingerprint-sw\.js|\/aclib\.js|\/adcash-lib\.php|\/wp-content\/plugins\/advanced-ads|\/wp-content\/ajax-handler\.php|\/wp-statistics\/assets\/js\/tracker\.js|\/tag\.min\.js|\/ntfc\.php|\/pfe\/current\/|\/popunder|\/tabunder|\/clickunder|\/inpagepush|\/socialbar|\/push-sdk|\/apu\.php|\/afu\.php|\/ciG\.[A-Za-z0-9_-]{8,}|\/b\/[A-Za-z0-9]{2,6}\/0\/P\.|\/splash\.php|[?&#]syfpd=|\/(?:g|m)toastr(?:\.min)?\.js|\/(?:p|t)SAT(?:\.min)?\.js|\/(?:js\/)?sdk\/v1\/p\.js|rotator-marketing|marketingg\.com|utm_source=pop|ad_type=pop|zoneid=|directlink|reclama-tu|felicitaciones|ruleta|1xbet|mostbet|bet365|apuestasroyal|\/scripts\/movy\.js)/i;
             const ANTI_DEVTOOL_REGEX = /(disable-devtool|devtools-detector|devtools-detect|fuckadblock|blockadblock)/i;
             const VAST_PREROLL_REGEX = /([?&/](vast|preroll|midroll|postroll|ad_tag|adtag|vmap)([=&/.?_]|$)|syndication\.|splash\.php)/i;
 
@@ -531,6 +534,8 @@ jobs:
             const isOnlyJerk = currentHost.includes("onlyjerk");
 
             const isDramachino = currentHost.includes("dramachino");
+            const isMovy = currentHost === "movy.sx" || currentHost.endsWith(".movy.sx");
+            const isSoloLatino = currentHost.includes("sololatino");
             const isEmbedShortener = !isTopFrame && currentHost.includes("embedshortener");
             const isDoodEmbed = !isTopFrame && (
               currentHost.includes("do7go") ||
@@ -577,7 +582,8 @@ jobs:
               currentHost.includes("dramachino") ||
               currentHost.includes("tudorama") ||
               currentHost.includes("asialiveaction") ||
-              currentHost.includes("kisskh")
+              currentHost.includes("kisskh") ||
+              currentHost.includes("sololatino")
             );
             const isOtherProtectedSite = isJkAnimeOrPlayer || isLiveCamRips || isOnlyJerk;
 
@@ -850,6 +856,60 @@ jobs:
                   }
                 ` : "";
 
+                const movyPerfCss = isMovy ? `
+                  .ambient-glow-pulse,
+                  [class*="blur-[130px]"],
+                  [class*="blur-[100px]"],
+                  [class*="blur-[80px]"],
+                  [class*="blur-3xl"],
+                  [class*="blur-2xl"] {
+                    display: none !important;
+                    filter: none !important;
+                    -webkit-filter: none !important;
+                    animation: none !important;
+                  }
+                  .glass-card, .glass-card-strong, .control-3d,
+                  [class*="backdrop-blur"],
+                  header, nav, footer {
+                    backdrop-filter: none !important;
+                    -webkit-backdrop-filter: none !important;
+                    box-shadow: none !important;
+                    text-shadow: none !important;
+                  }
+                  .animate-pulse, .animate-ping, .animate-bounce {
+                    animation: none !important;
+                  }
+                  video[src*="intro.mp4"] {
+                    display: none !important;
+                    visibility: hidden !important;
+                  }
+                  #vp-shell video,
+                  [data-testid="video-element"] {
+                    transform: translateZ(0) !important;
+                    backface-visibility: hidden !important;
+                    filter: none !important;
+                  }
+                  a[href*="doomsarchaic" i],
+                  iframe[src*="doomsarchaic" i],
+                  script[src*="doomsarchaic" i] {
+                    display: none !important;
+                    pointer-events: none !important;
+                  }
+                ` : "";
+
+                const soloLatinoAdCss = isSoloLatino ? `
+                  .module_single_ads, .ads_content, .ad-banner, .wp-block-ads,
+                  [id^="ads_"], [class^="ads_"], .advads-background,
+                  .FakePlayer, .fakeplayer, #FakePlayer,
+                  .banner_ads, .desktop-ads, .mobile-ads {
+                    display: none !important;
+                    height: 0 !important;
+                    width: 0 !important;
+                    opacity: 0 !important;
+                    pointer-events: none !important;
+                  }
+                ` : "";
+
                 const tvPerfBaseCss = `
                   html, body {
                     scroll-behavior: auto !important;
@@ -871,6 +931,8 @@ jobs:
                   }
                   ` : ""}
                   ${doramaPerfCss}
+                  ${movyPerfCss}
+                  ${soloLatinoAdCss}
                   .DisplayVideo > span {
                     z-index: 99 !important;
                   }
@@ -1831,7 +1893,7 @@ jobs:
                         return origAnchorClick.apply(this, arguments);
                       };
 
-                      if (${isDramachino || !isTopFrame ? "true" : "false"}) {
+                      if (${isDramachino || isSoloLatino || !isTopFrame ? "true" : "false"}) {
                         const origAddEventListener = EventTarget.prototype.addEventListener;
                         const POP_EVENTS = new Set(["click", "mousedown", "mouseup", "pointerdown", "pointerup", "touchstart"]);
                         const POP_CODE_REGEX = /window\\.open|popunder|tabunder|clickunder|BetterJsPop|jsPopunder|blurtsbrerd|skypipevatican|phruk|cartographical|syfpd|gtoastr|mtoastr|runative|ydheypen|lockoutphotons/i;
@@ -1853,6 +1915,389 @@ jobs:
                           window.advads = { close: function() {}, privacy: { get_state: function() { return "accepted"; } } };
                           window.can_remove_background = function() { return true; };
                           window.advadsProCfp = { addElement: function() {} };
+                        } catch (_) {}
+                      }
+
+                      if (${isMovy ? "true" : "false"}) {
+                        try {
+                          try { window.sessionStorage.setItem("ads-enabled-session", "false"); } catch (_) {}
+                          try {
+                            const origSetItem = Storage.prototype.setItem;
+                            Storage.prototype.setItem = function(k, v) {
+                              if (k === "ads-enabled-session") return origSetItem.call(this, k, "false");
+                              return origSetItem.apply(this, arguments);
+                            };
+                          } catch (_) {}
+                          try {
+                            const noopDevtool = function() {};
+                            noopDevtool.isRunning = function() { return false; };
+                            Object.defineProperty(window, "DisableDevtool", {
+                              get: function() { return noopDevtool; },
+                              set: function() {},
+                              configurable: false
+                            });
+                          } catch (_) {}
+
+                          const movyErrWeak = new WeakMap();
+                          function getErrState(hls) {
+                            let st = movyErrWeak.get(hls);
+                            if (!st) {
+                              st = { net: 0, media: 0, lastStall: 0, lastFlush: 0 };
+                              movyErrWeak.set(hls, st);
+                            }
+                            return st;
+                          }
+
+                          window.__battvMovyPendingSwitch = null;
+                          window.__battvMovyLastPlaySnapshot = { time: 0, wasPlaying: false, at: 0 };
+
+                          window.__battvMovyHlsCfg = function() {
+                            return {
+                              enableWorker: true,
+                              renderTextTracksNatively: false,
+                              capLevelToPlayerSize: false,
+                              capLevelOnFPSDrop: false,
+                              useMediaCapabilities: false,
+                              enableSoftwareAES: false,
+                              maxBufferLength: 10,
+                              maxMaxBufferLength: 16,
+                              maxBufferSize: 18 * 1024 * 1024,
+                              backBufferLength: 4,
+                              frontBufferFlushThreshold: 20,
+                              startFragPrefetch: true,
+                              testBandwidth: false,
+                              abrEwmaDefaultEstimate: 8000000,
+                              nudgeOffset: 0.15,
+                              nudgeMaxRetry: 8,
+                              maxStarvationDelay: 4,
+                              maxLoadingDelay: 4,
+                              fragLoadingMaxRetry: 6,
+                              fragLoadingRetryDelay: 400,
+                              fragLoadingTimeOut: 20000,
+                              manifestLoadingMaxRetry: 4,
+                              levelLoadingMaxRetry: 4
+                            };
+                          };
+
+                          function parseMovyTargetHeight(qObj) {
+                            if (!qObj || !qObj.quality) return 0;
+                            const qs = String(qObj.quality).toLowerCase();
+                            if (qs.includes("4k")) return 2160;
+                            const n = parseInt(qs, 10);
+                            return Number.isFinite(n) && n > 0 ? n : 0;
+                          }
+
+                          window.__battvMovySwitchHls = function(hls, qObj, setQ, setSrc, fmtFn) {
+                            try {
+                              if (hls && hls.levels && hls.levels.length > 1) {
+                                let idx = hls.levels.findIndex(function(lv) { return lv && lv.uri === qObj.url; });
+                                if (idx === -1) {
+                                  const targetH = parseMovyTargetHeight(qObj);
+                                  if (targetH > 0) {
+                                    let bestDiff = 999999;
+                                    for (let i = 0; i < hls.levels.length; i++) {
+                                      const hVal = hls.levels[i] && hls.levels[i].height ? hls.levels[i].height : 0;
+                                      if (hVal > 0) {
+                                        const diff = Math.abs(hVal - targetH);
+                                        if (diff < bestDiff) {
+                                          bestDiff = diff;
+                                          idx = i;
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                                if (idx !== -1) {
+                                  hls.currentLevel = idx;
+                                  hls.loadLevel = idx;
+                                  const lvObj = hls.levels[idx];
+                                  if (lvObj && lvObj.height && typeof fmtFn === "function") {
+                                    setQ(fmtFn(lvObj));
+                                  } else {
+                                    setQ(qObj);
+                                  }
+                                  return;
+                                }
+                              }
+                              const media = (hls && hls.media) || document.querySelector("#vp-shell video, [data-testid='video-element']");
+                              if (media) {
+                                window.__battvMovyPendingSwitch = {
+                                  time: Number.isFinite(media.currentTime) ? media.currentTime : 0,
+                                  wasPlaying: !media.paused,
+                                  at: Date.now()
+                                };
+                              }
+                              if (hls) {
+                                try { hls.stopLoad(); } catch (_) {}
+                                try { hls.currentLevel = -1; hls.loadLevel = -1; } catch (_) {}
+                              }
+                              setQ(qObj);
+                              setSrc(qObj);
+                            } catch (_) {
+                              try { setQ(qObj); setSrc(qObj); } catch (_) {}
+                            }
+                          };
+
+                          function applyPendingRestore(media) {
+                            const pend = window.__battvMovyPendingSwitch;
+                            if (!pend || !media) return;
+                            if (Date.now() - pend.at > 20000) {
+                              window.__battvMovyPendingSwitch = null;
+                              return;
+                            }
+                            const targetTime = pend.time;
+                            const shouldPlay = pend.wasPlaying;
+                            const doRestore = function() {
+                              try {
+                                if (targetTime > 0.5 && Number.isFinite(media.duration) && targetTime < media.duration - 1) {
+                                  if (Math.abs(media.currentTime - targetTime) > 1.2) {
+                                    media.currentTime = targetTime;
+                                  }
+                                }
+                                if (shouldPlay || media.paused) {
+                                  media.play().catch(function() {});
+                                }
+                              } catch (_) {}
+                            };
+                            if (media.readyState >= 1) {
+                              doRestore();
+                              window.__battvMovyPendingSwitch = null;
+                            } else {
+                              const onceMeta = function() {
+                                media.removeEventListener("loadedmetadata", onceMeta);
+                                doRestore();
+                                window.__battvMovyPendingSwitch = null;
+                              };
+                              media.addEventListener("loadedmetadata", onceMeta);
+                            }
+                          }
+
+                          window.__battvMovyOnManifestParsed = function(hls) {
+                            try {
+                              if (hls && hls.media) {
+                                applyPendingRestore(hls.media);
+                              }
+                            } catch (_) {}
+                          };
+
+                          window.__battvMovyOnHlsError = function(hls, HlsCls, data) {
+                            try {
+                              if (!hls || !data) return;
+                              const st = getErrState(hls);
+                              const now = Date.now();
+                              if (!data.fatal) {
+                                if (data.details === "bufferFullError" || data.details === "bufferAppendError") {
+                                  if (now - st.lastFlush > 1800) {
+                                    st.lastFlush = now;
+                                    const cur = (hls.media && Number.isFinite(hls.media.currentTime)) ? hls.media.currentTime : 0;
+                                    try {
+                                      hls.trigger(HlsCls.Events.BUFFER_FLUSHING, {
+                                        startOffset: 0,
+                                        endOffset: Math.max(0, cur - 2),
+                                        type: "video"
+                                      });
+                                    } catch (_) {}
+                                    setTimeout(function() { try { hls.startLoad(); } catch (_) {} }, 120);
+                                  }
+                                } else if (data.details === "bufferStalledError" || data.details === "bufferSeekOverHole") {
+                                  if (now - st.lastStall > 2200) {
+                                    st.lastStall = now;
+                                    const v = hls.media;
+                                    if (v && v.buffered && v.buffered.length) {
+                                      const curT = v.currentTime || 0;
+                                      for (let b = 0; b < v.buffered.length; b++) {
+                                        const bs = v.buffered.start(b);
+                                        if (bs > curT && bs - curT < 2.0) {
+                                          try { v.currentTime = bs + 0.05; } catch (_) {}
+                                          break;
+                                        }
+                                      }
+                                    }
+                                    try { hls.startLoad(); } catch (_) {}
+                                    if (v && v.paused) v.play().catch(function() {});
+                                  }
+                                }
+                                return;
+                              }
+                              if (data.type === HlsCls.ErrorTypes.NETWORK_ERROR) {
+                                if (st.net < 6) {
+                                  st.net++;
+                                  setTimeout(function() { try { hls.startLoad(); } catch (_) {} }, 350 * st.net);
+                                }
+                              } else if (data.type === HlsCls.ErrorTypes.MEDIA_ERROR) {
+                                if (st.media < 3) {
+                                  st.media++;
+                                  if (st.media === 2) {
+                                    try { hls.swapAudioCodec(); } catch (_) {}
+                                  }
+                                  try { hls.recoverMediaError(); } catch (_) {}
+                                }
+                              }
+                            } catch (_) {}
+                          };
+
+                          function patchTurbopackFactory(fn) {
+                            if (typeof fn !== "function") return fn;
+                            const src = Function.prototype.toString.call(fn);
+                            if (src.indexOf("renderTextTracksNatively:!1") === -1 || src.indexOf("MANIFEST_PARSED") === -1) {
+                              return fn;
+                            }
+                            let patched = src;
+                            const reCtor = /new ([A-Za-z0-9_$]+)\\(\\{enableWorker:\\s*!1,\\s*renderTextTracksNatively:\\s*!1\\}\\)/g;
+                            patched = patched.replace(reCtor, function(m, cls) {
+                              return "new " + cls + "(window.__battvMovyHlsCfg?window.__battvMovyHlsCfg():{enableWorker:!0,renderTextTracksNatively:!1})";
+                            });
+                            const reSwitch = /if\\(([A-Za-z0-9_$]+)\\.current\\.levels\\.length>1\\)\\{let ([A-Za-z0-9_$]+)=\\1\\.current\\.levels\\.findIndex\\(([A-Za-z0-9_$]+)=>\\3\\.uri===([A-Za-z0-9_$]+)\\.url\\);if\\(-1!==\\2\\)\\{\\1\\.current\\.currentLevel=\\2,\\1\\.current\\.loadLevel=\\2;let \\4=\\1\\.current\\.levels\\[\\2\\];if\\(!\\(null==\\4\\?void 0:\\4\\.height\\)\\)return;([A-Za-z0-9_$]+)\\(([A-Za-z0-9_$]+)\\(\\4\\)\\)\\}\\}else \\1\\.current\\.currentLevel=-1,\\1\\.current\\.loadLevel=-1,\\5\\(\\4\\),([A-Za-z0-9_$]+)\\(\\4\\)/;
+                            patched = patched.replace(reSwitch, function(m, rVar, idxVar, itVar, argVar, setQVar, fmtVar, setSrcVar) {
+                              return "if(window.__battvMovySwitchHls){window.__battvMovySwitchHls(" + rVar + ".current," + argVar + "," + setQVar + "," + setSrcVar + "," + fmtVar + ")}else{" + m + "}";
+                            });
+                            const reErr = /([A-Za-z0-9_$]+)\\.on\\(([A-Za-z0-9_$]+)\\.Events\\.ERROR,function\\(([A-Za-z0-9_$]+),([A-Za-z0-9_$]+)\\)\\{if\\(console\\.error\\("Hls error: ",\\3,\\4\\),\\4\\.fatal\\)switch\\(\\4\\.type\\)\\{case \\2\\.ErrorTypes\\.NETWORK_ERROR:\\1\\.startLoad\\(\\);break;case \\2\\.ErrorTypes\\.MEDIA_ERROR:\\1\\.recoverMediaError\\(\\)\\}\\}\\)/;
+                            patched = patched.replace(reErr, function(m, hlsVar, clsVar, evVar, dataVar) {
+                              return hlsVar + ".on(" + clsVar + ".Events.ERROR,function(" + evVar + "," + dataVar + "){if(window.__battvMovyOnHlsError){window.__battvMovyOnHlsError(" + hlsVar + "," + clsVar + "," + dataVar + ")}else if(" + dataVar + ".fatal){if(" + dataVar + ".type===" + clsVar + ".ErrorTypes.NETWORK_ERROR)" + hlsVar + ".startLoad();else if(" + dataVar + ".type===" + clsVar + ".ErrorTypes.MEDIA_ERROR)" + hlsVar + ".recoverMediaError()}})";
+                            });
+                            const reManifest = /([A-Za-z0-9_$]+)\\.on\\(([A-Za-z0-9_$]+)\\.Events\\.MANIFEST_PARSED,async\\(\\)=>\\{/;
+                            patched = patched.replace(reManifest, function(m) {
+                              return m + "try{if(window.__battvMovyOnManifestParsed)window.__battvMovyOnManifestParsed(" + arguments[1] + ")}catch(_){}";
+                            });
+                            if (patched === src) return fn;
+                            try {
+                              const compiled = (new Function("return (" + patched + ")"))();
+                              if (typeof compiled === "function") return compiled;
+                            } catch (_) {}
+                            return fn;
+                          }
+
+                          const patchedTpChunks = new WeakSet();
+                          function patchTurbopackChunk(chunk) {
+                            if (!Array.isArray(chunk) || patchedTpChunks.has(chunk)) return;
+                            patchedTpChunks.add(chunk);
+                            for (let i = 0; i < chunk.length; i++) {
+                              if (typeof chunk[i] === "function") {
+                                chunk[i] = patchTurbopackFactory(chunk[i]);
+                              }
+                            }
+                          }
+
+                          function installTurbopackTrap(arr) {
+                            if (!Array.isArray(arr) || arr.__battvTrapped) return arr;
+                            arr.__battvTrapped = true;
+                            for (let i = 0; i < arr.length; i++) {
+                              patchTurbopackChunk(arr[i]);
+                            }
+                            function makeBoundPush(targetFn) {
+                              return function() {
+                                for (let i = 0; i < arguments.length; i++) {
+                                  patchTurbopackChunk(arguments[i]);
+                                }
+                                return targetFn.apply(this, arguments);
+                              };
+                            }
+                            let currentWrapped = makeBoundPush(typeof arr.push === "function" ? arr.push : Array.prototype.push);
+                            try {
+                              Object.defineProperty(arr, "push", {
+                                configurable: true,
+                                enumerable: false,
+                                get: function() { return currentWrapped; },
+                                set: function(nextFn) {
+                                  if (typeof nextFn === "function") {
+                                    currentWrapped = makeBoundPush(nextFn);
+                                  }
+                                }
+                              });
+                            } catch (_) {}
+                            return arr;
+                          }
+
+                          let tpStore = installTurbopackTrap(Array.isArray(globalThis.TURBOPACK) ? globalThis.TURBOPACK : []);
+                          try {
+                            Object.defineProperty(globalThis, "TURBOPACK", {
+                              configurable: true,
+                              get: function() { return tpStore; },
+                              set: function(nextArr) {
+                                tpStore = Array.isArray(nextArr) ? installTurbopackTrap(nextArr) : nextArr;
+                              }
+                            });
+                          } catch (_) {
+                            globalThis.TURBOPACK = tpStore;
+                          }
+
+                          function sweepMovyVideoSlots() {
+                            try {
+                              const vids = document.getElementsByTagName("video");
+                              for (let i = 0; i < vids.length; i++) {
+                                const v = vids[i];
+                                const srcStr = ((v.currentSrc || v.getAttribute("src") || "") + "").toLowerCase();
+                                if (srcStr.includes("intro.mp4")) {
+                                  v.preload = "none";
+                                  v.autoplay = false;
+                                  try { v.pause(); } catch (_) {}
+                                  try { v.removeAttribute("src"); v.load(); } catch (_) {}
+                                  v.style.setProperty("display", "none", "important");
+                                  continue;
+                                }
+                                if (!v.__battvMovyWatchAttached && v.closest && (v.closest("#vp-shell") || v.getAttribute("data-testid") === "video-element")) {
+                                  v.__battvMovyWatchAttached = true;
+                                  let stallTimer = null;
+                                  v.addEventListener("timeupdate", function() {
+                                    if (v.currentTime > 0.5 && !v.paused) {
+                                      window.__battvMovyLastPlaySnapshot = { time: v.currentTime, wasPlaying: true, at: Date.now() };
+                                    }
+                                  }, true);
+                                  v.addEventListener("loadedmetadata", function() {
+                                    applyPendingRestore(v);
+                                  }, true);
+                                  v.addEventListener("waiting", function() {
+                                    if (stallTimer) clearTimeout(stallTimer);
+                                    stallTimer = setTimeout(function() {
+                                      try {
+                                        if (!v.isConnected || v.paused || v.readyState >= 3) return;
+                                        if (v.buffered && v.buffered.length) {
+                                          const ct = v.currentTime || 0;
+                                          for (let b = 0; b < v.buffered.length; b++) {
+                                            const bs = v.buffered.start(b);
+                                            if (bs > ct && bs - ct < 2.5) {
+                                              v.currentTime = bs + 0.05;
+                                              break;
+                                            }
+                                          }
+                                        }
+                                        v.play().catch(function() {});
+                                      } catch (_) {}
+                                    }, 3500);
+                                  }, true);
+                                  v.addEventListener("playing", function() {
+                                    if (stallTimer) { clearTimeout(stallTimer); stallTimer = null; }
+                                  }, true);
+                                }
+                              }
+                            } catch (_) {}
+                          }
+
+                          document.addEventListener("click", function(ev) {
+                            try {
+                              const target = ev.target && ev.target.closest ? ev.target.closest("button, [role='menuitem']") : null;
+                              if (!target) return;
+                              const txt = (target.textContent || "").trim();
+                              if (/^(2160|1080|720|480|360)p?$|4K/i.test(txt) && target.closest("#vp-shell, [role='menu'], [data-radix-popper-content-wrapper]")) {
+                                const mainVid = document.querySelector("#vp-shell video, [data-testid='video-element']");
+                                if (mainVid && mainVid.currentTime > 0.5 && !window.__battvMovyPendingSwitch) {
+                                  window.__battvMovyPendingSwitch = {
+                                    time: mainVid.currentTime,
+                                    wasPlaying: !mainVid.paused,
+                                    at: Date.now()
+                                  };
+                                }
+                              }
+                            } catch (_) {}
+                          }, true);
+
+                          window.addEventListener("DOMContentLoaded", function() {
+                            sweepMovyVideoSlots();
+                            if (document.body) {
+                              const mo = new MutationObserver(function() { sweepMovyVideoSlots(); });
+                              mo.observe(document.body, { childList: true, subtree: true });
+                            }
+                          }, { once: true });
                         } catch (_) {}
                       }
 
@@ -2243,6 +2688,7 @@ jobs:
                   id === "contenedor" || id === "dt_contenedor" || id === "video_box" ||
                   id === "pframe" || id === "player" || id === "vplayer" || id === "vstr" ||
                   id === "os_player" || id === "video_player" || id === "kt_player" ||
+                  id === "vp-shell" || id === "playex" ||
                   id === "episodes-content" || id.includes("player") || id.includes("play")) {
                 return true;
               }
@@ -2252,6 +2698,7 @@ jobs:
                   cls.includes("player_conte") || cls.includes("servers") || cls.includes("play-overlay") ||
                   cls.includes("play-btn") || cls.includes("play_btn") || cls.includes("big-play") ||
                   cls.includes("video-embed-page") || cls.includes("video-page__player") || cls.includes("jw8-") ||
+                  cls.includes("vp-root") || cls.includes("dooplay_player_option") ||
                   cls.includes("captcha-gate") || cls.includes("processing-notice") || cls.includes("dooplay_player") ||
                   cls.includes("displayvideo") || cls.includes("g-recaptcha") || cls.includes("h-captcha") ||
                   cls.includes("cf-turnstile")) {
@@ -2259,7 +2706,7 @@ jobs:
               }
               if (el.closest && el.closest(
                   ".jwplayer, .video-js, .plyr, .art-video-player, .fluid_video_wrapper, " +
-                  ".fp-player, .dplayer, .clappr-player, #vplayer, #os_player, #video_player, #video_box, #pframe, #player, .video-player, " +
+                  ".fp-player, .dplayer, .clappr-player, #vplayer, #os_player, #video_player, #video_box, #pframe, #player, #vp-shell, .vp-root, #playex, .video-player, " +
                   ".video-embed-page, .jw8-player-shell, .captcha-gate, #DisplayContent, #PlayerDisplay, .DisplayVideo, .dooplay_player, #playeroptions, .g-recaptcha, .h-captcha, .cf-turnstile"
               )) {
                 return true;
@@ -2393,7 +2840,7 @@ jobs:
 
             let sweepPending = false;
             function scheduleSweepDirectBodyAds() {
-              if (sweepPending || isChaturbate || isOtherProtectedSite || !document.documentElement) return;
+              if (sweepPending || isChaturbate || isMovy || isOtherProtectedSite || !document.documentElement) return;
               sweepPending = true;
               setTimeout(function () {
                 sweepPending = false;
