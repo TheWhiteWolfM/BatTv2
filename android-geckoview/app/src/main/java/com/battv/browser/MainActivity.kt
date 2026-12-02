@@ -67,6 +67,8 @@ class MainActivity : AppCompatActivity() {
     private const val KEY_BOOKMARKS = "bookmarks_tv_list_v5"
     private const val KEY_BOOKMARKS_SEEDED = "bookmarks_tv_seeded_v5"
     private const val KEY_BOOKMARKS_ADDED_V20 = "bookmarks_added_extra_v20"
+    private const val KEY_BOOKMARKS_ADDED_V51 = "bookmarks_added_extra_v51"
+    private const val SECRET_FAVORITES_CODE = "4512"
     private const val KEY_HISTORY = "history_json_v2"
     private const val KEY_DESKTOP_MODE = "desktop_mode_enabled"
     private const val KEY_MODE_SELECTED = "initial_mode_selected_v2"
@@ -138,6 +140,7 @@ class MainActivity : AppCompatActivity() {
   private var isFullScreenVideo: Boolean = false
   private var isTheaterModeActive: Boolean = false
   private var isExitingCompletely: Boolean = false
+  private var isSecretFavoritesUnlocked: Boolean = false
 
   private var currentUrl: String = ""
   private var currentTitle: String = ""
@@ -383,41 +386,59 @@ class MainActivity : AppCompatActivity() {
         put(JSONObject().put("title", "AsiaLiveAction").put("url", "https://asialiveaction.com/"))
         put(JSONObject().put("title", "KissKH").put("url", "https://kisskh.do/"))
         put(JSONObject().put("title", "JKAnime").put("url", "https://jkanime.net/"))
-        put(JSONObject().put("title", "Chaturbate").put("url", "https://chaturbate.com/"))
-        put(JSONObject().put("title", "LiveCamRips").put("url", "https://livecamrips.to/"))
-        put(JSONObject().put("title", "OnlyJerk").put("url", "https://onlyjerk.net/"))
+        put(JSONObject().put("title", "SoloLatino").put("url", "https://sololatino.net/"))
+        put(JSONObject().put("title", "Movy").put("url", "https://www.movy.sx/"))
       }
       prefs.edit()
         .putString(KEY_BOOKMARKS, defaults.toString())
         .putBoolean(KEY_BOOKMARKS_SEEDED, true)
         .putBoolean(KEY_BOOKMARKS_ADDED_V20, true)
+        .putBoolean(KEY_BOOKMARKS_ADDED_V51, true)
         .apply()
       return
     }
 
-    if (!prefs.getBoolean(KEY_BOOKMARKS_ADDED_V20, false)) {
+    if (!prefs.getBoolean(KEY_BOOKMARKS_ADDED_V51, false)) {
       val currentArr = getBookmarksArray()
-      val newSites = listOf(
-        "Chaturbate" to "https://chaturbate.com/",
-        "LiveCamRips" to "https://livecamrips.to/",
-        "OnlyJerk" to "https://onlyjerk.net/"
+      val migratedArr = JSONArray()
+      for (i in 0 until currentArr.length()) {
+        val item = currentArr.optJSONObject(i) ?: continue
+        val u = item.optString("url", "")
+        if (!isSecretSiteUrl(u)) {
+          migratedArr.put(item)
+        }
+      }
+      val extraPublicSites = listOf(
+        "SoloLatino" to "https://sololatino.net/",
+        "Movy" to "https://www.movy.sx/"
       )
-      for ((title, url) in newSites) {
+      for ((title, url) in extraPublicSites) {
+        val targetHost = url.lowercase()
+          .removePrefix("https://")
+          .removePrefix("http://")
+          .removePrefix("www.")
+          .trimEnd('/')
         var exists = false
-        for (i in 0 until currentArr.length()) {
-          val item = currentArr.optJSONObject(i) ?: continue
-          if (item.optString("url").equals(url, ignoreCase = true)) {
+        for (i in 0 until migratedArr.length()) {
+          val existingUrl = migratedArr.optJSONObject(i)?.optString("url", "") ?: continue
+          val existingHost = existingUrl.lowercase()
+            .removePrefix("https://")
+            .removePrefix("http://")
+            .removePrefix("www.")
+            .trimEnd('/')
+          if (existingHost == targetHost) {
             exists = true
             break
           }
         }
         if (!exists) {
-          currentArr.put(JSONObject().put("title", title).put("url", url))
+          migratedArr.put(JSONObject().put("title", title).put("url", url))
         }
       }
       prefs.edit()
-        .putString(KEY_BOOKMARKS, currentArr.toString())
+        .putString(KEY_BOOKMARKS, migratedArr.toString())
         .putBoolean(KEY_BOOKMARKS_ADDED_V20, true)
+        .putBoolean(KEY_BOOKMARKS_ADDED_V51, true)
         .apply()
     }
   }
@@ -724,7 +745,7 @@ class MainActivity : AppCompatActivity() {
     homeContentContainer = LinearLayout(this).apply {
       orientation = LinearLayout.VERTICAL
       gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
-      setPadding(dp(36), dp(72), dp(36), dp(28))
+      setPadding(dp(36), dp(72), dp(36), dp(4))
       layoutParams = ViewGroup.LayoutParams(
         ViewGroup.LayoutParams.MATCH_PARENT,
         ViewGroup.LayoutParams.WRAP_CONTENT
@@ -933,7 +954,7 @@ class MainActivity : AppCompatActivity() {
 
     homeContentContainer.removeAllViews()
 
-    val bookmarksArr = getBookmarksArray()
+    val visibleEntries = getVisibleBookmarkEntries()
 
     val headerRow = LinearLayout(this).apply {
       orientation = LinearLayout.HORIZONTAL
@@ -976,7 +997,7 @@ class MainActivity : AppCompatActivity() {
     headerRow.addView(btnAddFavHeader)
     homeContentContainer.addView(headerRow)
 
-    if (bookmarksArr.length() == 0) {
+    if (visibleEntries.isEmpty()) {
       val emptyCard = LinearLayout(this).apply {
         orientation = LinearLayout.VERTICAL
         gravity = Gravity.CENTER
@@ -1035,10 +1056,10 @@ class MainActivity : AppCompatActivity() {
       var currentRow: LinearLayout? = null
       var firstFavoriteButton: View? = null
 
-      for (i in 0 until bookmarksArr.length()) {
-        val obj = bookmarksArr.optJSONObject(i) ?: continue
-        val favTitle = obj.optString("title", "Favorito")
-        val favUrl = obj.optString("url", "")
+      for (i in visibleEntries.indices) {
+        val entry = visibleEntries[i]
+        val favTitle = entry.title
+        val favUrl = entry.url
 
         if (i % 2 == 0) {
           currentRow = LinearLayout(this).apply {
@@ -1095,33 +1116,37 @@ class MainActivity : AppCompatActivity() {
           firstFavoriteButton = openBtn
         }
 
-        val deleteBtn = Button(this).apply {
-          text = "\uD83D\uDDD1\uFE0F"
-          isAllCaps = false
-          isFocusable = true
-          isFocusableInTouchMode = false
-          setTextColor(Color.WHITE)
-          setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
-          background = createButtonBackground(false, isAccent = false, isDanger = true)
-          layoutParams = LinearLayout.LayoutParams(dp(44), dp(42)).apply {
-            marginStart = dp(8)
-          }
-          setOnFocusChangeListener { v, hasFocus ->
-            if (hasFocus) {
-              isHomeToolbarFocused = false
-              updateToolbarSelectionVisuals()
+        cardLayout.addView(openBtn)
+
+        if (entry.storedIndex >= 0) {
+          val storedIdx = entry.storedIndex
+          val deleteBtn = Button(this).apply {
+            text = "\uD83D\uDDD1\uFE0F"
+            isAllCaps = false
+            isFocusable = true
+            isFocusableInTouchMode = false
+            setTextColor(Color.WHITE)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
+            background = createButtonBackground(false, isAccent = false, isDanger = true)
+            layoutParams = LinearLayout.LayoutParams(dp(44), dp(42)).apply {
+              marginStart = dp(8)
             }
-            v.background = createButtonBackground(hasFocus, isAccent = false, isDanger = true)
+            setOnFocusChangeListener { v, hasFocus ->
+              if (hasFocus) {
+                isHomeToolbarFocused = false
+                updateToolbarSelectionVisuals()
+              }
+              v.background = createButtonBackground(hasFocus, isAccent = false, isDanger = true)
+            }
+            setOnClickListener { deleteBookmarkAt(storedIdx) }
           }
-          setOnClickListener { deleteBookmarkAt(i) }
+          cardLayout.addView(deleteBtn)
         }
 
-        cardLayout.addView(openBtn)
-        cardLayout.addView(deleteBtn)
         currentRow?.addView(cardLayout)
       }
 
-      if (bookmarksArr.length() % 2 != 0 && currentRow != null) {
+      if (visibleEntries.size % 2 != 0 && currentRow != null) {
         val spacer = View(this).apply {
           layoutParams = LinearLayout.LayoutParams(0, dp(10), 1f).apply {
             marginStart = dp(8)
@@ -1136,6 +1161,44 @@ class MainActivity : AppCompatActivity() {
         }
       }
     }
+
+    val bottomSpacer = View(this).apply {
+      layoutParams = LinearLayout.LayoutParams(
+        ViewGroup.LayoutParams.MATCH_PARENT,
+        0,
+        1f
+      )
+    }
+    homeContentContainer.addView(bottomSpacer)
+
+    val secretZoneBtn = Button(this).apply {
+      text = ""
+      isAllCaps = false
+      isFocusable = true
+      isFocusableInTouchMode = false
+      isClickable = true
+      background = null
+      stateListAnimator = null
+      elevation = 0f
+      minHeight = 0
+      minimumHeight = 0
+      setBackgroundColor(Color.TRANSPARENT)
+      setPadding(0, 0, 0, 0)
+      layoutParams = LinearLayout.LayoutParams(
+        ViewGroup.LayoutParams.MATCH_PARENT,
+        dp(44)
+      )
+      setOnFocusChangeListener { _, hasFocus ->
+        if (hasFocus) {
+          isHomeToolbarFocused = false
+          updateToolbarSelectionVisuals()
+        }
+      }
+      setOnClickListener {
+        showSecretFavoritesCodeDialog()
+      }
+    }
+    homeContentContainer.addView(secretZoneBtn)
   }
 
   private fun createHomeActionButton(label: String, isPrimary: Boolean): Button {
@@ -1314,12 +1377,32 @@ class MainActivity : AppCompatActivity() {
       .setItems(extItems) { _, _ ->
         Toast.makeText(
           this,
-          "El escudo nativo v48 est\u00E1 activo y optimizado para Google TV.",
+          "El escudo nativo v51 est\u00E1 activo y optimizado para Google TV.",
           Toast.LENGTH_SHORT
         ).show()
       }
       .setNegativeButton("Volver") { d, _ -> d.dismiss() }
       .show()
+  }
+
+  private data class VisibleBookmarkEntry(
+    val title: String,
+    val url: String,
+    val storedIndex: Int
+  )
+
+  private val secretBookmarkSites = listOf(
+    "Chaturbate" to "https://chaturbate.com/",
+    "LiveCamRips" to "https://livecamrips.to/",
+    "OnlyJerk" to "https://onlyjerk.net/"
+  )
+
+  private fun isSecretSiteUrl(rawUrl: String): Boolean {
+    val low = rawUrl.lowercase()
+    return low.contains("chaturbate.com") ||
+      low.contains("livecamrips.") ||
+      low.contains("livecamrip.") ||
+      low.contains("onlyjerk.")
   }
 
   private fun getBookmarksArray(): JSONArray {
@@ -1329,6 +1412,98 @@ class MainActivity : AppCompatActivity() {
     } catch (_: Exception) {
       JSONArray()
     }
+  }
+
+  private fun getVisibleBookmarkEntries(): List<VisibleBookmarkEntry> {
+    val arr = getBookmarksArray()
+    val result = mutableListOf<VisibleBookmarkEntry>()
+    for (i in 0 until arr.length()) {
+      val obj = arr.optJSONObject(i) ?: continue
+      val title = obj.optString("title", "Favorito")
+      val url = obj.optString("url", "")
+      if (isSecretSiteUrl(url) && !isSecretFavoritesUnlocked) continue
+      result.add(VisibleBookmarkEntry(title = title, url = url, storedIndex = i))
+    }
+    if (isSecretFavoritesUnlocked) {
+      for ((secretTitle, secretUrl) in secretBookmarkSites) {
+        val secretHost = secretUrl.lowercase()
+          .removePrefix("https://")
+          .removePrefix("http://")
+          .removePrefix("www.")
+          .trimEnd('/')
+        val alreadyListed = result.any {
+          it.url.lowercase()
+            .removePrefix("https://")
+            .removePrefix("http://")
+            .removePrefix("www.")
+            .trimEnd('/') == secretHost
+        }
+        if (!alreadyListed) {
+          result.add(VisibleBookmarkEntry(title = secretTitle, url = secretUrl, storedIndex = -1))
+        }
+      }
+    }
+    return result
+  }
+
+  private fun showSecretFavoritesCodeDialog() {
+    val density = resources.displayMetrics.density
+    fun dp(value: Int): Int = (value * density).toInt()
+
+    val container = LinearLayout(this).apply {
+      orientation = LinearLayout.VERTICAL
+      setPadding(dp(20), dp(14), dp(20), dp(8))
+    }
+
+    val codeInput = EditText(this).apply {
+      hint = "C\u00F3digo"
+      isSingleLine = true
+      inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD
+    }
+
+    container.addView(codeInput)
+
+    val dialog = AlertDialog.Builder(this)
+      .setTitle("C\u00F3digo de acceso")
+      .setView(container)
+      .setPositiveButton("Aceptar") { d, _ ->
+        val entered = codeInput.text?.toString()?.trim() ?: ""
+        if (entered == SECRET_FAVORITES_CODE) {
+          isSecretFavoritesUnlocked = true
+          if (isHomeScreenVisible) {
+            renderHomeScreenContent()
+          }
+        } else {
+          Toast.makeText(this, "C\u00F3digo incorrecto", Toast.LENGTH_SHORT).show()
+        }
+        d.dismiss()
+      }
+      .setNegativeButton("Cancelar") { d, _ -> d.dismiss() }
+      .create()
+
+    codeInput.setOnEditorActionListener { _, actionId, keyEvent ->
+      val isEnter = keyEvent != null &&
+        (keyEvent.keyCode == KeyEvent.KEYCODE_ENTER || keyEvent.keyCode == KeyEvent.KEYCODE_NUMPAD_ENTER) &&
+        keyEvent.action == KeyEvent.ACTION_DOWN
+      if (actionId == EditorInfo.IME_ACTION_DONE || isEnter) {
+        val entered = codeInput.text?.toString()?.trim() ?: ""
+        if (entered == SECRET_FAVORITES_CODE) {
+          isSecretFavoritesUnlocked = true
+          if (isHomeScreenVisible) {
+            renderHomeScreenContent()
+          }
+        } else {
+          Toast.makeText(this, "C\u00F3digo incorrecto", Toast.LENGTH_SHORT).show()
+        }
+        dialog.dismiss()
+        true
+      } else {
+        false
+      }
+    }
+
+    dialog.show()
+    codeInput.post { codeInput.requestFocus() }
   }
 
   private fun saveBookmarksArray(arr: JSONArray) {
@@ -1414,7 +1589,8 @@ class MainActivity : AppCompatActivity() {
 
   private fun showBookmarksDialog() {
     stopSmoothDpadMovement(immediate = true)
-    val arr = getBookmarksArray()
+    val visibleEntries = getVisibleBookmarkEntries()
+    val deletableEntries = visibleEntries.filter { it.storedIndex >= 0 }
     val items = mutableListOf<String>()
     val actions = mutableListOf<() -> Unit>()
 
@@ -1425,17 +1601,14 @@ class MainActivity : AppCompatActivity() {
       showAddBookmarkDialog(prefillTitle = defaultTitle, prefillUrl = defaultUrl)
     }
 
-    if (arr.length() > 0) {
+    if (deletableEntries.isNotEmpty()) {
       items.add("\uD83D\uDDD1\uFE0F Eliminar favorito")
-      actions.add { showDeleteBookmarkDialog(arr) }
+      actions.add { showDeleteBookmarkDialog(deletableEntries) }
     }
 
-    for (i in 0 until arr.length()) {
-      val obj = arr.optJSONObject(i) ?: continue
-      val t = obj.optString("title", "Sitio")
-      val u = obj.optString("url", "")
-      items.add("\u2B50 $t  \u2014  $u")
-      actions.add { loadUrlOrSearch(u) }
+    for (entry in visibleEntries) {
+      items.add("\u2B50 ${entry.title}  \u2014  ${entry.url}")
+      actions.add { loadUrlOrSearch(entry.url) }
     }
 
     AlertDialog.Builder(this)
@@ -1445,15 +1618,11 @@ class MainActivity : AppCompatActivity() {
       .show()
   }
 
-  private fun showDeleteBookmarkDialog(arr: JSONArray) {
-    val delItems = mutableListOf<String>()
-    for (i in 0 until arr.length()) {
-      val obj = arr.optJSONObject(i) ?: continue
-      delItems.add("\u274C Eliminar: ${obj.optString("title")} (${obj.optString("url")})")
-    }
+  private fun showDeleteBookmarkDialog(entries: List<VisibleBookmarkEntry>) {
+    val delItems = entries.map { "\u274C Eliminar: ${it.title} (${it.url})" }
     AlertDialog.Builder(this)
       .setTitle("\uD83D\uDDD1\uFE0F Selecciona el favorito a eliminar")
-      .setItems(delItems.toTypedArray()) { _, which -> deleteBookmarkAt(which) }
+      .setItems(delItems.toTypedArray()) { _, which -> deleteBookmarkAt(entries[which].storedIndex) }
       .setNegativeButton("Cancelar") { d, _ -> d.dismiss() }
       .show()
   }
