@@ -58,11 +58,11 @@ jobs:
           -keep class com.battv.browser.** { *; }
           EOF_PROGUARD
 
-      - name: Generar Motor Nativo Ultraligero v49 (VOE Anti-Adblock, DOOD Seek/Replay Fix, Filemoon 60FPS y Chromecast 1080p)
+      - name: Generar Motor Nativo Ultraligero v50 (Filemoon 60FPS Modo Ventana, VOE/DOOD Fix y Chromecast 1080p)
         run: |
           set -e
           EXT_BASE="android-geckoview/app/src/main/assets/extensions"
-          SHIELD_DIR="$EXT_BASE/battv_shield_v49"
+          SHIELD_DIR="$EXT_BASE/battv_shield_v50"
           rm -rf "$EXT_BASE"
           mkdir -p "$SHIELD_DIR"
 
@@ -84,11 +84,11 @@ jobs:
           {
             "manifest_version": 2,
             "name": "Bat TV Native Shield & Cinema 60FPS Engine",
-            "version": "49.0.0",
-            "description": "Motor optimizado para Google TV 1080p: directos fluidos, anti-adblock VOE/DOOD, Filemoon 60FPS y seek estable.",
+            "version": "50.0.0",
+            "description": "Motor optimizado para Google TV 1080p: directos fluidos, anti-adblock VOE/DOOD, Filemoon 60FPS modo ventana y seek estable.",
             "browser_specific_settings": {
               "gecko": {
-                "id": "shield_v49@battv.browser",
+                "id": "shield_v50@battv.browser",
                 "strict_min_version": "115.0"
               }
             },
@@ -682,6 +682,25 @@ jobs:
                     z-index: 50 !important;
                     background: #000 !important;
                   }
+                  html.__battv_filemoon_embed,
+                  html.__battv_filemoon_embed body {
+                    background: #000 !important;
+                    background-image: none !important;
+                    overflow: hidden !important;
+                  }
+                  html.__battv_filemoon_embed [class*="blur-"],
+                  html.__battv_filemoon_embed .animate-pulse,
+                  html.__battv_filemoon_embed .animate-spin {
+                    filter: none !important;
+                    backdrop-filter: none !important;
+                    -webkit-backdrop-filter: none !important;
+                    animation: none !important;
+                  }
+                  html.__battv_filemoon_embed .overflow-y-auto {
+                    overflow: hidden !important;
+                    padding-top: 0 !important;
+                    padding-bottom: 0 !important;
+                  }
                 ` : "";
 
                 const doodCleanCss = isDoodEmbed ? `
@@ -725,6 +744,74 @@ jobs:
                     backdrop-filter: none !important;
                     -webkit-backdrop-filter: none !important;
                     box-shadow: none !important;
+                  }
+                  html.video-embed-mode,
+                  html.video-embed-mode body,
+                  body.video-embed-mode {
+                    background: #000 !important;
+                    background-color: #000 !important;
+                    background-image: none !important;
+                    isolation: auto !important;
+                  }
+                  html.video-embed-mode body::before,
+                  html.video-embed-mode body::after,
+                  body.video-embed-mode::before,
+                  body.video-embed-mode::after {
+                    content: none !important;
+                    display: none !important;
+                    background-image: none !important;
+                    mix-blend-mode: normal !important;
+                    opacity: 0 !important;
+                    animation: none !important;
+                  }
+                  html.video-embed-mode .video-page__player-frame::before,
+                  html.video-embed-mode .video-page__player-frame::after,
+                  html.video-embed-mode .video-player__surface::before,
+                  html.video-embed-mode .video-player__surface::after {
+                    display: none !important;
+                    content: none !important;
+                  }
+                  html.video-embed-mode .jw8-resume-layer,
+                  html.video-embed-mode .jw8-dx-host {
+                    container-type: normal !important;
+                  }
+                  html.video-embed-mode .jw8-dx-host:not(.is-active) {
+                    display: none !important;
+                  }
+                  html.video-embed-mode .jw8-player-loading__spinner {
+                    animation: none !important;
+                  }
+                  html.video-embed-mode .jwplayer:not(.jw-flag-fullscreen) .jw-controlbar,
+                  html.video-embed-mode .jwplayer:not(.jw-flag-fullscreen) .jw-text-track-display {
+                    will-change: auto !important;
+                    backface-visibility: visible !important;
+                  }
+                  html.video-embed-mode .jwplayer:not(.jw-flag-fullscreen) .jw-controlbar .jw-text {
+                    transform-style: flat !important;
+                  }
+                  html.video-embed-mode .jwplayer:not(.jw-flag-fullscreen) .jw-controls-backdrop {
+                    display: none !important;
+                  }
+                  html.video-embed-mode .jwplayer:not(.jw-flag-fullscreen) .jw-captions-text,
+                  html.video-embed-mode .jwplayer.jw-skin-red:not(.jw-flag-fullscreen) video::cue {
+                    text-shadow: 0 1px 2px #000 !important;
+                  }
+                  html.video-embed-mode .jw-skin-red:not(.jw-flag-fullscreen) .jw-icon-playback::before,
+                  html.video-embed-mode .jw-skin-red:not(.jw-flag-fullscreen) .jw-icon-playback::after,
+                  html.video-embed-mode .jw-skin-red:not(.jw-flag-fullscreen) .jw-controlbar .jw-icon-rewind::before,
+                  html.video-embed-mode .jw-skin-red:not(.jw-flag-fullscreen) .jw-controlbar .jw-icon-rewind::after,
+                  html.video-embed-mode .jw-skin-red:not(.jw-flag-fullscreen) .jw-controlbar div[button=ff11]::before,
+                  html.video-embed-mode .jw-skin-red:not(.jw-flag-fullscreen) .jw-controlbar div[button=ff11]::after,
+                  html.video-embed-mode .jw-skin-red:not(.jw-flag-fullscreen) .jw-time-container::before,
+                  html.video-embed-mode .jw-skin-red:not(.jw-flag-fullscreen) .jw-time-container::after,
+                  html.video-embed-mode .jw-skin-red:not(.jw-flag-fullscreen) .jw-volume-container::before,
+                  html.video-embed-mode .jw-skin-red:not(.jw-flag-fullscreen) .jw-volume-container::after,
+                  html.video-embed-mode .jw-skin-red:not(.jw-flag-fullscreen) .jw-control-container::before,
+                  html.video-embed-mode .jw-skin-red:not(.jw-flag-fullscreen) .jw-control-container::after,
+                  html.video-embed-mode .jw-skin-red:not(.jw-flag-fullscreen) .jw-control-container .jw-icon::after,
+                  html.video-embed-mode .jwplayer:not(.jw-flag-fullscreen) .jw-controlbar,
+                  html.video-embed-mode .jwplayer:not(.jw-flag-fullscreen) .jw-knob {
+                    transition: none !important;
                   }
                 ` : "";
 
@@ -1478,6 +1565,171 @@ jobs:
                           configurable: true
                         });
                       } catch (_) {}
+
+                      const wrappedJwObjects = new WeakSet();
+                      function wrapJwHlsCtor(OrigHls) {
+                        if (typeof OrigHls !== "function" || wrappedJwObjects.has(OrigHls)) return OrigHls;
+                        patchVodHlsConfig(OrigHls);
+                        const WrappedHls = function(userCfg) {
+                          const cfg = (userCfg && typeof userCfg === "object") ? Object.assign({}, userCfg) : {};
+                          Object.assign(cfg, VOD_1080P_HLS_OPTS);
+                          const inst = new OrigHls(cfg);
+                          try {
+                            if (inst && inst.config) {
+                              let mmb = VOD_1080P_HLS_OPTS.maxMaxBufferLength;
+                              Object.defineProperty(inst.config, "maxMaxBufferLength", {
+                                get: function() { return mmb; },
+                                set: function(v) { mmb = (typeof v === "number" && v > 0) ? Math.min(v, 18) : VOD_1080P_HLS_OPTS.maxMaxBufferLength; },
+                                configurable: true,
+                                enumerable: true
+                              });
+                            }
+                          } catch (_) {}
+                          return inst;
+                        };
+                        wrappedJwObjects.add(WrappedHls);
+                        wrappedJwObjects.add(OrigHls);
+                        WrappedHls.prototype = OrigHls.prototype;
+                        try { Object.setPrototypeOf(WrappedHls, OrigHls); } catch (_) {}
+                        const staticKeys = ["Events", "ErrorTypes", "ErrorDetails", "DefaultConfig", "version", "isSupported"];
+                        for (let k = 0; k < staticKeys.length; k++) {
+                          try {
+                            const key = staticKeys[k];
+                            const desc = Object.getOwnPropertyDescriptor(OrigHls, key);
+                            if (desc) Object.defineProperty(WrappedHls, key, desc);
+                          } catch (_) {}
+                        }
+                        return WrappedHls;
+                      }
+
+                      function wrapJwChunk(chunk) {
+                        try {
+                          const mods = chunk && chunk[1];
+                          if (!mods || typeof mods !== "object" || wrappedJwObjects.has(mods)) return;
+                          wrappedJwObjects.add(mods);
+                          const modIds = Object.keys(mods);
+                          for (let i = 0; i < modIds.length; i++) {
+                            const id = modIds[i];
+                            const origFactory = mods[id];
+                            if (typeof origFactory !== "function" || wrappedJwObjects.has(origFactory)) continue;
+                            const wrappedFactory = function(mod, exp, req) {
+                              const ret = origFactory.call(this, mod, exp, req);
+                              try {
+                                const ex = mod && mod.exports;
+                                if (typeof ex === "function" && ex.DefaultConfig && ex.Events && ex.Events.MANIFEST_PARSED) {
+                                  mod.exports = wrapJwHlsCtor(ex);
+                                }
+                              } catch (_) {}
+                              return ret;
+                            };
+                            wrappedJwObjects.add(wrappedFactory);
+                            mods[id] = wrappedFactory;
+                          }
+                        } catch (_) {}
+                      }
+
+                      function instrumentJwChunkArray(arr) {
+                        if (!Array.isArray(arr) || wrappedJwObjects.has(arr)) return arr;
+                        wrappedJwObjects.add(arr);
+                        for (let i = 0; i < arr.length; i++) {
+                          wrapJwChunk(arr[i]);
+                        }
+                        let curPush = arr.push;
+                        const makePushWrapper = function(pushFn) {
+                          return function() {
+                            for (let i = 0; i < arguments.length; i++) {
+                              wrapJwChunk(arguments[i]);
+                            }
+                            return pushFn.apply(this, arguments);
+                          };
+                        };
+                        let wrappedPush = makePushWrapper(curPush);
+                        try {
+                          Object.defineProperty(arr, "push", {
+                            get: function() { return wrappedPush; },
+                            set: function(fn) {
+                              if (typeof fn === "function") {
+                                curPush = fn;
+                                wrappedPush = makePushWrapper(fn);
+                              }
+                            },
+                            configurable: true
+                          });
+                        } catch (_) {}
+                        return arr;
+                      }
+
+                      let _jwChunkRef = window.webpackChunkjwplayer;
+                      if (Array.isArray(_jwChunkRef)) instrumentJwChunkArray(_jwChunkRef);
+                      try {
+                        Object.defineProperty(window, "webpackChunkjwplayer", {
+                          get: function() { return _jwChunkRef; },
+                          set: function(val) {
+                            _jwChunkRef = Array.isArray(val) ? instrumentJwChunkArray(val) : val;
+                          },
+                          configurable: true
+                        });
+                      } catch (_) {}
+
+                      function wrapJwPlayerFactory(fn) {
+                        if (typeof fn !== "function" || wrappedJwObjects.has(fn)) return fn;
+                        try {
+                          const proxyFn = new Proxy(fn, {
+                            apply: function(target, thisArg, args) {
+                              const inst = Reflect.apply(target, thisArg, args);
+                              try {
+                                if (inst && typeof inst.setup === "function" && !wrappedJwObjects.has(inst)) {
+                                  wrappedJwObjects.add(inst);
+                                  const origSetup = inst.setup;
+                                  inst.setup = function(cfg) {
+                                    try {
+                                      if (cfg && typeof cfg === "object") {
+                                        cfg.hlsjsConfig = Object.assign({}, cfg.hlsjsConfig || {}, {
+                                          enableWorker: true,
+                                          backBufferLength: VOD_1080P_HLS_OPTS.backBufferLength,
+                                          fragLoadingMaxRetry: VOD_1080P_HLS_OPTS.fragLoadingMaxRetry,
+                                          fragLoadingRetryDelay: 2500
+                                        });
+                                      }
+                                    } catch (_) {}
+                                    return origSetup.apply(this, arguments);
+                                  };
+                                }
+                              } catch (_) {}
+                              return inst;
+                            }
+                          });
+                          wrappedJwObjects.add(proxyFn);
+                          wrappedJwObjects.add(fn);
+                          return proxyFn;
+                        } catch (_) {
+                          return fn;
+                        }
+                      }
+
+                      let _jwPlayerRef = window.jwplayer;
+                      if (typeof _jwPlayerRef === "function") _jwPlayerRef = wrapJwPlayerFactory(_jwPlayerRef);
+                      try {
+                        Object.defineProperty(window, "jwplayer", {
+                          get: function() { return _jwPlayerRef; },
+                          set: function(val) { _jwPlayerRef = wrapJwPlayerFactory(val); },
+                          configurable: true
+                        });
+                      } catch (_) {}
+
+                      let lastByseProgressRelayMs = 0;
+                      window.addEventListener("message", function(ev) {
+                        try {
+                          if (ev && ev.data && typeof ev.data === "object" && ev.data.type === "byse-progress") {
+                            const now = Date.now();
+                            if (lastByseProgressRelayMs !== 0 && (now - lastByseProgressRelayMs) < 10000) {
+                              ev.stopImmediatePropagation();
+                              return;
+                            }
+                            lastByseProgressRelayMs = now;
+                          }
+                        } catch (_) {}
+                      }, true);
 
                       const innerHtmlDesc = Object.getOwnPropertyDescriptor(Element.prototype, "innerHTML");
                       if (innerHtmlDesc && innerHtmlDesc.set) {
@@ -3733,9 +3985,66 @@ jobs:
 
             setupLightweightRootAdObserver();
 
+            let embedShortenerFmInitDone = false;
+            function initEmbedShortenerFilemoonMarker() {
+              if (!isEmbedShortener || embedShortenerFmInitDone) return;
+              embedShortenerFmInitDone = true;
+              try {
+                const rootEl = document.documentElement;
+                if (!rootEl) return;
+                let fmObs = null;
+                const cleanup = function () {
+                  if (fmObs) {
+                    try { fmObs.disconnect(); } catch (_) {}
+                    fmObs = null;
+                  }
+                  try { window.removeEventListener("message", onMsg); } catch (_) {}
+                };
+                const markAsFilemoon = function () {
+                  rootEl.classList.add("__battv_filemoon_embed");
+                  cleanup();
+                };
+                const inspectEmbed = function () {
+                  try {
+                    if (rootEl.classList.contains("__battv_filemoon_embed")) return true;
+                    const iframe = document.querySelector("iframe[title='Video Player'], iframe");
+                    const src = iframe ? (iframe.getAttribute("src") || "").toLowerCase() : "";
+                    if (src && (src.includes("byse") || src.includes("filemoon"))) {
+                      markAsFilemoon();
+                      return true;
+                    }
+                    if (src && (src.includes("do7go") || src.includes("dood") || src.includes("voe.") ||
+                                src.includes("caseyseemavoid") || src.includes("mixdrop") || src.includes("streamtape"))) {
+                      cleanup();
+                      return true;
+                    }
+                    const heading = document.querySelector("h3");
+                    if (heading && (heading.textContent || "").trim().toLowerCase() === "filemoon") {
+                      markAsFilemoon();
+                      return true;
+                    }
+                  } catch (_) {}
+                  return false;
+                };
+                const onMsg = function (ev) {
+                  try {
+                    if (ev && ev.data && typeof ev.data === "object" && ev.data.type === "byse-progress") {
+                      markAsFilemoon();
+                    }
+                  } catch (_) {}
+                };
+                window.addEventListener("message", onMsg);
+                if (!inspectEmbed() && document.body && typeof MutationObserver === "function") {
+                  fmObs = new MutationObserver(function () { inspectEmbed(); });
+                  fmObs.observe(document.body, { childList: true, subtree: true });
+                }
+              } catch (_) {}
+            }
+
             const initBattvDomActions = function () {
               ensureBridgeConnected();
               injectTvStyles();
+              initEmbedShortenerFilemoonMarker();
               enableIframeFullscreenAndEagerLoad();
               optimizeImagesAsyncDecoding();
               removePrimeloadClickOverlay();
