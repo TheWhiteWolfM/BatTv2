@@ -25,8 +25,8 @@ class BatTvGeckoViewManager(
     companion object {
         private const val TAG = "BatTvGeckoManager"
 
-        const val BATTV_SHIELD_ID = "shield_v52@battv.browser"
-        const val BATTV_SHIELD_URI = "resource://android/assets/extensions/battv_shield_v52/"
+        const val BATTV_SHIELD_ID = "shield_v53@battv.browser"
+        const val BATTV_SHIELD_URI = "resource://android/assets/extensions/battv_shield_v53/"
 
         const val NATIVE_BRIDGE_NAME = "battv_bridge"
 
@@ -99,6 +99,13 @@ class BatTvGeckoViewManager(
             "datareporting"
         )
 
+        private val GECKO_RUNTIME_STOPPED_CACHE_DIRS = setOf(
+            "cache2",
+            "startupCache",
+            "jumpListCache",
+            "shader-cache"
+        )
+
         @Volatile
         private var sharedRuntime: GeckoRuntime? = null
 
@@ -165,8 +172,9 @@ class BatTvGeckoViewManager(
             sharedRuntime ?: run {
                 val mozillaDir = File(appContext.filesDir, "mozilla")
                 try {
+                    appContext.externalCacheDir?.let { deleteDirectoryContents(it) }
                     if (mozillaDir.exists()) {
-                        sanitizePrefsQuick(mozillaDir)
+                        cleanDisposableGeckoDirs(mozillaDir, sanitizePrefs = true, runtimeStopped = true)
                     }
                 } catch (_: Exception) {}
 
@@ -191,17 +199,6 @@ class BatTvGeckoViewManager(
 
                 GeckoRuntime.create(appContext, builder.build()).also {
                     sharedRuntime = it
-                    Thread {
-                        try {
-                            appContext.externalCacheDir?.let { deleteDirectoryContents(it) }
-                            if (mozillaDir.exists()) {
-                                cleanDisposableGeckoDirs(mozillaDir, sanitizePrefs = false)
-                            }
-                        } catch (_: Exception) {}
-                    }.apply {
-                        priority = Thread.MIN_PRIORITY
-                        start()
-                    }
                 }
             }
         }
@@ -257,7 +254,7 @@ class BatTvGeckoViewManager(
                   browser.cache.memory.enable: true
                   browser.cache.memory.capacity: 20480
                   browser.cache.disk.enable: true
-                  browser.cache.disk.capacity: 24576
+                  browser.cache.disk.capacity: 8192
                   browser.cache.disk.smart_size.enabled: false
                   browser.cache.offline.enable: false
                   dom.ipc.processCount: 1
@@ -546,24 +543,18 @@ class BatTvGeckoViewManager(
         } catch (_: Exception) {}
     }
 
-    private fun sanitizePrefsQuick(mozillaDir: File, depth: Int = 0) {
-        if (depth > 2) return
-        val children = mozillaDir.listFiles() ?: return
-        for (child in children) {
-            if (child.isFile && child.name == "prefs.js") {
-                sanitizePrefsFile(child)
-            } else if (child.isDirectory && child.name != "extensions" && !GECKO_DISPOSABLE_CACHE_DIRS.contains(child.name)) {
-                sanitizePrefsQuick(child, depth + 1)
-            }
-        }
-    }
-
-    private fun cleanDisposableGeckoDirs(dir: File, sanitizePrefs: Boolean = true): Long {
+    private fun cleanDisposableGeckoDirs(
+        dir: File,
+        sanitizePrefs: Boolean = true,
+        runtimeStopped: Boolean = false
+    ): Long {
         var bytes = 0L
         val children = dir.listFiles() ?: return 0L
         for (child in children) {
             if (child.isDirectory) {
-                if (GECKO_DISPOSABLE_CACHE_DIRS.contains(child.name)) {
+                if (GECKO_DISPOSABLE_CACHE_DIRS.contains(child.name) ||
+                    (runtimeStopped && GECKO_RUNTIME_STOPPED_CACHE_DIRS.contains(child.name))
+                ) {
                     bytes += getFolderSize(child)
                     child.deleteRecursively()
                 } else if (child.name == "storage") {
@@ -572,11 +563,41 @@ class BatTvGeckoViewManager(
                         bytes += getFolderSize(tempDir)
                         tempDir.deleteRecursively()
                     }
+                    if (runtimeStopped) {
+                        val defaultDir = File(child, "default")
+                        if (defaultDir.exists()) {
+                            bytes += pruneStoppedStorageOriginBlobs(defaultDir)
+                        }
+                    }
                 } else if (child.name != "extensions") {
-                    bytes += cleanDisposableGeckoDirs(child, sanitizePrefs)
+                    bytes += cleanDisposableGeckoDirs(child, sanitizePrefs, runtimeStopped)
                 }
             } else if (sanitizePrefs && child.isFile && child.name == "prefs.js") {
                 sanitizePrefsFile(child)
+            }
+        }
+        return bytes
+    }
+
+    private fun pruneStoppedStorageOriginBlobs(defaultStorageDir: File): Long {
+        var bytes = 0L
+        val origins = defaultStorageDir.listFiles() ?: return 0L
+        for (originDir in origins) {
+            if (!originDir.isDirectory) continue
+            val lowerName = originDir.name.lowercase()
+            if (lowerName.contains("hdfull")) {
+                continue
+            }
+            for (heavySub in arrayOf("idb", "cache", "morgue")) {
+                val sub = File(originDir, heavySub)
+                if (sub.exists()) {
+                    bytes += getFolderSize(sub)
+                    sub.deleteRecursively()
+                }
+            }
+            if (!lowerName.contains("movy") || getFolderSize(originDir) > 32768L) {
+                bytes += getFolderSize(originDir)
+                originDir.deleteRecursively()
             }
         }
         return bytes
@@ -622,7 +643,21 @@ class BatTvGeckoViewManager(
                 sharedRuntime = null
                 if (onShutdownComplete != null) {
                     rt.delegate = GeckoRuntime.Delegate {
-                        onShutdownComplete()
+                        Thread {
+                            try {
+                                context.cacheDir?.let { deleteDirectoryContents(it) }
+                                context.externalCacheDir?.let { deleteDirectoryContents(it) }
+                                val mozillaDir = File(context.filesDir, "mozilla")
+                                if (mozillaDir.exists()) {
+                                    cleanDisposableGeckoDirs(
+                                        mozillaDir,
+                                        sanitizePrefs = false,
+                                        runtimeStopped = true
+                                    )
+                                }
+                            } catch (_: Exception) {}
+                            onShutdownComplete()
+                        }.start()
                     }
                 }
                 rt.shutdown()
