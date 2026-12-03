@@ -69,6 +69,7 @@ class MainActivity : AppCompatActivity() {
     private const val KEY_BOOKMARKS_ADDED_V20 = "bookmarks_added_extra_v20"
     private const val KEY_BOOKMARKS_ADDED_V51 = "bookmarks_added_extra_v51"
     private const val SECRET_FAVORITES_CODE = "4512"
+    private const val KEY_SECRET_FAVORITES_UNLOCKED = "secret_favorites_unlocked_v52"
     private const val KEY_HISTORY = "history_json_v2"
     private const val KEY_DESKTOP_MODE = "desktop_mode_enabled"
     private const val KEY_MODE_SELECTED = "initial_mode_selected_v2"
@@ -349,6 +350,7 @@ class MainActivity : AppCompatActivity() {
 
     prefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
     isDesktopMode = prefs.getBoolean(KEY_DESKTOP_MODE, false)
+    isSecretFavoritesUnlocked = prefs.getBoolean(KEY_SECRET_FAVORITES_UNLOCKED, false)
 
     ensureDefaultBookmarksOnFirstInstall()
     setupUserInterface()
@@ -1353,6 +1355,14 @@ class MainActivity : AppCompatActivity() {
       }
     }
 
+    if (isSecretFavoritesUnlocked) {
+      items.add("\uD83D\uDD12  Desactivar")
+      actions.add {
+        setSecretFavoritesUnlocked(false)
+        Toast.makeText(this, "Favoritos ocultos desactivados", Toast.LENGTH_SHORT).show()
+      }
+    }
+
     items.add("\u2716  Salir de Bat TV")
     actions.add { exitBrowserCleanly() }
 
@@ -1377,7 +1387,7 @@ class MainActivity : AppCompatActivity() {
       .setItems(extItems) { _, _ ->
         Toast.makeText(
           this,
-          "El escudo nativo v51 est\u00E1 activo y optimizado para Google TV.",
+          "El escudo nativo v52 est\u00E1 activo y optimizado para Google TV.",
           Toast.LENGTH_SHORT
         ).show()
       }
@@ -1446,6 +1456,22 @@ class MainActivity : AppCompatActivity() {
     return result
   }
 
+  private fun setSecretFavoritesUnlocked(unlocked: Boolean) {
+    isSecretFavoritesUnlocked = unlocked
+    prefs.edit().putBoolean(KEY_SECRET_FAVORITES_UNLOCKED, unlocked).apply()
+    if (isHomeScreenVisible) {
+      renderHomeScreenContent()
+    }
+  }
+
+  private fun handleSecretCodeAttempt(enteredRaw: String) {
+    if (enteredRaw.trim() == SECRET_FAVORITES_CODE) {
+      setSecretFavoritesUnlocked(true)
+    } else {
+      Toast.makeText(this, "C\u00F3digo incorrecto", Toast.LENGTH_SHORT).show()
+    }
+  }
+
   private fun showSecretFavoritesCodeDialog() {
     val density = resources.displayMetrics.density
     fun dp(value: Int): Int = (value * density).toInt()
@@ -1467,15 +1493,7 @@ class MainActivity : AppCompatActivity() {
       .setTitle("C\u00F3digo de acceso")
       .setView(container)
       .setPositiveButton("Aceptar") { d, _ ->
-        val entered = codeInput.text?.toString()?.trim() ?: ""
-        if (entered == SECRET_FAVORITES_CODE) {
-          isSecretFavoritesUnlocked = true
-          if (isHomeScreenVisible) {
-            renderHomeScreenContent()
-          }
-        } else {
-          Toast.makeText(this, "C\u00F3digo incorrecto", Toast.LENGTH_SHORT).show()
-        }
+        handleSecretCodeAttempt(codeInput.text?.toString() ?: "")
         d.dismiss()
       }
       .setNegativeButton("Cancelar") { d, _ -> d.dismiss() }
@@ -1486,15 +1504,7 @@ class MainActivity : AppCompatActivity() {
         (keyEvent.keyCode == KeyEvent.KEYCODE_ENTER || keyEvent.keyCode == KeyEvent.KEYCODE_NUMPAD_ENTER) &&
         keyEvent.action == KeyEvent.ACTION_DOWN
       if (actionId == EditorInfo.IME_ACTION_DONE || isEnter) {
-        val entered = codeInput.text?.toString()?.trim() ?: ""
-        if (entered == SECRET_FAVORITES_CODE) {
-          isSecretFavoritesUnlocked = true
-          if (isHomeScreenVisible) {
-            renderHomeScreenContent()
-          }
-        } else {
-          Toast.makeText(this, "C\u00F3digo incorrecto", Toast.LENGTH_SHORT).show()
-        }
+        handleSecretCodeAttempt(codeInput.text?.toString() ?: "")
         dialog.dismiss()
         true
       } else {
