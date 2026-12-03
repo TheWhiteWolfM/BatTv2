@@ -58,11 +58,11 @@ jobs:
           -keep class com.battv.browser.** { *; }
           EOF_PROGUARD
 
-      - name: Generar Motor Nativo Ultraligero v53 (HDFull Login/Sesion, Movy Subtitulos Scroll y Chromecast HD)
+      - name: Generar Motor Nativo Ultraligero v54 (HDFull Login React/Scripts Fix, Movy Subtitulos Scroll y Chromecast HD)
         run: |
           set -e
           EXT_BASE="android-geckoview/app/src/main/assets/extensions"
-          SHIELD_DIR="$EXT_BASE/battv_shield_v53"
+          SHIELD_DIR="$EXT_BASE/battv_shield_v54"
           rm -rf "$EXT_BASE"
           mkdir -p "$SHIELD_DIR"
 
@@ -84,11 +84,11 @@ jobs:
           {
             "manifest_version": 2,
             "name": "Bat TV Native Shield & Cinema 60FPS Engine",
-            "version": "53.0.0",
+            "version": "54.0.0",
             "description": "Motor optimizado para Google TV 1080p: directos fluidos, anti-adblock VOE/DOOD, Filemoon 60FPS, Movy 1080p/Subtítulos, SoloLatino y HDFull.",
             "browser_specific_settings": {
               "gecko": {
-                "id": "shield_v53@battv.browser",
+                "id": "shield_v54@battv.browser",
                 "strict_min_version": "115.0"
               }
             },
@@ -189,8 +189,7 @@ jobs:
               "livecamrips.to", "livecamrips.com", "livecamrips.net", "livecamrip.tl",
               "doramasflix.io", "doramasflix.co", "dramachino.com", "tudorama.com",
               "asialiveaction.com", "kisskh.do", "kisskh.co",
-              "sololatino.net", "movy.sx",
-              "hdfull.one", "hdfull.sbs", "hdfull.xin", "hdfull.love"
+              "sololatino.net", "movy.sx"
             ]);
 
             const STRICT_PLAYER_AD_HOSTS = new Set([
@@ -989,6 +988,7 @@ jobs:
                     -webkit-mask: none !important;
                     transform: none !important;
                   }
+                  ${!isTopFrame ? `
                   .f69cdbe6669ef44e99366e980652b121,
                   .slot1,
                   .guestMode {
@@ -999,6 +999,7 @@ jobs:
                     width: 0 !important;
                     height: 0 !important;
                   }
+                  ` : ""}
                 `;
 
                 const adHideCss = isByseStealthEmbed ? tvPerfBaseCss + byseVisibilityCss + `
@@ -2722,7 +2723,7 @@ jobs:
                       window.FuckAdBlock = function() { return fakeAdBlockDetector; };
 
                       const origAttachShadow = Element.prototype.attachShadow;
-                      if (origAttachShadow) {
+                      if (origAttachShadow && !${isHdFull ? "true" : "false"}) {
                         Element.prototype.attachShadow = function() {
                           const root = origAttachShadow.call(this, { mode: "open" });
                           this.setAttribute("data-battv-shadow", "1");
@@ -3095,7 +3096,8 @@ jobs:
                   cls.includes("vp-root") || cls.includes("dooplay_player_option") ||
                   cls.includes("captcha-gate") || cls.includes("processing-notice") || cls.includes("dooplay_player") ||
                   cls.includes("displayvideo") || cls.includes("g-recaptcha") || cls.includes("h-captcha") ||
-                  cls.includes("cf-turnstile")) {
+                  cls.includes("cf-turnstile") ||
+                  (isHdFull && (cls.includes("modal") || cls.includes("login") || cls.includes("auth") || cls.includes("turnstile") || cls.includes("captcha")))) {
                 return true;
               }
               if (el.closest && el.closest(
@@ -3213,7 +3215,7 @@ jobs:
                 const cs = window.getComputedStyle(el);
                 const pos = cs.position;
                 const zIdx = parseInt(cs.zIndex, 10) || 0;
-                if (pos === "fixed" && zIdx > 99999) {
+                if (!isHdFull && pos === "fixed" && zIdx > 99999) {
                   el.style.cssText = "display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important;";
                   el.remove();
                   return;
@@ -4873,18 +4875,45 @@ jobs:
               if (!el) return;
               try {
                 const targetEl = el.wrappedJSObject || el;
-                const proto = window.HTMLInputElement ? window.HTMLInputElement.prototype : null;
-                const desc = proto ? Object.getOwnPropertyDescriptor(proto, "value") : null;
+                const doc = targetEl.ownerDocument || document;
+                const win = doc.defaultView || window.wrappedJSObject || window;
+                const Proto = targetEl.tagName === "TEXTAREA"
+                  ? (win.HTMLTextAreaElement ? win.HTMLTextAreaElement.prototype : window.HTMLTextAreaElement.prototype)
+                  : (win.HTMLInputElement ? win.HTMLInputElement.prototype : window.HTMLInputElement.prototype);
+                const desc = Proto ? Object.getOwnPropertyDescriptor(Proto, "value") : null;
+                if (targetEl._valueTracker && typeof targetEl._valueTracker.setValue === "function") {
+                  try { targetEl._valueTracker.setValue("__battv_reset__"); } catch (_) {}
+                }
+                try {
+                  targetEl.dispatchEvent(new win.FocusEvent("focus", { bubbles: true }));
+                } catch (_) {}
                 if (desc && desc.set) {
-                  desc.set.call(el, val);
+                  desc.set.call(targetEl, val);
                 } else {
-                  el.value = val;
+                  targetEl.value = val;
                 }
-                if (targetEl && targetEl !== el) {
-                  try { targetEl.value = val; } catch (_) {}
+                if (targetEl._valueTracker && typeof targetEl._valueTracker.setValue === "function") {
+                  try { targetEl._valueTracker.setValue(""); } catch (_) {}
                 }
-                el.dispatchEvent(new Event("input", { bubbles: true }));
-                el.dispatchEvent(new Event("change", { bubbles: true }));
+                try {
+                  const InputEv = typeof win.InputEvent === "function" ? win.InputEvent : win.Event;
+                  targetEl.dispatchEvent(new InputEv("input", {
+                    bubbles: true,
+                    cancelable: true,
+                    data: val,
+                    inputType: "insertText"
+                  }));
+                } catch (_) {
+                  try { targetEl.dispatchEvent(new win.Event("input", { bubbles: true })); } catch (_) {}
+                }
+                try { targetEl.dispatchEvent(new win.Event("change", { bubbles: true })); } catch (_) {}
+                try {
+                  targetEl.dispatchEvent(new win.KeyboardEvent("keydown", { bubbles: true, key: "a", keyCode: 65, which: 65 }));
+                  targetEl.dispatchEvent(new win.KeyboardEvent("keyup", { bubbles: true, key: "a", keyCode: 65, which: 65 }));
+                } catch (_) {}
+                try {
+                  targetEl.dispatchEvent(new win.FocusEvent("blur", { bubbles: true }));
+                } catch (_) {}
               } catch (_) {
                 try { el.value = val; } catch (_) {}
               }
