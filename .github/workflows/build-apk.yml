@@ -58,11 +58,11 @@ jobs:
           -keep class com.battv.browser.** { *; }
           EOF_PROGUARD
 
-      - name: Generar Motor Nativo Ultraligero v51 (Movy 1080p, SoloLatino, Favoritos Secretos y Filemoon 60FPS)
+      - name: Generar Motor Nativo Ultraligero v52 (Movy 1080p Chromecast HD, SoloLatino, Favoritos Secretos Persistentes y Filemoon 60FPS)
         run: |
           set -e
           EXT_BASE="android-geckoview/app/src/main/assets/extensions"
-          SHIELD_DIR="$EXT_BASE/battv_shield_v51"
+          SHIELD_DIR="$EXT_BASE/battv_shield_v52"
           rm -rf "$EXT_BASE"
           mkdir -p "$SHIELD_DIR"
 
@@ -84,11 +84,11 @@ jobs:
           {
             "manifest_version": 2,
             "name": "Bat TV Native Shield & Cinema 60FPS Engine",
-            "version": "51.0.0",
+            "version": "52.0.0",
             "description": "Motor optimizado para Google TV 1080p: directos fluidos, anti-adblock VOE/DOOD, Filemoon 60FPS, Movy 1080p y SoloLatino.",
             "browser_specific_settings": {
               "gecko": {
-                "id": "shield_v51@battv.browser",
+                "id": "shield_v52@battv.browser",
                 "strict_min_version": "115.0"
               }
             },
@@ -1950,6 +1950,28 @@ jobs:
 
                           window.__battvMovyPendingSwitch = null;
                           window.__battvMovyLastPlaySnapshot = { time: 0, wasPlaying: false, at: 0 };
+                          window.__battvMovyDesiredHeight = { height: 0, at: 0 };
+                          const movyFallbackState = {
+                            urlKey: "",
+                            failedServers: new Set(),
+                            attempts: 0,
+                            lastSwitchAt: 0,
+                            lastUserPauseAt: 0,
+                            lastAutoSrvAt: 0
+                          };
+
+                          function getMovyUrlKey() {
+                            return (location.pathname || "") + (location.search || "");
+                          }
+
+                          function syncMovyEpisodeState() {
+                            const k = getMovyUrlKey();
+                            if (movyFallbackState.urlKey !== k) {
+                              movyFallbackState.urlKey = k;
+                              movyFallbackState.failedServers.clear();
+                              movyFallbackState.attempts = 0;
+                            }
+                          }
 
                           window.__battvMovyHlsCfg = function() {
                             return {
@@ -1959,11 +1981,11 @@ jobs:
                               capLevelOnFPSDrop: false,
                               useMediaCapabilities: false,
                               enableSoftwareAES: false,
-                              maxBufferLength: 10,
-                              maxMaxBufferLength: 16,
-                              maxBufferSize: 18 * 1024 * 1024,
-                              backBufferLength: 4,
-                              frontBufferFlushThreshold: 20,
+                              maxBufferLength: 8,
+                              maxMaxBufferLength: 14,
+                              maxBufferSize: 14 * 1024 * 1024,
+                              backBufferLength: 3,
+                              frontBufferFlushThreshold: 16,
                               startFragPrefetch: true,
                               testBandwidth: false,
                               abrEwmaDefaultEstimate: 8000000,
@@ -1987,34 +2009,261 @@ jobs:
                             return Number.isFinite(n) && n > 0 ? n : 0;
                           }
 
+                          function isIncompatibleForChromecastHd(w, h, codecStr) {
+                            if (w > 1920 || h > 1088) return true;
+                            if (codecStr) {
+                              const cs = String(codecStr).toLowerCase();
+                              const m = cs.match(/avc1\\.[0-9a-f]{4}([0-9a-f]{2})/);
+                              if (m) {
+                                const lvl = parseInt(m[1], 16);
+                                if (Number.isFinite(lvl) && lvl > 42) return true;
+                              }
+                              const hevc = cs.match(/(?:hvc1|hev1)\\.(\\d+)\\.\\d+\\.[lh](\\d+)/);
+                              if (hevc && parseInt(hevc[2], 10) > 123) return true;
+                            }
+                            return false;
+                          }
+
+                          function pickCompatible1080Level(hls) {
+                            if (!hls || !hls.levels || !hls.levels.length) return -1;
+                            let best = -1;
+                            let bestWidth = 0;
+                            for (let i = 0; i < hls.levels.length; i++) {
+                              const lv = hls.levels[i];
+                              if (!lv) continue;
+                              const w = lv.width || 0;
+                              const h = lv.height || 0;
+                              const c = lv.videoCodec || lv.codecs || "";
+                              if (isIncompatibleForChromecastHd(w, h, c)) continue;
+                              if (w >= 1900 || h >= 1000) {
+                                if (best === -1 || w > bestWidth || (w === bestWidth && h > (hls.levels[best].height || 0))) {
+                                  best = i;
+                                  bestWidth = w;
+                                }
+                              }
+                            }
+                            if (best !== -1) return best;
+                            let maxArea = 0;
+                            for (let i = 0; i < hls.levels.length; i++) {
+                              const lv = hls.levels[i];
+                              if (!lv) continue;
+                              const w = lv.width || 0;
+                              const h = lv.height || 0;
+                              const c = lv.videoCodec || lv.codecs || "";
+                              if (isIncompatibleForChromecastHd(w, h, c)) continue;
+                              const area = Math.max(w * h, h * h);
+                              if (area > maxArea) {
+                                maxArea = area;
+                                best = i;
+                              }
+                            }
+                            return best;
+                          }
+
+                          function isMovyLoading1080(hls) {
+                            try {
+                              const pend = window.__battvMovyPendingSwitch;
+                              if (pend && pend.targetHeight >= 1000 && (Date.now() - pend.at) < 25000) return true;
+                              const des = window.__battvMovyDesiredHeight;
+                              if (des && des.height >= 1000 && (Date.now() - des.at) < 25000) return true;
+                              const qStore = window.__battvMovyQualityStore;
+                              const qs = qStore && qStore.getState ? qStore.getState() : null;
+                              const qName = String((qs && qs.currentQuality && qs.currentQuality.quality) || "");
+                              if (/(1080|2160|4k)/i.test(qName)) return true;
+                              if (hls && hls.url && /(?:^|[^0-9])(1080|2160)p?(?:[^0-9]|$)/i.test(String(hls.url))) return true;
+                              if (hls && hls.levels && hls.levels.length) {
+                                const idx = hls.currentLevel >= 0 ? hls.currentLevel : 0;
+                                const lv = hls.levels[idx] || hls.levels[0];
+                                if (lv && ((lv.height && lv.height >= 1000) || (lv.width && lv.width > 1920))) return true;
+                              }
+                            } catch (_) {}
+                            return false;
+                          }
+
+                          function triggerMovy1080ServerFallback(hls, _reason) {
+                            try {
+                              syncMovyEpisodeState();
+                              const now = Date.now();
+                              if (now - movyFallbackState.lastSwitchAt < 1200) return false;
+                              if (movyFallbackState.attempts >= 4) return false;
+                              const srvStore = window.__battvMovyServerStore;
+                              if (!srvStore || !srvStore.getState) return false;
+                              const st = srvStore.getState();
+                              const servers = Array.isArray(st && st.servers) ? st.servers : [];
+                              if (servers.length < 2 || typeof st.setActiveServer !== "function") return false;
+                              const curSrv = st.activeServer || servers[0];
+                              if (curSrv && curSrv.name) {
+                                movyFallbackState.failedServers.add(String(curSrv.name).toLowerCase());
+                              }
+                              const curNote = String((curSrv && curSrv.note) || "").toLowerCase();
+                              const isCurSpecialAudio = /spanish|hindi|french|dub|sub/i.test(curNote);
+                              const preferred = ["phoenix", "reno", "oakland", "atlanta", "seattle", "dallas", "chicago", "denver"];
+                              let nextSrv = null;
+                              for (let p = 0; p < preferred.length; p++) {
+                                const want = preferred[p];
+                                for (let i = 0; i < servers.length; i++) {
+                                  const s = servers[i];
+                                  if (!s || !s.name) continue;
+                                  const nm = String(s.name).toLowerCase();
+                                  if (nm !== want || movyFallbackState.failedServers.has(nm) || s.isSuccess === false) continue;
+                                  const sNote = String(s.note || "").toLowerCase();
+                                  if (!isCurSpecialAudio && /spanish|hindi|french/i.test(sNote)) continue;
+                                  nextSrv = s;
+                                  break;
+                                }
+                                if (nextSrv) break;
+                              }
+                              if (!nextSrv) {
+                                for (let i = 0; i < servers.length; i++) {
+                                  const s = servers[i];
+                                  if (!s || !s.name) continue;
+                                  const nm = String(s.name).toLowerCase();
+                                  if (movyFallbackState.failedServers.has(nm) || s.isSuccess === false) continue;
+                                  const sNote = String(s.note || "").toLowerCase();
+                                  if (!isCurSpecialAudio && /spanish|hindi|french/i.test(sNote)) continue;
+                                  nextSrv = s;
+                                  break;
+                                }
+                              }
+                              if (!nextSrv) return false;
+                              const media = (hls && hls.media) || document.querySelector("#vp-shell video, [data-testid='video-element']");
+                              const snap = window.__battvMovyPendingSwitch || window.__battvMovyLastPlaySnapshot;
+                              const resumeTime = (media && Number.isFinite(media.currentTime) && media.currentTime > 0.5)
+                                ? media.currentTime
+                                : (snap && snap.time ? snap.time : 0);
+                              window.__battvMovyPendingSwitch = {
+                                time: resumeTime,
+                                wasPlaying: true,
+                                targetHeight: 1080,
+                                fromFallback: true,
+                                at: now
+                              };
+                              window.__battvMovyDesiredHeight = { height: 1080, at: now };
+                              movyFallbackState.attempts++;
+                              movyFallbackState.lastSwitchAt = now;
+                              movyFallbackState.lastAutoSrvAt = now;
+                              if (hls) {
+                                if (hls.__battvStallTimer) {
+                                  clearTimeout(hls.__battvStallTimer);
+                                  hls.__battvStallTimer = null;
+                                }
+                                hls.__battvDestroyed = true;
+                                try { hls.destroy(); } catch (_) {}
+                              }
+                              st.setActiveServer(nextSrv);
+                              return true;
+                            } catch (_) {
+                              return false;
+                            }
+                          }
+
+                          function watchMovy1080Health(hls, HlsCls) {
+                            try {
+                              if (!hls || hls.__battvHealthWatched) return;
+                              hls.__battvHealthWatched = true;
+                              const origDestroy = typeof hls.destroy === "function" ? hls.destroy : null;
+                              if (origDestroy && !hls.__battvDestroyWrapped) {
+                                hls.__battvDestroyWrapped = true;
+                                hls.destroy = function() {
+                                  hls.__battvDestroyed = true;
+                                  if (hls.__battvStallTimer) {
+                                    clearTimeout(hls.__battvStallTimer);
+                                    hls.__battvStallTimer = null;
+                                  }
+                                  return origDestroy.apply(this, arguments);
+                                };
+                              }
+                              const checkTrackCompat = function(data) {
+                                if (!hls || hls.__battvDestroyed || !data) return;
+                                const vTrack = data.video || (data.tracks && data.tracks.video) || null;
+                                if (!vTrack) return;
+                                const idx = hls.currentLevel >= 0 ? hls.currentLevel : 0;
+                                const curLv = hls.levels && hls.levels[idx] ? hls.levels[idx] : null;
+                                const meta = vTrack.metadata || null;
+                                const w = (meta && meta.width) || (curLv && curLv.width) || 0;
+                                const h = (meta && meta.height) || (curLv && curLv.height) || 0;
+                                const codec = vTrack.codec || vTrack.levelCodec || (curLv && (curLv.videoCodec || curLv.codecs)) || "";
+                                if (isIncompatibleForChromecastHd(w, h, codec)) {
+                                  if (hls.levels && hls.levels.length > 1) {
+                                    const compatIdx = pickCompatible1080Level(hls);
+                                    if (compatIdx !== -1 && compatIdx !== hls.currentLevel) {
+                                      hls.currentLevel = compatIdx;
+                                      hls.loadLevel = compatIdx;
+                                      return;
+                                    }
+                                  }
+                                  if (isMovyLoading1080(hls)) {
+                                    triggerMovy1080ServerFallback(hls, "incompat:" + w + "x" + h + ":" + codec);
+                                  }
+                                }
+                              };
+                              if (HlsCls && HlsCls.Events) {
+                                if (HlsCls.Events.BUFFER_CODECS) {
+                                  hls.on(HlsCls.Events.BUFFER_CODECS, function(_ev, data) { checkTrackCompat(data); });
+                                }
+                                if (HlsCls.Events.FRAG_PARSING_INIT_SEGMENT) {
+                                  hls.on(HlsCls.Events.FRAG_PARSING_INIT_SEGMENT, function(_ev, data) { checkTrackCompat(data); });
+                                }
+                              }
+                              if (hls.__battvStallTimer) clearTimeout(hls.__battvStallTimer);
+                              const startedAt = Date.now();
+                              hls.__battvStallTimer = setTimeout(function() {
+                                try {
+                                  if (!hls || hls.__battvDestroyed) return;
+                                  if (!isMovyLoading1080(hls)) return;
+                                  if (movyFallbackState.lastUserPauseAt > startedAt) return;
+                                  const v = hls.media || document.querySelector("#vp-shell video, [data-testid='video-element']");
+                                  if (!v || !v.isConnected) return;
+                                  const hasProgressed = v.readyState >= 2 && (
+                                    v.currentTime > 0.35 ||
+                                    (v.buffered && v.buffered.length > 0 && v.buffered.end(0) > 1.0 && v.readyState >= 3)
+                                  );
+                                  if (!hasProgressed) {
+                                    triggerMovy1080ServerFallback(hls, "stall6s");
+                                  }
+                                } catch (_) {}
+                              }, 6500);
+                            } catch (_) {}
+                          }
+
                           window.__battvMovySwitchHls = function(hls, qObj, setQ, setSrc, fmtFn) {
                             try {
+                              const targetH = parseMovyTargetHeight(qObj);
+                              if (targetH > 0) {
+                                window.__battvMovyDesiredHeight = { height: targetH, at: Date.now() };
+                              }
                               if (hls && hls.levels && hls.levels.length > 1) {
                                 let idx = hls.levels.findIndex(function(lv) { return lv && lv.uri === qObj.url; });
-                                if (idx === -1) {
-                                  const targetH = parseMovyTargetHeight(qObj);
-                                  if (targetH > 0) {
-                                    let bestDiff = 999999;
-                                    for (let i = 0; i < hls.levels.length; i++) {
-                                      const hVal = hls.levels[i] && hls.levels[i].height ? hls.levels[i].height : 0;
-                                      if (hVal > 0) {
-                                        const diff = Math.abs(hVal - targetH);
-                                        if (diff < bestDiff) {
-                                          bestDiff = diff;
-                                          idx = i;
-                                        }
+                                if (idx === -1 && targetH > 0) {
+                                  let bestDiff = 999999;
+                                  for (let i = 0; i < hls.levels.length; i++) {
+                                    const lv = hls.levels[i];
+                                    const hVal = lv && lv.height ? lv.height : 0;
+                                    if (hVal > 0 && !isIncompatibleForChromecastHd(lv.width || 0, hVal, lv.videoCodec || lv.codecs || "")) {
+                                      const diff = Math.abs(hVal - targetH);
+                                      if (diff < bestDiff) {
+                                        bestDiff = diff;
+                                        idx = i;
                                       }
                                     }
                                   }
                                 }
                                 if (idx !== -1) {
+                                  const lvObj = hls.levels[idx];
+                                  if (lvObj && isIncompatibleForChromecastHd(lvObj.width || 0, lvObj.height || 0, lvObj.videoCodec || lvObj.codecs || "")) {
+                                    if (targetH >= 1000 && triggerMovy1080ServerFallback(hls, "switchIncompat")) {
+                                      return;
+                                    }
+                                  }
                                   hls.currentLevel = idx;
                                   hls.loadLevel = idx;
-                                  const lvObj = hls.levels[idx];
                                   if (lvObj && lvObj.height && typeof fmtFn === "function") {
                                     setQ(fmtFn(lvObj));
                                   } else {
                                     setQ(qObj);
+                                  }
+                                  if (targetH >= 1000) {
+                                    watchMovy1080Health(hls, null);
                                   }
                                   return;
                                 }
@@ -2024,6 +2273,8 @@ jobs:
                                 window.__battvMovyPendingSwitch = {
                                   time: Number.isFinite(media.currentTime) ? media.currentTime : 0,
                                   wasPlaying: !media.paused,
+                                  targetHeight: targetH,
+                                  fromFallback: false,
                                   at: Date.now()
                                 };
                               }
@@ -2038,21 +2289,24 @@ jobs:
                             }
                           };
 
-                          function applyPendingRestore(media) {
+                          function applyPendingRestore(media, setPaused) {
                             const pend = window.__battvMovyPendingSwitch;
                             if (!pend || !media) return;
-                            if (Date.now() - pend.at > 20000) {
+                            if (Date.now() - pend.at > 25000) {
                               window.__battvMovyPendingSwitch = null;
                               return;
                             }
                             const targetTime = pend.time;
-                            const shouldPlay = pend.wasPlaying;
+                            const shouldPlay = pend.wasPlaying || pend.fromFallback;
                             const doRestore = function() {
                               try {
                                 if (targetTime > 0.5 && Number.isFinite(media.duration) && targetTime < media.duration - 1) {
                                   if (Math.abs(media.currentTime - targetTime) > 1.2) {
                                     media.currentTime = targetTime;
                                   }
+                                }
+                                if (shouldPlay && typeof setPaused === "function") {
+                                  try { setPaused(false); } catch (_) {}
                                 }
                                 if (shouldPlay || media.paused) {
                                   media.play().catch(function() {});
@@ -2072,19 +2326,41 @@ jobs:
                             }
                           }
 
-                          window.__battvMovyOnManifestParsed = function(hls) {
+                          window.__battvMovyOnManifestParsed = function(hls, HlsCls, setPaused) {
                             try {
-                              if (hls && hls.media) {
-                                applyPendingRestore(hls.media);
+                              if (!hls || hls.__battvDestroyed) return;
+                              watchMovy1080Health(hls, HlsCls);
+                              const pend = window.__battvMovyPendingSwitch;
+                              if (pend && pend.fromFallback && pend.targetHeight >= 1000 && hls.levels && hls.levels.length > 1) {
+                                const compat1080 = pickCompatible1080Level(hls);
+                                if (compat1080 !== -1 && hls.currentLevel !== compat1080) {
+                                  hls.currentLevel = compat1080;
+                                  hls.loadLevel = compat1080;
+                                }
+                              }
+                              if (hls.levels && hls.levels.length === 1) {
+                                const lv0 = hls.levels[0];
+                                if (lv0 && isIncompatibleForChromecastHd(lv0.width || 0, lv0.height || 0, lv0.videoCodec || lv0.codecs || "") && isMovyLoading1080(hls)) {
+                                  if (triggerMovy1080ServerFallback(hls, "manifestIncompat")) return;
+                                }
+                              }
+                              if (typeof setPaused === "function" && (!pend || pend.wasPlaying || pend.fromFallback)) {
+                                try { setPaused(false); } catch (_) {}
+                              }
+                              if (hls.media) {
+                                applyPendingRestore(hls.media, setPaused);
                               }
                             } catch (_) {}
                           };
 
                           window.__battvMovyOnHlsError = function(hls, HlsCls, data) {
                             try {
-                              if (!hls || !data) return;
+                              if (!hls || !data || hls.__battvDestroyed) return;
                               const st = getErrState(hls);
                               const now = Date.now();
+                              if ((data.details === "bufferAddCodecError" || data.details === "bufferIncompatibleCodecsError") && isMovyLoading1080(hls)) {
+                                if (triggerMovy1080ServerFallback(hls, data.details)) return;
+                              }
                               if (!data.fatal) {
                                 if (data.details === "bufferFullError" || data.details === "bufferAppendError") {
                                   if (now - st.lastFlush > 1800) {
@@ -2122,15 +2398,19 @@ jobs:
                               if (data.type === HlsCls.ErrorTypes.NETWORK_ERROR) {
                                 if (st.net < 6) {
                                   st.net++;
-                                  setTimeout(function() { try { hls.startLoad(); } catch (_) {} }, 350 * st.net);
+                                  setTimeout(function() { try { if (!hls.__battvDestroyed) hls.startLoad(); } catch (_) {} }, 350 * st.net);
+                                } else if (isMovyLoading1080(hls)) {
+                                  triggerMovy1080ServerFallback(hls, "netFail");
                                 }
                               } else if (data.type === HlsCls.ErrorTypes.MEDIA_ERROR) {
-                                if (st.media < 3) {
+                                if (st.media < 2) {
                                   st.media++;
                                   if (st.media === 2) {
                                     try { hls.swapAudioCodec(); } catch (_) {}
                                   }
                                   try { hls.recoverMediaError(); } catch (_) {}
+                                } else if (isMovyLoading1080(hls)) {
+                                  triggerMovy1080ServerFallback(hls, "mediaFail");
                                 }
                               }
                             } catch (_) {}
@@ -2139,6 +2419,36 @@ jobs:
                           function patchTurbopackFactory(fn) {
                             if (typeof fn !== "function") return fn;
                             const src = Function.prototype.toString.call(fn);
+                            if (src.indexOf("setActiveServer:") !== -1 && src.indexOf("allServerProviders") !== -1) {
+                              const patchedSrv = src.replace(
+                                /,setServers:([A-Za-z0-9_$]+)=>\\{?([A-Za-z0-9_$]+)\\(\\{servers:\\1\\}\\);?\\}?\\}\\)\\);([A-Za-z0-9_$]+)\\.s\\(\\["default",0,([A-Za-z0-9_$]+)\\]\\)/,
+                                function(_m, pVar, setVar, modVar, storeVar) {
+                                  return ",setServers:" + pVar + "=>{" + setVar + "({servers:" + pVar + "})}}));window.__battvMovyServerStore=" + storeVar + ";" + modVar + ".s(['default',0," + storeVar + "])";
+                                }
+                              );
+                              if (patchedSrv !== src) {
+                                try {
+                                  const compiledSrv = (new Function("return (" + patchedSrv + ")"))();
+                                  if (typeof compiledSrv === "function") return compiledSrv;
+                                } catch (_) {}
+                              }
+                              return fn;
+                            }
+                            if (src.indexOf("handleChangeQuality:") !== -1 && src.indexOf("emptySource") !== -1) {
+                              const patchedQ = src.replace(
+                                /,setHandleChangeQuality:([A-Za-z0-9_$]+)=>\\{?([A-Za-z0-9_$]+)\\(\\{handleChangeQuality:\\1\\}\\);?\\}?\\}\\)\\);([A-Za-z0-9_$]+)\\.s\\(\\["default",0,([A-Za-z0-9_$]+)\\]\\)/,
+                                function(_m, pVar, setVar, modVar, storeVar) {
+                                  return ",setHandleChangeQuality:" + pVar + "=>{" + setVar + "({handleChangeQuality:" + pVar + "})}}));window.__battvMovyQualityStore=" + storeVar + ";" + modVar + ".s(['default',0," + storeVar + "])";
+                                }
+                              );
+                              if (patchedQ !== src) {
+                                try {
+                                  const compiledQ = (new Function("return (" + patchedQ + ")"))();
+                                  if (typeof compiledQ === "function") return compiledQ;
+                                } catch (_) {}
+                              }
+                              return fn;
+                            }
                             if (src.indexOf("renderTextTracksNatively:!1") === -1 || src.indexOf("MANIFEST_PARSED") === -1) {
                               return fn;
                             }
@@ -2155,9 +2465,11 @@ jobs:
                             patched = patched.replace(reErr, function(m, hlsVar, clsVar, evVar, dataVar) {
                               return hlsVar + ".on(" + clsVar + ".Events.ERROR,function(" + evVar + "," + dataVar + "){if(window.__battvMovyOnHlsError){window.__battvMovyOnHlsError(" + hlsVar + "," + clsVar + "," + dataVar + ")}else if(" + dataVar + ".fatal){if(" + dataVar + ".type===" + clsVar + ".ErrorTypes.NETWORK_ERROR)" + hlsVar + ".startLoad();else if(" + dataVar + ".type===" + clsVar + ".ErrorTypes.MEDIA_ERROR)" + hlsVar + ".recoverMediaError()}})";
                             });
+                            const mPause = patched.match(/console\\.warn\\("User must interact before playing the video\\."\\)\\s*,\\s*([A-Za-z0-9_$]+)\\(!0\\)/);
+                            const pauseSetter = mPause ? mPause[1] : "null";
                             const reManifest = /([A-Za-z0-9_$]+)\\.on\\(([A-Za-z0-9_$]+)\\.Events\\.MANIFEST_PARSED,async\\(\\)=>\\{/;
-                            patched = patched.replace(reManifest, function(m) {
-                              return m + "try{if(window.__battvMovyOnManifestParsed)window.__battvMovyOnManifestParsed(" + arguments[1] + ")}catch(_){}";
+                            patched = patched.replace(reManifest, function(m, hlsVar, clsVar) {
+                              return m + "try{if(window.__battvMovyOnManifestParsed)window.__battvMovyOnManifestParsed(" + hlsVar + "," + clsVar + "," + pauseSetter + ")}catch(_){}";
                             });
                             if (patched === src) return fn;
                             try {
@@ -2168,6 +2480,7 @@ jobs:
                           }
 
                           const patchedTpChunks = new WeakSet();
+                          const trappedTpObjects = new WeakSet();
                           function patchTurbopackChunk(chunk) {
                             if (!Array.isArray(chunk) || patchedTpChunks.has(chunk)) return;
                             patchedTpChunks.add(chunk);
@@ -2178,11 +2491,13 @@ jobs:
                             }
                           }
 
-                          function installTurbopackTrap(arr) {
-                            if (!Array.isArray(arr) || arr.__battvTrapped) return arr;
-                            arr.__battvTrapped = true;
-                            for (let i = 0; i < arr.length; i++) {
-                              patchTurbopackChunk(arr[i]);
+                          function installTurbopackTrap(obj) {
+                            if (!obj || typeof obj !== "object" || trappedTpObjects.has(obj)) return obj;
+                            trappedTpObjects.add(obj);
+                            if (Array.isArray(obj)) {
+                              for (let i = 0; i < obj.length; i++) {
+                                patchTurbopackChunk(obj[i]);
+                              }
                             }
                             function makeBoundPush(targetFn) {
                               return function() {
@@ -2192,11 +2507,11 @@ jobs:
                                 return targetFn.apply(this, arguments);
                               };
                             }
-                            let currentWrapped = makeBoundPush(typeof arr.push === "function" ? arr.push : Array.prototype.push);
+                            let currentWrapped = makeBoundPush(typeof obj.push === "function" ? obj.push : Array.prototype.push);
                             try {
-                              Object.defineProperty(arr, "push", {
+                              Object.defineProperty(obj, "push", {
                                 configurable: true,
-                                enumerable: false,
+                                enumerable: !Array.isArray(obj),
                                 get: function() { return currentWrapped; },
                                 set: function(nextFn) {
                                   if (typeof nextFn === "function") {
@@ -2205,16 +2520,18 @@ jobs:
                                 }
                               });
                             } catch (_) {}
-                            return arr;
+                            return obj;
                           }
 
-                          let tpStore = installTurbopackTrap(Array.isArray(globalThis.TURBOPACK) ? globalThis.TURBOPACK : []);
+                          let tpStore = installTurbopackTrap(
+                            (typeof globalThis.TURBOPACK === "object" && globalThis.TURBOPACK !== null) ? globalThis.TURBOPACK : []
+                          );
                           try {
                             Object.defineProperty(globalThis, "TURBOPACK", {
                               configurable: true,
                               get: function() { return tpStore; },
-                              set: function(nextArr) {
-                                tpStore = Array.isArray(nextArr) ? installTurbopackTrap(nextArr) : nextArr;
+                              set: function(nextVal) {
+                                tpStore = (nextVal && typeof nextVal === "object") ? installTurbopackTrap(nextVal) : nextVal;
                               }
                             });
                           } catch (_) {
@@ -2244,7 +2561,7 @@ jobs:
                                     }
                                   }, true);
                                   v.addEventListener("loadedmetadata", function() {
-                                    applyPendingRestore(v);
+                                    applyPendingRestore(v, null);
                                   }, true);
                                   v.addEventListener("waiting", function() {
                                     if (stallTimer) clearTimeout(stallTimer);
@@ -2273,20 +2590,48 @@ jobs:
                             } catch (_) {}
                           }
 
+                          window.addEventListener("pause", function(ev) {
+                            try {
+                              const pend = window.__battvMovyPendingSwitch;
+                              const v = ev && ev.target;
+                              if (pend && pend.wasPlaying && (Date.now() - pend.at) < 4500 &&
+                                  v && v.tagName === "VIDEO" && (Date.now() - movyFallbackState.lastUserPauseAt > 600) &&
+                                  (v.readyState < 3 || !v.currentSrc || v.currentTime < 0.25)) {
+                                ev.stopPropagation();
+                                ev.stopImmediatePropagation();
+                              }
+                            } catch (_) {}
+                          }, true);
+
                           document.addEventListener("click", function(ev) {
                             try {
-                              const target = ev.target && ev.target.closest ? ev.target.closest("button, [role='menuitem']") : null;
+                              const target = ev.target && ev.target.closest ? ev.target.closest("button, [role='menuitem'], [role='menuitemradio']") : null;
                               if (!target) return;
+                              const aria = ((target.getAttribute("aria-label") || "") + "").toLowerCase();
+                              if (aria.includes("pause") || aria.includes("play")) {
+                                movyFallbackState.lastUserPauseAt = Date.now();
+                              }
                               const txt = (target.textContent || "").trim();
-                              if (/^(2160|1080|720|480|360)p?$|4K/i.test(txt) && target.closest("#vp-shell, [role='menu'], [data-radix-popper-content-wrapper]")) {
+                              const qMatch = txt.match(/(?:^|\\b)(2160p?|1080p?|720p?|480p?|360p?|4K)(?:\\b|$)/i);
+                              if (qMatch && txt.length <= 24 && target.closest("#vp-shell, [role='menu'], [data-radix-popper-content-wrapper]")) {
+                                const qH = parseMovyTargetHeight({ quality: qMatch[1] });
+                                if (qH > 0) {
+                                  window.__battvMovyDesiredHeight = { height: qH, at: Date.now() };
+                                }
                                 const mainVid = document.querySelector("#vp-shell video, [data-testid='video-element']");
                                 if (mainVid && mainVid.currentTime > 0.5 && !window.__battvMovyPendingSwitch) {
                                   window.__battvMovyPendingSwitch = {
                                     time: mainVid.currentTime,
                                     wasPlaying: !mainVid.paused,
+                                    targetHeight: qH,
+                                    fromFallback: false,
                                     at: Date.now()
                                   };
                                 }
+                              } else if (!target.closest("[role='menu'], [data-radix-popper-content-wrapper]") &&
+                                         /(phoenix|reno|oakland|atlanta|miami|boise|seattle|dallas|chicago|denver|cancun)/i.test(txt)) {
+                                movyFallbackState.failedServers.clear();
+                                movyFallbackState.attempts = 0;
                               }
                             } catch (_) {}
                           }, true);
