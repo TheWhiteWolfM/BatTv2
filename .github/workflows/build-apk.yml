@@ -58,11 +58,11 @@ jobs:
           -keep class com.battv.browser.** { *; }
           EOF_PROGUARD
 
-      - name: Generar Motor Nativo Ultraligero v52 (Movy 1080p Chromecast HD, SoloLatino, Favoritos Secretos Persistentes y Filemoon 60FPS)
+      - name: Generar Motor Nativo Ultraligero v53 (HDFull Login/Sesion, Movy Subtitulos Scroll y Chromecast HD)
         run: |
           set -e
           EXT_BASE="android-geckoview/app/src/main/assets/extensions"
-          SHIELD_DIR="$EXT_BASE/battv_shield_v52"
+          SHIELD_DIR="$EXT_BASE/battv_shield_v53"
           rm -rf "$EXT_BASE"
           mkdir -p "$SHIELD_DIR"
 
@@ -84,11 +84,11 @@ jobs:
           {
             "manifest_version": 2,
             "name": "Bat TV Native Shield & Cinema 60FPS Engine",
-            "version": "52.0.0",
-            "description": "Motor optimizado para Google TV 1080p: directos fluidos, anti-adblock VOE/DOOD, Filemoon 60FPS, Movy 1080p y SoloLatino.",
+            "version": "53.0.0",
+            "description": "Motor optimizado para Google TV 1080p: directos fluidos, anti-adblock VOE/DOOD, Filemoon 60FPS, Movy 1080p/Subtítulos, SoloLatino y HDFull.",
             "browser_specific_settings": {
               "gecko": {
-                "id": "shield_v52@battv.browser",
+                "id": "shield_v53@battv.browser",
                 "strict_min_version": "115.0"
               }
             },
@@ -189,7 +189,8 @@ jobs:
               "livecamrips.to", "livecamrips.com", "livecamrips.net", "livecamrip.tl",
               "doramasflix.io", "doramasflix.co", "dramachino.com", "tudorama.com",
               "asialiveaction.com", "kisskh.do", "kisskh.co",
-              "sololatino.net", "movy.sx"
+              "sololatino.net", "movy.sx",
+              "hdfull.one", "hdfull.sbs", "hdfull.xin", "hdfull.love"
             ]);
 
             const STRICT_PLAYER_AD_HOSTS = new Set([
@@ -212,6 +213,7 @@ jobs:
               "doramasflix.io", "doramasflix.co", "dramachino.com", "tudorama.com",
               "asialiveaction.com", "kisskh.do", "kisskh.co", "embedshortener.co",
               "sololatino.net", "movy.sx", "embed69.org", "subtitles.vidy.st", "anime.vidy.st", "wecollege.net",
+              "hdfull.one", "hdfull.sbs", "hdfull.xin", "hdfull.love",
               "livecamrips.to", "livecamrips.com", "livecamrips.net",
               "onlyjerk.net", "onlyjerk.com", "fluidplayer.com", "tailwindcss.com",
               "disqus.com", "disquscdn.com", "cloudflare.com", "cdnjs.cloudflare.com",
@@ -536,6 +538,7 @@ jobs:
             const isDramachino = currentHost.includes("dramachino");
             const isMovy = currentHost === "movy.sx" || currentHost.endsWith(".movy.sx");
             const isSoloLatino = currentHost.includes("sololatino");
+            const isHdFull = currentHost === "hdfull.one" || currentHost.endsWith(".hdfull.one");
             const isEmbedShortener = !isTopFrame && currentHost.includes("embedshortener");
             const isDoodEmbed = !isTopFrame && (
               currentHost.includes("do7go") ||
@@ -894,6 +897,46 @@ jobs:
                   script[src*="doomsarchaic" i] {
                     display: none !important;
                     pointer-events: none !important;
+                  }
+                  .custom-vertical-scroll {
+                    scrollbar-width: thin !important;
+                    scrollbar-color: rgba(255, 255, 255, 0.58) rgba(255, 255, 255, 0.1) !important;
+                    overscroll-behavior: contain !important;
+                  }
+                  .__battv_movy_scroll_bar {
+                    display: flex !important;
+                    align-items: center !important;
+                    gap: 6px !important;
+                    padding-top: 6px !important;
+                    margin-top: 4px !important;
+                    border-top: 1px solid rgba(255, 255, 255, 0.14) !important;
+                    flex-shrink: 0 !important;
+                  }
+                  .__battv_movy_scroll_btn {
+                    flex: 1 1 0% !important;
+                    height: 28px !important;
+                    min-width: 0 !important;
+                    border-radius: 6px !important;
+                    border: 1px solid rgba(255, 255, 255, 0.24) !important;
+                    background: rgba(255, 255, 255, 0.14) !important;
+                    color: #ffffff !important;
+                    font-size: 11px !important;
+                    font-weight: 700 !important;
+                    line-height: 1 !important;
+                    cursor: pointer !important;
+                    user-select: none !important;
+                    display: inline-flex !important;
+                    align-items: center !important;
+                    justify-content: center !important;
+                    padding: 0 6px !important;
+                  }
+                  .__battv_movy_scroll_btn:hover,
+                  .__battv_movy_scroll_btn:focus {
+                    background: rgba(255, 255, 255, 0.3) !important;
+                    outline: none !important;
+                  }
+                  .__battv_movy_scroll_btn[data-battv-at-edge="1"] {
+                    opacity: 0.35 !important;
                   }
                 ` : "";
 
@@ -3013,20 +3056,26 @@ jobs:
               if (el === document.fullscreenElement || el === document.mozFullScreenElement) return true;
               const tag = el.tagName.toUpperCase();
               if (tag === "VIDEO" || tag === "IFRAME" || tag === "BUTTON" || tag === "BODY" || tag === "HTML" ||
-                  tag === "MAIN" || tag === "HEADER" || tag === "NAV" || tag === "SCRIPT" || tag === "STYLE") {
+                  tag === "MAIN" || tag === "HEADER" || tag === "NAV" || tag === "SCRIPT" || tag === "STYLE" ||
+                  tag === "FORM" || tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") {
+                return true;
+              }
+              if (el.hasAttribute && el.hasAttribute("data-battv-protected")) {
                 return true;
               }
               if (el.classList && (
                   el.classList.contains("__battv_iframe_fullscreen") ||
                   el.classList.contains("__battv_player_fill_frame") ||
-                  el.classList.contains("__battv_fs_ancestor"))) {
+                  el.classList.contains("__battv_fs_ancestor") ||
+                  el.classList.contains("custom-vertical-scroll") ||
+                  el.classList.contains("__battv_movy_scroll_bar"))) {
                 return true;
               }
               if (tag.includes("PLAYER") || tag.includes("MEDIA") || tag.includes("VIDEO")) {
                 return true;
               }
               const role = (el.getAttribute && el.getAttribute("role") || "").toLowerCase();
-              if (role === "button") return true;
+              if (role === "button" || role === "dialog" || role === "menu" || role === "menuitem" || role === "menuitemradio") return true;
 
               const id = (el.id || "").toLowerCase();
               if (id === "__next" || id === "app" || id === "root" || id === "page" ||
@@ -3057,7 +3106,8 @@ jobs:
                 return true;
               }
               if (el.querySelector && el.querySelector(
-                  "video, iframe, #__next, #root, #app, #vplayer, #player, #vstr, #os_player, #video_player, #video_box, #pframe, #kt_player, " +
+                  "video, iframe, form, input[type='password'], input[type='text'], [data-battv-protected='1'], .custom-vertical-scroll, " +
+                  "#__next, #root, #app, #vplayer, #player, #vstr, #os_player, #video_player, #video_box, #pframe, #kt_player, " +
                   ".jwplayer, .video-js, .vjs-big-play-button, .vjs-control-bar, .plyr, .plyr__control--overlaid, " +
                   ".art-video-player, .fluid_video_wrapper, .player_conte, .servers, .bg-servers, .anime__item, header, nav, " +
                   ".video-embed-page, .jw8-player-shell, .captcha-gate, #DisplayContent, .DisplayVideo, .dooplay_player, .g-recaptcha, .h-captcha, .cf-turnstile"
@@ -4486,6 +4536,14 @@ jobs:
                 setTimeout(enableIframeFullscreenAndEagerLoad, 120);
                 setTimeout(cleanOnlyJerkCloseAdWidget, 250);
               }
+              if (isMovy) {
+                setTimeout(scheduleSyncMovyScrollControls, 140);
+                setTimeout(scheduleSyncMovyScrollControls, 420);
+              }
+              if (isHdFull) {
+                setTimeout(scheduleHdFullLoginAutofill, 180);
+                setTimeout(scheduleHdFullLoginAutofill, 550);
+              }
 
               if (isChaturbate && isChaturbateTheaterButton(e.target)) {
                 if (cbProgrammaticClickInFlight) return;
@@ -4579,6 +4637,12 @@ jobs:
                 enableIframeFullscreenAndEagerLoad();
                 optimizeImagesAsyncDecoding();
                 cleanDramachinoAdsOnce();
+                if (isMovy) {
+                  syncMovyScrollControlsNow();
+                }
+                if (isHdFull) {
+                  runHdFullLoginAutofillNow();
+                }
                 if (isChaturbate) {
                   optimizeChaturbateBioImages();
                 } else if (isOtherProtectedSite) {
@@ -4677,6 +4741,257 @@ jobs:
               }
             }
 
+            let movyScrollSyncTimer = null;
+            let hdFullAutofillTimer = null;
+
+            function syncMovyScrollControlsNow() {
+              if (!isMovy || !document.body) return;
+              try {
+                const lists = document.querySelectorAll(".custom-vertical-scroll");
+                for (let i = 0; i < lists.length; i++) {
+                  const sc = lists[i];
+                  if (!sc || !sc.isConnected || !sc.parentElement) continue;
+                  sc.setAttribute("data-battv-protected", "1");
+
+                  let bar = sc.__battvScrollBar;
+                  if (!bar || !bar.isConnected || bar.parentElement !== sc.parentElement) {
+                    bar = document.createElement("div");
+                    bar.className = "__battv_movy_scroll_bar";
+                    bar.setAttribute("data-battv-protected", "1");
+
+                    const upBtn = document.createElement("button");
+                    upBtn.type = "button";
+                    upBtn.className = "__battv_movy_scroll_btn";
+                    upBtn.setAttribute("data-battv-protected", "1");
+                    upBtn.textContent = "\u25B2 Subir";
+
+                    const downBtn = document.createElement("button");
+                    downBtn.type = "button";
+                    downBtn.className = "__battv_movy_scroll_btn";
+                    downBtn.setAttribute("data-battv-protected", "1");
+                    downBtn.textContent = "\u25BC Bajar";
+
+                    const updateEdgeState = function () {
+                      const maxTop = Math.max(0, sc.scrollHeight - sc.clientHeight);
+                      const overflows = maxTop > 6;
+                      bar.style.display = overflows ? "flex" : "none";
+                      if (overflows && !(sc.className && sc.className.includes("flex-1"))) {
+                        sc.style.setProperty("max-height", "min(350px, 46vh)", "important");
+                      }
+                      upBtn.setAttribute("data-battv-at-edge", sc.scrollTop <= 2 ? "1" : "0");
+                      downBtn.setAttribute("data-battv-at-edge", sc.scrollTop >= maxTop - 2 ? "1" : "0");
+                    };
+
+                    const bindScrollBtn = function (btn, dir) {
+                      let holdDelayTimer = null;
+                      let holdInterval = null;
+                      let didRepeat = false;
+                      const doStep = function (factor) {
+                        const step = Math.max(88, Math.round((sc.clientHeight || 220) * factor));
+                        const maxTop = Math.max(0, sc.scrollHeight - sc.clientHeight);
+                        sc.scrollTop = Math.max(0, Math.min(maxTop, sc.scrollTop + dir * step));
+                        updateEdgeState();
+                      };
+                      const stopHold = function () {
+                        if (holdDelayTimer) { clearTimeout(holdDelayTimer); holdDelayTimer = null; }
+                        if (holdInterval) { clearInterval(holdInterval); holdInterval = null; }
+                      };
+                      btn.addEventListener("pointerdown", function (ev) {
+                        ev.stopPropagation();
+                        didRepeat = false;
+                        stopHold();
+                        holdDelayTimer = setTimeout(function () {
+                          didRepeat = true;
+                          doStep(0.32);
+                          holdInterval = setInterval(function () { doStep(0.32); }, 135);
+                        }, 280);
+                      });
+                      btn.addEventListener("pointerup", stopHold);
+                      btn.addEventListener("pointercancel", stopHold);
+                      btn.addEventListener("pointerleave", stopHold);
+                      btn.addEventListener("click", function (ev) {
+                        ev.preventDefault();
+                        ev.stopPropagation();
+                        stopHold();
+                        if (!didRepeat) {
+                          doStep(0.58);
+                        }
+                        didRepeat = false;
+                      });
+                    };
+
+                    bindScrollBtn(upBtn, -1);
+                    bindScrollBtn(downBtn, 1);
+
+                    bar.appendChild(upBtn);
+                    bar.appendChild(downBtn);
+                    sc.insertAdjacentElement("afterend", bar);
+                    sc.__battvScrollBar = bar;
+                    sc.__battvUpdateScrollBar = updateEdgeState;
+
+                    sc.addEventListener("scroll", updateEdgeState, { passive: true });
+                    if (typeof ResizeObserver === "function") {
+                      try {
+                        const ro = new ResizeObserver(function () { updateEdgeState(); });
+                        ro.observe(sc);
+                        if (sc.firstElementChild) ro.observe(sc.firstElementChild);
+                        sc.__battvScrollRo = ro;
+                      } catch (_) {}
+                    }
+                  }
+                  if (typeof sc.__battvUpdateScrollBar === "function") {
+                    sc.__battvUpdateScrollBar();
+                  }
+                }
+              } catch (_) {}
+            }
+
+            function scheduleSyncMovyScrollControls() {
+              if (!isMovy) return;
+              if (movyScrollSyncTimer) clearTimeout(movyScrollSyncTimer);
+              movyScrollSyncTimer = setTimeout(function () {
+                movyScrollSyncTimer = null;
+                syncMovyScrollControlsNow();
+              }, 120);
+            }
+
+            if (isMovy) {
+              window.addEventListener("wheel", function (ev) {
+                try {
+                  const sc = ev && ev.target && ev.target.closest ? ev.target.closest(".custom-vertical-scroll") : null;
+                  if (sc && sc.scrollHeight > sc.clientHeight + 4 && Math.abs(ev.deltaY) > 0.1) {
+                    sc.scrollTop += ev.deltaY;
+                    ev.preventDefault();
+                    ev.stopPropagation();
+                    if (typeof sc.__battvUpdateScrollBar === "function") sc.__battvUpdateScrollBar();
+                  }
+                } catch (_) {}
+              }, { capture: true, passive: false });
+            }
+
+            function setNativeFieldValueForSite(el, val) {
+              if (!el) return;
+              try {
+                const targetEl = el.wrappedJSObject || el;
+                const proto = window.HTMLInputElement ? window.HTMLInputElement.prototype : null;
+                const desc = proto ? Object.getOwnPropertyDescriptor(proto, "value") : null;
+                if (desc && desc.set) {
+                  desc.set.call(el, val);
+                } else {
+                  el.value = val;
+                }
+                if (targetEl && targetEl !== el) {
+                  try { targetEl.value = val; } catch (_) {}
+                }
+                el.dispatchEvent(new Event("input", { bubbles: true }));
+                el.dispatchEvent(new Event("change", { bubbles: true }));
+              } catch (_) {
+                try { el.value = val; } catch (_) {}
+              }
+            }
+
+            function isFieldVisible(el) {
+              if (!el || !el.isConnected || el.disabled || el.readOnly) return false;
+              const t = (el.getAttribute("type") || "text").toLowerCase();
+              if (t === "hidden") return false;
+              try {
+                const cs = window.getComputedStyle(el);
+                if (cs.display === "none" || cs.visibility === "hidden" || cs.opacity === "0") return false;
+              } catch (_) {}
+              return true;
+            }
+
+            function runHdFullLoginAutofillNow() {
+              if (!isHdFull || !document.body) return;
+              try {
+                const HD_USER = "Migueld";
+                const HD_PASS = "220400wolf";
+                const passInputs = document.querySelectorAll("input[type='password']");
+                for (let i = 0; i < passInputs.length; i++) {
+                  const passEl = passInputs[i];
+                  if (!isFieldVisible(passEl)) continue;
+                  const container = passEl.form || passEl.closest("form, .modal, [role='dialog'], .login, #login, section, div");
+                  if (!container) continue;
+
+                  const passCount = container.querySelectorAll("input[type='password']").length;
+                  if (passCount !== 1) continue;
+
+                  const formMeta = (
+                    (container.getAttribute("action") || "") + " " +
+                    (container.id || "") + " " +
+                    (container.className || "")
+                  ).toLowerCase();
+                  if (/(registr|register|signup|sign-up|crear|reset|recover|recuperar|cambiar)/i.test(formMeta)) {
+                    continue;
+                  }
+
+                  const textCandidates = container.querySelectorAll("input[type='text'], input[type='email'], input:not([type])");
+                  let userEl = null;
+                  for (let j = 0; j < textCandidates.length; j++) {
+                    const cand = textCandidates[j];
+                    if (!isFieldVisible(cand)) continue;
+                    const attrBlob = (
+                      (cand.name || "") + " " +
+                      (cand.id || "") + " " +
+                      (cand.placeholder || "") + " " +
+                      (cand.getAttribute("autocomplete") || "")
+                    ).toLowerCase();
+                    if (/(search|buscar|buscador)/i.test(attrBlob)) continue;
+                    if (/(user|usuari|login|nick|nombre|email|correo|account)/i.test(attrBlob)) {
+                      userEl = cand;
+                      break;
+                    }
+                    if (!userEl) userEl = cand;
+                  }
+                  if (!userEl) continue;
+
+                  if (!userEl.dataset.battvHdManualListener) {
+                    userEl.dataset.battvHdManualListener = "1";
+                    userEl.addEventListener("input", function (ev) {
+                      if (ev && ev.isTrusted) userEl.dataset.battvHdEdited = "1";
+                    });
+                  }
+                  if (!passEl.dataset.battvHdManualListener) {
+                    passEl.dataset.battvHdManualListener = "1";
+                    passEl.addEventListener("input", function (ev) {
+                      if (ev && ev.isTrusted) passEl.dataset.battvHdEdited = "1";
+                    });
+                  }
+
+                  if (!userEl.value && !userEl.dataset.battvHdEdited) {
+                    try { userEl.setAttribute("autocomplete", "username"); } catch (_) {}
+                    setNativeFieldValueForSite(userEl, HD_USER);
+                  }
+                  if (!passEl.value && !passEl.dataset.battvHdEdited) {
+                    try { passEl.setAttribute("autocomplete", "current-password"); } catch (_) {}
+                    setNativeFieldValueForSite(passEl, HD_PASS);
+                  }
+
+                  const chks = container.querySelectorAll("input[type='checkbox']");
+                  for (let c = 0; c < chks.length; c++) {
+                    const chk = chks[c];
+                    if (!chk || chk.disabled || chk.dataset.battvHdChecked) continue;
+                    const labelTxt = ((chk.name || "") + " " + (chk.id || "") + " " + (chk.parentElement ? chk.parentElement.textContent : "")).toLowerCase();
+                    if (/(terms|terminos|privacy|privacidad|robot|captcha)/i.test(labelTxt)) continue;
+                    if (chks.length === 1 || /(remember|recordar|keep|mantener|session|sesion)/i.test(labelTxt)) {
+                      chk.checked = true;
+                      chk.dataset.battvHdChecked = "1";
+                      try { chk.dispatchEvent(new Event("change", { bubbles: true })); } catch (_) {}
+                    }
+                  }
+                }
+              } catch (_) {}
+            }
+
+            function scheduleHdFullLoginAutofill() {
+              if (!isHdFull) return;
+              if (hdFullAutofillTimer) clearTimeout(hdFullAutofillTimer);
+              hdFullAutofillTimer = setTimeout(function () {
+                hdFullAutofillTimer = null;
+                runHdFullLoginAutofillNow();
+              }, 180);
+            }
+
             function setupLightweightRootAdObserver() {
               if (isCleanLiveStreamSite) return;
               try {
@@ -4712,6 +5027,12 @@ jobs:
                   if (isDramachino) {
                     cleanDramachinoAdsOnce();
                   }
+                  if (isMovy) {
+                    scheduleSyncMovyScrollControls();
+                  }
+                  if (isHdFull) {
+                    scheduleHdFullLoginAutofill();
+                  }
                   setupPkaaAndDramachinoUnblocker();
                 };
 
@@ -4744,8 +5065,16 @@ jobs:
                         pendingNodes.add(n);
                       } else if ((isOtherProtectedSite || isDramachino || isDoramaTopSite) && !skipMutationTags.has(t)) {
                         pendingNodes.add(n);
+                      } else if (isHdFull && (t === "FORM" || t === "SECTION" || t === "INPUT")) {
+                        pendingNodes.add(n);
                       }
                     }
+                  }
+                  if (isMovy) {
+                    scheduleSyncMovyScrollControls();
+                  }
+                  if (isHdFull) {
+                    scheduleHdFullLoginAutofill();
                   }
                   if (pendingNodes.size > 0 && !flushTimer) {
                     flushTimer = setTimeout(flushPendingNodes, 240);
@@ -4760,7 +5089,7 @@ jobs:
                       obs.observe(document.documentElement, { childList: true, subtree: false });
                     }
                     if (document.body) {
-                      obs.observe(document.body, { childList: true, subtree: isDramachino || isDoramaTopSite });
+                      obs.observe(document.body, { childList: true, subtree: isDramachino || isDoramaTopSite || isMovy || isHdFull });
                     }
                   };
                   if (document.body) {
@@ -4842,6 +5171,12 @@ jobs:
               removePrimeloadClickOverlay();
               setupPkaaAndDramachinoUnblocker();
               cleanDramachinoAdsOnce();
+              if (isMovy) {
+                syncMovyScrollControlsNow();
+              }
+              if (isHdFull) {
+                runHdFullLoginAutofillNow();
+              }
               if (isChaturbate) {
                 optimizeChaturbateBioImages();
               } else if (isOtherProtectedSite) {
