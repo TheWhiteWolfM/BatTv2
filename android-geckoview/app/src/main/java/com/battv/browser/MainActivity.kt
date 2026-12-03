@@ -68,6 +68,7 @@ class MainActivity : AppCompatActivity() {
     private const val KEY_BOOKMARKS_SEEDED = "bookmarks_tv_seeded_v5"
     private const val KEY_BOOKMARKS_ADDED_V20 = "bookmarks_added_extra_v20"
     private const val KEY_BOOKMARKS_ADDED_V51 = "bookmarks_added_extra_v51"
+    private const val KEY_BOOKMARKS_ADDED_V53 = "bookmarks_added_extra_v53"
     private const val SECRET_FAVORITES_CODE = "4512"
     private const val KEY_SECRET_FAVORITES_UNLOCKED = "secret_favorites_unlocked_v52"
     private const val KEY_HISTORY = "history_json_v2"
@@ -390,30 +391,38 @@ class MainActivity : AppCompatActivity() {
         put(JSONObject().put("title", "JKAnime").put("url", "https://jkanime.net/"))
         put(JSONObject().put("title", "SoloLatino").put("url", "https://sololatino.net/"))
         put(JSONObject().put("title", "Movy").put("url", "https://www.movy.sx/"))
+        put(JSONObject().put("title", "HDFull").put("url", "https://hdfull.one/"))
       }
       prefs.edit()
         .putString(KEY_BOOKMARKS, defaults.toString())
         .putBoolean(KEY_BOOKMARKS_SEEDED, true)
         .putBoolean(KEY_BOOKMARKS_ADDED_V20, true)
         .putBoolean(KEY_BOOKMARKS_ADDED_V51, true)
+        .putBoolean(KEY_BOOKMARKS_ADDED_V53, true)
         .apply()
       return
     }
 
-    if (!prefs.getBoolean(KEY_BOOKMARKS_ADDED_V51, false)) {
+    val needV51 = !prefs.getBoolean(KEY_BOOKMARKS_ADDED_V51, false)
+    val needV53 = !prefs.getBoolean(KEY_BOOKMARKS_ADDED_V53, false)
+    if (needV51 || needV53) {
       val currentArr = getBookmarksArray()
       val migratedArr = JSONArray()
       for (i in 0 until currentArr.length()) {
         val item = currentArr.optJSONObject(i) ?: continue
         val u = item.optString("url", "")
-        if (!isSecretSiteUrl(u)) {
+        if (!needV51 || !isSecretSiteUrl(u)) {
           migratedArr.put(item)
         }
       }
-      val extraPublicSites = listOf(
-        "SoloLatino" to "https://sololatino.net/",
-        "Movy" to "https://www.movy.sx/"
-      )
+      val extraPublicSites = mutableListOf<Pair<String, String>>()
+      if (needV51) {
+        extraPublicSites.add("SoloLatino" to "https://sololatino.net/")
+        extraPublicSites.add("Movy" to "https://www.movy.sx/")
+      }
+      if (needV53) {
+        extraPublicSites.add("HDFull" to "https://hdfull.one/")
+      }
       for ((title, url) in extraPublicSites) {
         val targetHost = url.lowercase()
           .removePrefix("https://")
@@ -441,6 +450,7 @@ class MainActivity : AppCompatActivity() {
         .putString(KEY_BOOKMARKS, migratedArr.toString())
         .putBoolean(KEY_BOOKMARKS_ADDED_V20, true)
         .putBoolean(KEY_BOOKMARKS_ADDED_V51, true)
+        .putBoolean(KEY_BOOKMARKS_ADDED_V53, true)
         .apply()
     }
   }
@@ -1387,7 +1397,7 @@ class MainActivity : AppCompatActivity() {
       .setItems(extItems) { _, _ ->
         Toast.makeText(
           this,
-          "El escudo nativo v52 est\u00E1 activo y optimizado para Google TV.",
+          "El escudo nativo v53 est\u00E1 activo y optimizado para Google TV.",
           Toast.LENGTH_SHORT
         ).show()
       }
