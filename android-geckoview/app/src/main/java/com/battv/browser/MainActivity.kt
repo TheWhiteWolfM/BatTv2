@@ -84,7 +84,7 @@ class MainActivity : AppCompatActivity() {
     private const val EDGE_SCROLL_ZONE_PX = 14f
     private const val CURSOR_AUTO_HIDE_MS = 5000L
     private const val CURSOR_VIDEO_INLINE_HIDE_MS = 2600L
-    private const val HOVER_DISPATCH_THROTTLE_MS = 64L
+    private const val HOVER_DISPATCH_THROTTLE_MS = 16L
     private const val DPAD_HOLD_WATCHDOG_MS = 750L
   }
 
@@ -173,6 +173,11 @@ class MainActivity : AppCompatActivity() {
   private var lastSentHoverX: Float = -1f
   private var lastSentHoverY: Float = -1f
   private var wokeCursorKeyCode: Int = 0
+  private val tempWebLoc = IntArray(2)
+  private val tempSurfaceLoc = IntArray(2)
+  private val tempSurfaceBounds = android.graphics.Rect()
+  private var lastSyncedSurfaceOriginX: Int = Int.MIN_VALUE
+  private var lastSyncedSurfaceOriginY: Int = Int.MIN_VALUE
 
   private var hasActiveVodVideo: Boolean = false
   private var isLiveStreamVideo: Boolean = false
@@ -355,6 +360,7 @@ class MainActivity : AppCompatActivity() {
 
     ensureDefaultBookmarksOnFirstInstall()
     setupUserInterface()
+    applyImmersiveSystemUi(false)
 
     geckoManager = BatTvGeckoViewManager(this, geckoView)
     val session = geckoManager.initialize(isDesktopMode, createBridgeMessageDelegate())
@@ -792,6 +798,29 @@ class MainActivity : AppCompatActivity() {
     webContainer.addView(homeOverlayLayout)
     webContainer.addView(videoSeekOverlay)
     webContainer.addView(cursorOverlay)
+
+    geckoView.addOnLayoutChangeListener { _, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom ->
+      if (left != oldLeft || top != oldTop || right != oldRight || bottom != oldBottom) {
+        hasSentHoverEnter = false
+        lastSentHoverX = -1f
+        lastSentHoverY = -1f
+        geckoView.post {
+          syncGeckoSurfaceOrigin(force = true)
+          if (::cursorOverlay.isInitialized && cursorOverlay.isCursorCurrentlyVisible()) {
+            dispatchHoverMoveAtCursor(force = true)
+          }
+        }
+      }
+    }
+
+    webContainer.addOnLayoutChangeListener { _, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom ->
+      if (left != oldLeft || top != oldTop || right != oldRight || bottom != oldBottom) {
+        if (::cursorOverlay.isInitialized) {
+          cursorOverlay.clampToBounds()
+        }
+        hasSentHoverEnter = false
+      }
+    }
 
     topBarHeightPx = dp(56).toFloat()
     topBarContainer = LinearLayout(this).apply {
@@ -1397,7 +1426,7 @@ class MainActivity : AppCompatActivity() {
       .setItems(extItems) { _, _ ->
         Toast.makeText(
           this,
-          "El escudo nativo v54 est\u00E1 activo y optimizado para Google TV.",
+          "El escudo nativo v55 est\u00E1 activo y optimizado para Google TV.",
           Toast.LENGTH_SHORT
         ).show()
       }
@@ -2198,6 +2227,9 @@ class MainActivity : AppCompatActivity() {
         }
       }
     } catch (_: Exception) {}
+    if (::geckoView.isInitialized) {
+      geckoView.post { syncGeckoSurfaceOrigin(force = true) }
+    }
   }
 
   private fun createBridgeMessageDelegate(): WebExtension.MessageDelegate {
@@ -3079,15 +3111,96 @@ class MainActivity : AppCompatActivity() {
     return false
   }
 
-  private fun dispatchHoverMoveAtCursor() {
-    val w = webContainer.width
-    val h = webContainer.height
-    if (w <= 0 || h <= 0) return
-    val x = cursorOverlay.cursorX.coerceIn(0f, max(0f, w - 1f))
-    val y = cursorOverlay.cursorY.coerceIn(0f, max(0f, h - 1f))
-    if (hasSentHoverEnter && abs(x - lastSentHoverX) < 1f && abs(y - lastSentHoverY) < 1f) {
+  private data class MappedCursorCoordinates(
+    val tipScreenX: Float,
+    val tipScreenY: Float,
+    val surfaceLocalX: Float,
+    val surfaceLocalY: Float,
+    val surfaceScreenX: Float,
+    val surfaceScreenY: Float,
+    val hoverEventX: Float,
+    val hoverEventY: Float
+  )
+
+  private fun syncGeckoSurfaceOrigin(force: Boolean = false) {
+    if (!::geckoView.isInitialized || !geckoView.isAttachedToWindow) return
+    try {
+      val renderTarget: View = if (geckoView.childCount > 0) geckoView.getChildAt(0) else geckoView
+      renderTarget.getLocationOnScreen(tempSurfaceLoc)
+      if (force ||
+        tempSurfaceLoc[0] != lastSyncedSurfaceOriginX ||
+        tempSurfaceLoc[1] != lastSyncedSurfaceOriginY
+      ) {
+        lastSyncedSurfaceOriginX = tempSurfaceLoc[0]
+        lastSyncedSurfaceOriginY = tempSurfaceLoc[1]
+        geckoView.gatherTransparentRegion(android.graphics.Region())
+      }
+    } catch (_: Exception) {}
+  }
+
+  private fun computeMappedCursorCoordinates(): MappedCursorCoordinates? {
+    val containerW = webContainer.width
+    val containerH = webContainer.height
+    if (containerW <= 0 || containerH <= 0) return null
+
+    webContainer.getLocationOnScreen(tempWebLoc)
+    val tipContainerX = if (cursorOverlay.width > 0) {
+      cursorOverlay.left.toFloat() + cursorOverlay.translationX + cursorOverlay.getHotspotOffsetPx()
+    } else {
+      cursorOverlay.cursorX
+    }
+    val tipContainerY = if (cursorOverlay.height > 0) {
+      cursorOverlay.top.toFloat() + cursorOverlay.translationY + cursorOverlay.getHotspotOffsetPx()
+    } else {
+      cursorOverlay.cursorY
+    }
+    val tipScreenX = tempWebLoc[0].toFloat() + tipContainerX.coerceIn(0f, max(0f, containerW - 1f))
+    val tipScreenY = tempWebLoc[1].toFloat() + tipContainerY.coerceIn(0f, max(0f, containerH - 1f))
+
+    val renderTarget: View = if (geckoView.childCount > 0) geckoView.getChildAt(0) else geckoView
+    renderTarget.getLocationOnScreen(tempSurfaceLoc)
+    val surfaceScreenX = tempSurfaceLoc[0].toFloat()
+    val surfaceScreenY = tempSurfaceLoc[1].toFloat()
+    val targetW = max(1f, (if (renderTarget.width > 0) renderTarget.width else geckoView.width).toFloat())
+    val targetH = max(1f, (if (renderTarget.height > 0) renderTarget.height else geckoView.height).toFloat())
+
+    val surfaceLocalX = (tipScreenX - surfaceScreenX).coerceIn(0f, max(0f, targetW - 1f))
+    val surfaceLocalY = (tipScreenY - surfaceScreenY).coerceIn(0f, max(0f, targetH - 1f))
+
+    var surfaceBoundsLeft = 0f
+    var surfaceBoundsTop = 0f
+    try {
+      val session = geckoSession
+      if (session != null) {
+        tempSurfaceBounds.setEmpty()
+        session.getSurfaceBounds(tempSurfaceBounds)
+        if (!tempSurfaceBounds.isEmpty) {
+          surfaceBoundsLeft = tempSurfaceBounds.left.toFloat()
+          surfaceBoundsTop = tempSurfaceBounds.top.toFloat()
+        }
+      }
+    } catch (_: Exception) {}
+
+    return MappedCursorCoordinates(
+      tipScreenX = tipScreenX,
+      tipScreenY = tipScreenY,
+      surfaceLocalX = surfaceLocalX,
+      surfaceLocalY = surfaceLocalY,
+      surfaceScreenX = surfaceScreenX,
+      surfaceScreenY = surfaceScreenY,
+      hoverEventX = surfaceLocalX + surfaceBoundsLeft,
+      hoverEventY = surfaceLocalY + surfaceBoundsTop
+    )
+  }
+
+  private fun dispatchHoverMoveAtCursor(force: Boolean = false) {
+    val mapped = computeMappedCursorCoordinates() ?: return
+    val x = mapped.hoverEventX
+    val y = mapped.hoverEventY
+    if (!force && hasSentHoverEnter && abs(x - lastSentHoverX) < 0.15f && abs(y - lastSentHoverY) < 0.15f) {
       return
     }
+    syncGeckoSurfaceOrigin(force = false)
     val now = SystemClock.uptimeMillis()
     try {
       lastSentHoverX = x
@@ -3129,10 +3242,7 @@ class MainActivity : AppCompatActivity() {
   }
 
   private fun simulateTapAtCursor() {
-    val w = webContainer.width
-    val h = webContainer.height
-    val x = if (w > 0) cursorOverlay.cursorX.coerceIn(0f, max(0f, w - 1f)) else cursorOverlay.cursorX
-    val y = if (h > 0) cursorOverlay.cursorY.coerceIn(0f, max(0f, h - 1f)) else cursorOverlay.cursorY
+    val mapped = computeMappedCursorCoordinates() ?: return
     val downTime = SystemClock.uptimeMillis()
     lastUserWebClickTime = downTime
     lastCursorInteractionUptimeMs = downTime
@@ -3142,13 +3252,19 @@ class MainActivity : AppCompatActivity() {
     geckoSession?.setActive(true)
     geckoSession?.setFocused(true)
 
-    dispatchHoverMoveAtCursor()
+    syncGeckoSurfaceOrigin(force = false)
+    dispatchHoverMoveAtCursor(force = true)
+
+    val tapScreenX = mapped.tipScreenX
+    val tapScreenY = mapped.tipScreenY
+    val surfaceOriginX = mapped.surfaceScreenX
+    val surfaceOriginY = mapped.surfaceScreenY
 
     try {
       touchPointerCoords[0].apply {
         clear()
-        this.x = x
-        this.y = y
+        this.x = tapScreenX
+        this.y = tapScreenY
         pressure = 1.0f
       }
       val downEvent = MotionEvent.obtain(
@@ -3157,6 +3273,7 @@ class MainActivity : AppCompatActivity() {
         0, 0, 1f, 1f, 0, 0,
         InputDevice.SOURCE_TOUCHSCREEN, 0
       )
+      downEvent.offsetLocation(-surfaceOriginX, -surfaceOriginY)
       geckoView.dispatchTouchEvent(downEvent)
       downEvent.recycle()
 
@@ -3165,8 +3282,8 @@ class MainActivity : AppCompatActivity() {
         try {
           touchPointerCoords[0].apply {
             clear()
-            this.x = x
-            this.y = y
+            this.x = tapScreenX
+            this.y = tapScreenY
             pressure = 1.0f
           }
           val upEvent = MotionEvent.obtain(
@@ -3175,15 +3292,18 @@ class MainActivity : AppCompatActivity() {
             0, 0, 1f, 1f, 0, 0,
             InputDevice.SOURCE_TOUCHSCREEN, 0
           )
+          upEvent.offsetLocation(-surfaceOriginX, -surfaceOriginY)
           geckoView.dispatchTouchEvent(upEvent)
           upEvent.recycle()
         } catch (_: Exception) {
         } finally {
           pendingSyntheticTapCount = max(0, pendingSyntheticTapCount - 1)
+          syncGeckoSurfaceOrigin(force = true)
         }
       }, 24L)
     } catch (_: Exception) {
       pendingSyntheticTapCount = max(0, pendingSyntheticTapCount - 1)
+      syncGeckoSurfaceOrigin(force = true)
     }
 
     cursorOverlay.showCursorAndScheduleFade()
@@ -3193,13 +3313,14 @@ class MainActivity : AppCompatActivity() {
 
   private fun scrollWebPageNative(deltaYPixels: Double) {
     if (abs(deltaYPixels) < 0.1) return
+    val mapped = computeMappedCursorCoordinates()
     try {
       val now = SystemClock.uptimeMillis()
       val vScroll = (-deltaYPixels / 64.0).toFloat().coerceIn(-0.45f, 0.45f)
       scrollPointerCoords[0].apply {
         clear()
-        x = cursorOverlay.cursorX.coerceIn(12f, max(12f, webContainer.width - 12f))
-        y = cursorOverlay.cursorY.coerceIn(12f, max(12f, webContainer.height - 12f))
+        x = mapped?.hoverEventX ?: cursorOverlay.cursorX.coerceIn(12f, max(12f, webContainer.width - 12f))
+        y = mapped?.hoverEventY ?: cursorOverlay.cursorY.coerceIn(12f, max(12f, webContainer.height - 12f))
         setAxisValue(MotionEvent.AXIS_VSCROLL, vScroll)
       }
       val scrollEvent = MotionEvent.obtain(
@@ -3485,7 +3606,9 @@ class MainActivity : AppCompatActivity() {
   }
 
   private inner class CursorOverlayView(context: Context) : View(context) {
-    private val hotspotOffsetPx = 16f
+    private val densityScale = resources.displayMetrics.density.coerceAtLeast(1f)
+    private val cursorScale = (densityScale * 0.72f).coerceIn(1.0f, 1.85f)
+    private val hotspotOffsetPx = 16f * cursorScale
 
     var cursorX: Float = 400f
       private set
@@ -3502,32 +3625,46 @@ class MainActivity : AppCompatActivity() {
     private val strokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
       color = Color.parseColor("#7C3AED")
       style = Paint.Style.STROKE
-      strokeWidth = 2.5f
-      strokeJoin = Paint.Join.ROUND
+      strokeWidth = 1.6f * cursorScale
+      strokeJoin = Paint.Join.MITER
+      strokeMiter = 4f
     }
     private val pulsePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
       color = Color.parseColor("#8038BDF8")
       style = Paint.Style.STROKE
-      strokeWidth = 3.5f
+      strokeWidth = 2.6f * cursorScale
     }
     private val tipDotPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
       color = Color.parseColor("#38BDF8")
       style = Paint.Style.FILL
     }
     private val pointerPath = Path().apply {
-      val ox = 16f
-      val oy = 16f
+      val ox = hotspotOffsetPx
+      val oy = hotspotOffsetPx
+      val s = cursorScale
       moveTo(ox, oy)
-      lineTo(ox, oy + 32f)
-      lineTo(ox + 9f, oy + 24.5f)
-      lineTo(ox + 15.5f, oy + 38f)
-      lineTo(ox + 21f, oy + 35f)
-      lineTo(ox + 14.5f, oy + 22f)
-      lineTo(ox + 24f, oy + 22f)
+      lineTo(ox, oy + 28f * s)
+      lineTo(ox + 7.5f * s, oy + 21.5f * s)
+      lineTo(ox + 13.5f * s, oy + 34f * s)
+      lineTo(ox + 18.5f * s, oy + 31.5f * s)
+      lineTo(ox + 12.5f * s, oy + 19.5f * s)
+      lineTo(ox + 21f * s, oy + 19.5f * s)
       close()
     }
 
+    fun getHotspotOffsetPx(): Float = hotspotOffsetPx
+
     fun isCursorCurrentlyVisible(): Boolean = cursorVisible && visibility == VISIBLE
+
+    fun clampToBounds() {
+      val maxW = webContainer.width.toFloat()
+      val maxH = webContainer.height.toFloat()
+      if (maxW <= 1f || maxH <= 1f) return
+      cursorX = cursorX.coerceIn(2f, maxW - 2f)
+      cursorY = cursorY.coerceIn(2f, maxH - 2f)
+      translationX = cursorX - hotspotOffsetPx
+      translationY = cursorY - hotspotOffsetPx
+    }
 
     fun centerCursor() {
       val parentW = webContainer.width
@@ -3545,8 +3682,8 @@ class MainActivity : AppCompatActivity() {
       val maxH = max(1f, webContainer.height.toFloat())
       val nextY = cursorY + dy
       val hitTop = nextY <= 2f
-      val clampedX = (cursorX + dx).coerceIn(4f, maxW - 4f)
-      val clampedY = nextY.coerceIn(2f, maxH - 4f)
+      val clampedX = (cursorX + dx).coerceIn(2f, maxW - 2f)
+      val clampedY = nextY.coerceIn(2f, maxH - 2f)
       if (abs(clampedX - cursorX) >= 0.05f || abs(clampedY - cursorY) >= 0.05f) {
         cursorX = clampedX
         cursorY = clampedY
@@ -3582,7 +3719,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     fun animateClickPulse() {
-      pulseRadius = 14f
+      pulseRadius = 11f * cursorScale
       invalidate()
       postDelayed({
         pulseRadius = 0f
@@ -3597,7 +3734,7 @@ class MainActivity : AppCompatActivity() {
       }
       canvas.drawPath(pointerPath, fillPaint)
       canvas.drawPath(pointerPath, strokePaint)
-      canvas.drawCircle(hotspotOffsetPx, hotspotOffsetPx, 2.5f, tipDotPaint)
+      canvas.drawCircle(hotspotOffsetPx, hotspotOffsetPx, 1.8f * cursorScale, tipDotPaint)
     }
   }
 }
