@@ -25,8 +25,8 @@ class BatTvGeckoViewManager(
     companion object {
         private const val TAG = "BatTvGeckoManager"
 
-        const val BATTV_SHIELD_ID = "shield_v54@battv.browser"
-        const val BATTV_SHIELD_URI = "resource://android/assets/extensions/battv_shield_v54/"
+        const val BATTV_SHIELD_ID = "shield_v55@battv.browser"
+        const val BATTV_SHIELD_URI = "resource://android/assets/extensions/battv_shield_v55/"
 
         const val NATIVE_BRIDGE_NAME = "battv_bridge"
 
@@ -75,7 +75,10 @@ class BatTvGeckoViewManager(
             "janitorprecisiontrio.com", "subgumgutwise.com", "lumbarssweepup.com",
             "fulahunslack.com", "crittereasilyhangover.com", "llvpn.com",
             "cloudflareinsights.com", "doomsarchaic.com", "ym.doomsarchaic.com",
-            "users.vidy.st"
+            "users.vidy.st",
+            "soakysecrets.com", "rokavitynagejy.com", "greatdexchange.com",
+            "xadsmart.com", "agqhqaqfpiarm.com", "xblunfely.com", "mdstats.info",
+            "d11enq2rymy0yl.cloudfront.net", "greentrafsa.com", "advtpe.com"
         )
 
         private val SCAM_AND_AD_URL_PATTERNS = listOf(
