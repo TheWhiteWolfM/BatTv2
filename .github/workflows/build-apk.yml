@@ -58,11 +58,11 @@ jobs:
           -keep class com.battv.browser.** { *; }
           EOF_PROGUARD
 
-      - name: Generar Motor Nativo Ultraligero v54 (HDFull Login React/Scripts Fix, Movy Subtitulos Scroll y Chromecast HD)
+      - name: Generar Motor Nativo Ultraligero v55 (Cursor 1:1, StreamTape, Mixdrop y Movy 1080p)
         run: |
           set -e
           EXT_BASE="android-geckoview/app/src/main/assets/extensions"
-          SHIELD_DIR="$EXT_BASE/battv_shield_v54"
+          SHIELD_DIR="$EXT_BASE/battv_shield_v55"
           rm -rf "$EXT_BASE"
           mkdir -p "$SHIELD_DIR"
 
@@ -84,11 +84,11 @@ jobs:
           {
             "manifest_version": 2,
             "name": "Bat TV Native Shield & Cinema 60FPS Engine",
-            "version": "54.0.0",
-            "description": "Motor optimizado para Google TV 1080p: directos fluidos, anti-adblock VOE/DOOD, Filemoon 60FPS, Movy 1080p/Subtítulos, SoloLatino y HDFull.",
+            "version": "55.0.0",
+            "description": "Motor optimizado para Google TV 1080p: cursor 1:1 exacto, StreamTape/Mixdrop/VOE/DOOD/Filemoon, Movy 1080p, SoloLatino y HDFull.",
             "browser_specific_settings": {
               "gecko": {
-                "id": "shield_v54@battv.browser",
+                "id": "shield_v55@battv.browser",
                 "strict_min_version": "115.0"
               }
             },
@@ -181,7 +181,10 @@ jobs:
               "beganiwishram.com", "janitorprecisiontrio.com", "subgumgutwise.com",
               "lumbarssweepup.com", "fulahunslack.com", "crittereasilyhangover.com",
               "llvpn.com", "cloudflareinsights.com", "doomsarchaic.com",
-              "ym.doomsarchaic.com", "users.vidy.st"
+              "ym.doomsarchaic.com", "users.vidy.st",
+              "soakysecrets.com", "rokavitynagejy.com", "greatdexchange.com",
+              "xadsmart.com", "agqhqaqfpiarm.com", "xblunfely.com", "mdstats.info",
+              "d11enq2rymy0yl.cloudfront.net", "greentrafsa.com", "advtpe.com"
             ]);
 
             const PROTECTED_ROOT_SITES = new Set([
@@ -200,11 +203,14 @@ jobs:
               "dooodster.com", "doods.pro", "doodstream.com", "myvidplay.com", "doply.net",
               "vide0.net", "d-s.io", "do7go.com",
               "streamtape.com", "streamtape.to", "streamtape.net", "streamtape.xyz",
-              "streamtape.cc", "strtape.tech", "strcloud.in", "strtpe.link",
+              "streamtape.cc", "streamtape.ad", "streamta.pe", "streamta.site",
+              "strtape.tech", "strcloud.in", "strtpe.link",
               "tapeblocker.com", "shavetape.cash", "adblocktape.wiki", "streamadblockplus.com",
               "streamwish.com", "streamwish.to", "sfastwish.com", "wishembed.pro",
               "vidhide.com", "vidhidepro.com", "lulustream.com", "voe.sx",
-              "m1xdrop.bz", "mixdrop.co", "mixdrop.ag"
+              "m1xdrop.bz", "m1xdrop.net", "m1xdrop.com",
+              "mixdrop.co", "mixdrop.ag", "mixdrop.to", "mixdrop.is", "mixdrop.my", "mixdrop.sb", "mixdrop.sx", "mixdrop.ps",
+              "mxdrop.to", "mxdrop.click"
             ]);
 
             const ALLOWED_TECH_CDNS = new Set([
@@ -237,9 +243,12 @@ jobs:
               "myvidplay.com", "dsvplay.com", "doply.net", "vide0.net", "ds2play.com",
               "ds2video.com", "d000d.com", "d0000d.com", "do7go.com", "d-s.io", "doodstream.com",
               "tapecontent.net", "stape.fun", "streamadblockplus.com", "strcloud.in",
+              "streamtape.com", "streamtape.to", "streamtape.net", "streamtape.xyz", "streamtape.cc", "streamta.pe", "streamta.site", "strtape.tech", "strtpe.link",
               "streamwish.com", "streamwish.to", "sfastwish.com", "wishembed.pro",
               "ghbrisk.com", "vidhide.com", "vidhidepro.com", "filemoon.sx", "filemoon.to",
-              "mixdrop.co", "mixdrop.ag", "m1xdrop.bz", "lulustream.com", "voe.sx"
+              "mixdrop.co", "mixdrop.ag", "mixdrop.to", "mixdrop.is", "mixdrop.my", "mixdrop.sb", "mixdrop.sx", "mixdrop.ps",
+              "m1xdrop.bz", "m1xdrop.net", "m1xdrop.com", "mxdrop.to", "mxdrop.click", "mxcontent.net",
+              "lulustream.com", "voe.sx"
             ]);
 
             const VERIFICATION_DOMAINS = new Set([
@@ -301,10 +310,18 @@ jobs:
                      host.includes("doply") ||
                      host.includes("streamtape") ||
                      host.includes("strtape") ||
+                     host.includes("streamta.") ||
+                     host.includes("shavetape") ||
+                     host.includes("tapeblocker") ||
+                     host.includes("adblocktape") ||
                      host.includes("streamwish") ||
                      host.includes("sfastwish") ||
                      host.includes("wishembed") ||
                      host.includes("vidhide") ||
+                     host.includes("mixdrop") ||
+                     host.includes("m1xdrop") ||
+                     host.includes("mxdrop") ||
+                     host.includes("mixdrp") ||
                      host.includes("voe.") ||
                      host.includes("caseyseemavoid") ||
                      host.includes("ghbrisk");
@@ -560,19 +577,32 @@ jobs:
               currentHost.endsWith(".voe.sx") ||
               currentHost.includes("voe.")
             );
+            const isStreamTapeEmbed = (
+              currentHost.includes("streamtape") ||
+              currentHost.includes("strtape") ||
+              currentHost.includes("streamta.") ||
+              currentHost.includes("shavetape") ||
+              currentHost.includes("tapeblocker") ||
+              currentHost.includes("adblocktape") ||
+              currentHost.includes("stapadblockuser")
+            );
+            const isMixdropEmbed = (
+              currentHost.includes("mixdrop") ||
+              currentHost.includes("m1xdrop") ||
+              currentHost.includes("mxdrop") ||
+              currentHost.includes("mixdrp")
+            );
 
             const isKnownNonByseEmbed = !isTopFrame && (
               isEmbedShortener ||
               isDoodEmbed ||
               isVoeEmbed ||
+              isStreamTapeEmbed ||
+              isMixdropEmbed ||
               currentHost.includes("primeload") ||
               currentHost.includes("ghbrisk") ||
               currentHost.includes("lulustream") ||
-              currentHost.includes("mixdrop") ||
-              currentHost.includes("m1xdrop") ||
               currentHost.includes("filelions") ||
-              currentHost.includes("streamtape") ||
-              currentHost.includes("strtape") ||
               currentHost.includes("streamwish") ||
               currentHost.includes("sfastwish") ||
               currentHost.includes("wishembed") ||
@@ -728,6 +758,157 @@ jobs:
                   .video-js .vjs-tech {
                     visibility: visible !important;
                     opacity: 1 !important;
+                  }
+                ` : "";
+
+                const streamTapeCleanCss = isStreamTapeEmbed ? `
+                  html, body, .plyr-container, .plyr, .plyr__video-wrapper {
+                    width: 100% !important;
+                    height: 100% !important;
+                    max-width: 100% !important;
+                    max-height: 100% !important;
+                    margin: 0 !important;
+                    padding: 0 !important;
+                    background: #000 !important;
+                  }
+                  .plyr video,
+                  #mainvideo {
+                    transition: none !important;
+                    animation: none !important;
+                    transform: none !important;
+                    filter: none !important;
+                    visibility: visible !important;
+                    opacity: 1 !important;
+                    display: block !important;
+                    z-index: 2 !important;
+                  }
+                  #adb {
+                    display: block !important;
+                    visibility: visible !important;
+                    position: fixed !important;
+                    left: -9999px !important;
+                    top: -9999px !important;
+                    width: 2px !important;
+                    height: 2px !important;
+                    opacity: 0.01 !important;
+                    pointer-events: none !important;
+                  }
+                  .play-overlay,
+                  #loading,
+                  .adblockblock {
+                    display: none !important;
+                    visibility: hidden !important;
+                    opacity: 0 !important;
+                    pointer-events: none !important;
+                  }
+                  html.__battv_st_playing .plyr__poster,
+                  .plyr--playing .plyr__poster,
+                  .plyr:not(.plyr--stopped) .plyr__poster {
+                    display: none !important;
+                    visibility: hidden !important;
+                    opacity: 0 !important;
+                    pointer-events: none !important;
+                  }
+                  .plyr__controls,
+                  .plyr__progress__container,
+                  .plyr__progress,
+                  .plyr__progress input,
+                  .plyr__volume,
+                  .plyr__volume input,
+                  .plyr__control,
+                  [data-plyr="play"],
+                  [data-plyr="mute"],
+                  [data-plyr="fullscreen"] {
+                    pointer-events: auto !important;
+                  }
+                  .plyr__controls {
+                    z-index: 30 !important;
+                  }
+                  .plyr [data-plyr="fullscreen"] {
+                    display: inline-flex !important;
+                  }
+                ` : "";
+
+                const mixdropCleanCss = isMixdropEmbed ? `
+                  html, body, .video-js {
+                    width: 100% !important;
+                    height: 100% !important;
+                    margin: 0 !important;
+                    padding: 0 !important;
+                    background: #000 !important;
+                  }
+                  .video-js video,
+                  .video-js .vjs-tech {
+                    visibility: visible !important;
+                    opacity: 1 !important;
+                    transition: none !important;
+                    animation: none !important;
+                    transform: none !important;
+                  }
+                  #k-ov,
+                  #vid-tst,
+                  .vast-blocker,
+                  .vast-skip-button,
+                  div[style*="214748364"],
+                  div[style*="z-index: 2147483"] {
+                    display: none !important;
+                    visibility: hidden !important;
+                    opacity: 0 !important;
+                    pointer-events: none !important;
+                  }
+                  .video-js.not-hover.vjs-has-started.vjs-paused .vjs-control-bar,
+                  .video-js.not-hover.vjs-has-started.vjs-user-active .vjs-control-bar,
+                  .video-js.vjs-has-started.vjs-paused .vjs-control-bar,
+                  .video-js.vjs-has-started.vjs-user-active .vjs-control-bar,
+                  .video-js.vjs-has-started:hover .vjs-control-bar,
+                  .video-js:hover .vjs-control-bar,
+                  .video-js:not(.vjs-has-started) .vjs-control-bar {
+                    visibility: visible !important;
+                    opacity: 1 !important;
+                    transform: translateY(0) !important;
+                    transition: none !important;
+                    pointer-events: auto !important;
+                    z-index: 40 !important;
+                    background: rgba(8, 12, 22, 0.72) !important;
+                  }
+                  .video-js.vjs-has-started .vjs-control-bar,
+                  .video-js .vjs-control-bar,
+                  .video-js .vjs-control-bar *,
+                  .video-js .vjs-big-play-button,
+                  .video-js .vjs-play-control,
+                  .video-js .vjs-volume-panel,
+                  .video-js .vjs-mute-control,
+                  .video-js .vjs-volume-control,
+                  .video-js .vjs-fullscreen-control,
+                  .video-js .vjs-progress-holder {
+                    pointer-events: auto !important;
+                    touch-action: manipulation !important;
+                  }
+                  .video-js.not-hover.vjs-has-started .vjs-progress-control,
+                  .video-js.vjs-has-started .vjs-progress-control,
+                  .video-js.vjs-fullscreen .vjs-progress-control,
+                  .video-js .vjs-progress-control {
+                    visibility: visible !important;
+                    opacity: 1 !important;
+                    pointer-events: auto !important;
+                    height: 1.35em !important;
+                    top: -1.1em !important;
+                    z-index: 45 !important;
+                    transition: none !important;
+                  }
+                  .video-js.vjs-has-started.vjs-playing.vjs-user-inactive:not(:hover) .vjs-control-bar {
+                    opacity: 0 !important;
+                    transform: translateY(0) !important;
+                    pointer-events: auto !important;
+                  }
+                  .video-js .vjs-big-play-button {
+                    z-index: 38 !important;
+                  }
+                  .video-js.vjs-has-started:not(.vjs-ended) .vjs-poster,
+                  .video-js.vjs-has-started .vjs-black-poster {
+                    display: none !important;
+                    opacity: 0 !important;
+                    pointer-events: none !important;
                   }
                 ` : "";
 
@@ -1058,7 +1239,7 @@ jobs:
                     pointer-events: none !important;
                   }
                   `}
-                ` : tvPerfBaseCss + jkAnimeZeroFlashCss + liveCamZeroFlashCss + onlyJerkAdCss + dramachinoAdCss + embedShortenerCleanCss + doodCleanCss + `
+                ` : tvPerfBaseCss + jkAnimeZeroFlashCss + liveCamZeroFlashCss + onlyJerkAdCss + dramachinoAdCss + embedShortenerCleanCss + doodCleanCss + streamTapeCleanCss + mixdropCleanCss + `
                   #sf-overlay, .appGlobalMsj, .exo-native-widget, .vast_clickthrough_layer, .fluid_ad_cta,
                   [id*="vidoomy" i], [class*="vidoomy" i],
                   [id*="viwom" i], [class*="viwom" i],
@@ -1155,6 +1336,7 @@ jobs:
             }
 
             const isKnownPlayerHost = !isTopFrame || isEmbedShortener ||
+              isStreamTapeEmbed || isMixdropEmbed ||
               currentHost.includes("voe.") || currentHost.includes("caseyseemavoid") ||
               currentHost.includes("do7go") || currentHost.includes("dood") ||
               currentHost.includes("d000d") || currentHost.includes("byse");
@@ -1937,10 +2119,10 @@ jobs:
                         return origAnchorClick.apply(this, arguments);
                       };
 
-                      if (${isDramachino || isSoloLatino || !isTopFrame ? "true" : "false"}) {
+                      if (${isDramachino || isSoloLatino || isStreamTapeEmbed || isMixdropEmbed || !isTopFrame ? "true" : "false"}) {
                         const origAddEventListener = EventTarget.prototype.addEventListener;
-                        const POP_EVENTS = new Set(["click", "mousedown", "mouseup", "pointerdown", "pointerup", "touchstart"]);
-                        const POP_CODE_REGEX = /window\\.open|popunder|tabunder|clickunder|BetterJsPop|jsPopunder|blurtsbrerd|skypipevatican|phruk|cartographical|syfpd|gtoastr|mtoastr|runative|ydheypen|lockoutphotons/i;
+                        const POP_EVENTS = new Set(["click", "mousedown", "mouseup", "pointerdown", "pointerup", "touchstart", "touchend"]);
+                        const POP_CODE_REGEX = /window\\.open|popunder|tabunder|clickunder|BetterJsPop|jsPopunder|blurtsbrerd|skypipevatican|phruk|cartographical|syfpd|gtoastr|mtoastr|runative|ydheypen|lockoutphotons|greentrafsa|subgumgutwise|lumbarssweepup|advtpe|kMxwzKRmjz|wszLnIBHQRWm|pop_fired|wpn63s|dtnoppu|rokavitynagejy|greatdexchange|xadsmart|agqhqaqfpiarm|xblunfely|soakysecrets|214748364/i;
                         EventTarget.prototype.addEventListener = function(type, listener) {
                           try {
                             if (POP_EVENTS.has(type) && typeof listener === "function") {
@@ -2106,9 +2288,12 @@ jobs:
 
                           function isMovyLoading1080(hls) {
                             try {
-                              const pend = window.__battvMovyPendingSwitch;
-                              if (pend && pend.targetHeight >= 1000 && (Date.now() - pend.at) < 25000) return true;
                               const des = window.__battvMovyDesiredHeight;
+                              const pend = window.__battvMovyPendingSwitch;
+                              if (des && des.height > 0 && des.height < 1000 && (!pend || des.at >= pend.at) && (Date.now() - des.at) < 25000) {
+                                return false;
+                              }
+                              if (pend && pend.targetHeight >= 1000 && (Date.now() - pend.at) < 25000) return true;
                               if (des && des.height >= 1000 && (Date.now() - des.at) < 25000) return true;
                               const qStore = window.__battvMovyQualityStore;
                               const qs = qStore && qStore.getState ? qStore.getState() : null;
@@ -2129,19 +2314,25 @@ jobs:
                               syncMovyEpisodeState();
                               const now = Date.now();
                               if (now - movyFallbackState.lastSwitchAt < 1200) return false;
-                              if (movyFallbackState.attempts >= 4) return false;
+                              if (movyFallbackState.attempts >= 5) return false;
                               const srvStore = window.__battvMovyServerStore;
                               if (!srvStore || !srvStore.getState) return false;
                               const st = srvStore.getState();
                               const servers = Array.isArray(st && st.servers) ? st.servers : [];
                               if (servers.length < 2 || typeof st.setActiveServer !== "function") return false;
-                              const curSrv = st.activeServer || servers[0];
-                              if (curSrv && curSrv.name) {
-                                movyFallbackState.failedServers.add(String(curSrv.name).toLowerCase());
+                              const activeName = typeof st.activeServer === "string"
+                                ? st.activeServer
+                                : ((st.activeServer && st.activeServer.name) ? String(st.activeServer.name) : "");
+                              const curSrv = servers.find(function(s) {
+                                return s && s.name && String(s.name).toLowerCase() === activeName.toLowerCase();
+                              }) || servers[0];
+                              const curName = activeName || (curSrv && curSrv.name ? String(curSrv.name) : "");
+                              if (curName) {
+                                movyFallbackState.failedServers.add(curName.toLowerCase());
                               }
                               const curNote = String((curSrv && curSrv.note) || "").toLowerCase();
-                              const isCurSpecialAudio = /spanish|hindi|french|dub|sub/i.test(curNote);
-                              const preferred = ["phoenix", "reno", "oakland", "atlanta", "seattle", "dallas", "chicago", "denver"];
+                              const isCurSpecialAudio = /spanish|hindi|french|german|dub|sub/i.test(curNote);
+                              const preferred = ["phoenix", "reno", "oakland", "atlanta", "vegas", "seattle", "dallas", "chicago", "denver", "portland", "austin"];
                               let nextSrv = null;
                               for (let p = 0; p < preferred.length; p++) {
                                 const want = preferred[p];
@@ -2151,7 +2342,7 @@ jobs:
                                   const nm = String(s.name).toLowerCase();
                                   if (nm !== want || movyFallbackState.failedServers.has(nm) || s.isSuccess === false) continue;
                                   const sNote = String(s.note || "").toLowerCase();
-                                  if (!isCurSpecialAudio && /spanish|hindi|french/i.test(sNote)) continue;
+                                  if (!isCurSpecialAudio && /spanish|hindi|french|german/i.test(sNote)) continue;
                                   nextSrv = s;
                                   break;
                                 }
@@ -2164,12 +2355,12 @@ jobs:
                                   const nm = String(s.name).toLowerCase();
                                   if (movyFallbackState.failedServers.has(nm) || s.isSuccess === false) continue;
                                   const sNote = String(s.note || "").toLowerCase();
-                                  if (!isCurSpecialAudio && /spanish|hindi|french/i.test(sNote)) continue;
+                                  if (!isCurSpecialAudio && /spanish|hindi|french|german/i.test(sNote)) continue;
                                   nextSrv = s;
                                   break;
                                 }
                               }
-                              if (!nextSrv) return false;
+                              if (!nextSrv || !nextSrv.name) return false;
                               const media = (hls && hls.media) || document.querySelector("#vp-shell video, [data-testid='video-element']");
                               const snap = window.__battvMovyPendingSwitch || window.__battvMovyLastPlaySnapshot;
                               const resumeTime = (media && Number.isFinite(media.currentTime) && media.currentTime > 0.5)
@@ -2194,7 +2385,23 @@ jobs:
                                 hls.__battvDestroyed = true;
                                 try { hls.destroy(); } catch (_) {}
                               }
-                              st.setActiveServer(nextSrv);
+                              const qc = window.__battvMovyQueryClient;
+                              if (qc && typeof qc.removeQueries === "function") {
+                                try {
+                                  qc.removeQueries({
+                                    queryKey: ["WatchMediaSources"],
+                                    predicate: function(q) {
+                                      try {
+                                        const qk = q && q.queryKey;
+                                        const stData = q && q.state && q.state.data;
+                                        return Array.isArray(qk) && qk[qk.length - 1] === nextSrv.name &&
+                                          (!stData || !stData.sources || !stData.sources.length);
+                                      } catch (_) { return false; }
+                                    }
+                                  });
+                                } catch (_) {}
+                              }
+                              st.setActiveServer(nextSrv.name);
                               return true;
                             } catch (_) {
                               return false;
@@ -2257,16 +2464,16 @@ jobs:
                                   if (!isMovyLoading1080(hls)) return;
                                   if (movyFallbackState.lastUserPauseAt > startedAt) return;
                                   const v = hls.media || document.querySelector("#vp-shell video, [data-testid='video-element']");
-                                  if (!v || !v.isConnected) return;
+                                  if (!v || !v.isConnected || v.paused) return;
                                   const hasProgressed = v.readyState >= 2 && (
                                     v.currentTime > 0.35 ||
                                     (v.buffered && v.buffered.length > 0 && v.buffered.end(0) > 1.0 && v.readyState >= 3)
                                   );
                                   if (!hasProgressed) {
-                                    triggerMovy1080ServerFallback(hls, "stall6s");
+                                    triggerMovy1080ServerFallback(hls, "stall7s");
                                   }
                                 } catch (_) {}
-                              }, 6500);
+                              }, 7500);
                             } catch (_) {}
                           }
 
@@ -2463,6 +2670,20 @@ jobs:
                           function patchTurbopackFactory(fn) {
                             if (typeof fn !== "function") return fn;
                             const src = Function.prototype.toString.call(fn);
+                            if (src.indexOf("WatchMediaSources") !== -1 && src.indexOf(".queryClient.") !== -1) {
+                              const patchedQc = src.replace(
+                                /([A-Za-z0-9_$]+)\\.queryClient\\.(removeQueries|invalidateQueries)\\(\\{queryKey:\\["WatchMediaSources"\\]/,
+                                function(_m, qMod, fnName) {
+                                  return "((window.__battvMovyQueryClient=" + qMod + ".queryClient)," + qMod + ".queryClient)." + fnName + '({queryKey:["WatchMediaSources"]';
+                                }
+                              );
+                              if (patchedQc !== src) {
+                                try {
+                                  const compiledQc = (new Function("return (" + patchedQc + ")"))();
+                                  if (typeof compiledQc === "function") return compiledQc;
+                                } catch (_) {}
+                              }
+                            }
                             if (src.indexOf("setActiveServer:") !== -1 && src.indexOf("allServerProviders") !== -1) {
                               const patchedSrv = src.replace(
                                 /,setServers:([A-Za-z0-9_$]+)=>\\{?([A-Za-z0-9_$]+)\\(\\{servers:\\1\\}\\);?\\}?\\}\\)\\);([A-Za-z0-9_$]+)\\.s\\(\\["default",0,([A-Za-z0-9_$]+)\\]\\)/,
@@ -2661,6 +2882,10 @@ jobs:
                                 const qH = parseMovyTargetHeight({ quality: qMatch[1] });
                                 if (qH > 0) {
                                   window.__battvMovyDesiredHeight = { height: qH, at: Date.now() };
+                                  if (qH < 1000 && window.__battvMovyPendingSwitch) {
+                                    window.__battvMovyPendingSwitch.targetHeight = qH;
+                                    window.__battvMovyPendingSwitch.fromFallback = false;
+                                  }
                                 }
                                 const mainVid = document.querySelector("#vp-shell video, [data-testid='video-element']");
                                 if (mainVid && mainVid.currentTime > 0.5 && !window.__battvMovyPendingSwitch) {
@@ -2672,8 +2897,7 @@ jobs:
                                     at: Date.now()
                                   };
                                 }
-                              } else if (!target.closest("[role='menu'], [data-radix-popper-content-wrapper]") &&
-                                         /(phoenix|reno|oakland|atlanta|miami|boise|seattle|dallas|chicago|denver|cancun)/i.test(txt)) {
+                              } else if (/(phoenix|reno|oakland|atlanta|miami|boise|nashville|vegas|seattle|dallas|chicago|denver|portland|austin|munich|berlin|paris|delhi|cancun)/i.test(txt) && txt.length <= 40) {
                                 movyFallbackState.failedServers.clear();
                                 movyFallbackState.attempts = 0;
                               }
@@ -2687,6 +2911,100 @@ jobs:
                               mo.observe(document.body, { childList: true, subtree: true });
                             }
                           }, { once: true });
+                        } catch (_) {}
+                      }
+
+                      if (${isStreamTapeEmbed ? "true" : "false"}) {
+                        try {
+                          window.googleAd = window.googleAd || { loaded: true };
+                          window.ym = function() {};
+                          const ensureAdbBaitVisible = function() {
+                            try {
+                              const adb = document.getElementById("adb");
+                              if (adb && adb.clientHeight === 0) {
+                                adb.style.cssText = "display:block!important;visibility:visible!important;position:fixed!important;left:-9999px!important;top:-9999px!important;width:2px!important;height:2px!important;opacity:0.01!important;pointer-events:none!important;";
+                              }
+                            } catch (_) {}
+                          };
+                          if (document.readyState === "loading") {
+                            document.addEventListener("DOMContentLoaded", ensureAdbBaitVisible, { once: true });
+                          } else {
+                            ensureAdbBaitVisible();
+                          }
+                          const origMediaSrcDesc = Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype, "src");
+                          if (origMediaSrcDesc && origMediaSrcDesc.set) {
+                            Object.defineProperty(HTMLMediaElement.prototype, "src", {
+                              get: origMediaSrcDesc.get,
+                              set: function(val) {
+                                try { this.preload = "auto"; } catch (_) {}
+                                return origMediaSrcDesc.set.call(this, val);
+                              },
+                              configurable: true
+                            });
+                          }
+                          const origCreateElSt = document.createElement;
+                          document.createElement = function(tag) {
+                            const el = origCreateElSt.apply(this, arguments);
+                            if (typeof tag === "string") {
+                              const lowTag = tag.toLowerCase();
+                              if (lowTag === "video") {
+                                try { el.preload = "auto"; } catch (_) {}
+                              } else if (lowTag === "script") {
+                                const origSrcDesc = Object.getOwnPropertyDescriptor(HTMLScriptElement.prototype, "src");
+                                if (origSrcDesc && origSrcDesc.set) {
+                                  Object.defineProperty(el, "src", {
+                                    get: function() { return origSrcDesc.get.call(this); },
+                                    set: function(v) {
+                                      const s = String(v || "");
+                                      if (/greentrafsa|subgumgutwise|lumbarssweepup|advtpe|yandex/i.test(s)) return v;
+                                      return origSrcDesc.set.call(this, v);
+                                    },
+                                    configurable: true
+                                  });
+                                }
+                              }
+                            }
+                            return el;
+                          };
+                        } catch (_) {}
+                      }
+
+                      if (${isMixdropEmbed ? "true" : "false"}) {
+                        try {
+                          try {
+                            window.SG_OPTIONS = { firstCheckDelay: 999999999, recheckDelay: 999999999, ovSel: "#__battv_noop" };
+                          } catch (_) {}
+                          const MIXDROP_AD_SCRIPT_RE = /rokavitynagejy|greatdexchange|soakysecrets|xadsmart|agqhqaqfpiarm|xblunfely|mdstats|wpn63s|dtnoppu|2147483647/i;
+                          const isBlockedMixdropNode = function(node) {
+                            try {
+                              if (!node || node.nodeType !== 1) return false;
+                              const tag = (node.tagName || "").toUpperCase();
+                              if (tag === "SCRIPT") {
+                                const src = node.src || (node.getAttribute && node.getAttribute("src")) || "";
+                                const txt = node.textContent || "";
+                                if (MIXDROP_AD_SCRIPT_RE.test(src) || MIXDROP_AD_SCRIPT_RE.test(txt)) return true;
+                              } else if (tag === "DIV") {
+                                if (node.id === "k-ov") return true;
+                                if (node.closest && node.closest(".video-js")) return false;
+                                const stAttr = (node.getAttribute && node.getAttribute("style")) || "";
+                                const zCss = parseInt(node.style && node.style.zIndex ? node.style.zIndex : "0", 10) || 0;
+                                if (zCss >= 999999 || stAttr.includes("214748364")) {
+                                  if (!(node.querySelector && node.querySelector("video, .video-js"))) return true;
+                                }
+                              }
+                            } catch (_) {}
+                            return false;
+                          };
+                          const origAppendChildMx = Node.prototype.appendChild;
+                          Node.prototype.appendChild = function(child) {
+                            if (isBlockedMixdropNode(child)) return child;
+                            return origAppendChildMx.call(this, child);
+                          };
+                          const origInsertBeforeMx = Node.prototype.insertBefore;
+                          Node.prototype.insertBefore = function(newNode, refNode) {
+                            if (isBlockedMixdropNode(newNode)) return newNode;
+                            return origInsertBeforeMx.call(this, newNode, refNode);
+                          };
                         } catch (_) {}
                       }
 
@@ -3215,6 +3533,13 @@ jobs:
                 const cs = window.getComputedStyle(el);
                 const pos = cs.position;
                 const zIdx = parseInt(cs.zIndex, 10) || 0;
+                if ((isMixdropEmbed || isStreamTapeEmbed) && (pos === "fixed" || pos === "absolute") && zIdx >= 999999) {
+                  if (!el.querySelector || !el.querySelector("video, .video-js, .plyr")) {
+                    el.style.cssText = "display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important;";
+                    el.remove();
+                    return;
+                  }
+                }
                 if (!isHdFull && pos === "fixed" && zIdx > 99999) {
                   el.style.cssText = "display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important;";
                   el.remove();
@@ -4028,6 +4353,266 @@ jobs:
                     setTimeout(attemptDoodSeekOrPlayRecover, 250);
                   }
                 });
+              } else if (isStreamTapeEmbed) {
+                let stRecoverCount = 0;
+                let lastStRecoverMs = 0;
+                let stFreezeTicks = 0;
+                let stBufferingTicks = 0;
+                let lastStTime = -1;
+                let lastStPainted = -1;
+                let stHealthTimer = null;
+
+                try { v.preload = "auto"; } catch (_) {}
+
+                const getStPaintedFrames = function () {
+                  try {
+                    if (typeof v.mozPaintedFrames === "number") return v.mozPaintedFrames;
+                  } catch (_) {}
+                  try {
+                    if (typeof v.mozPresentedFrames === "number") return v.mozPresentedFrames;
+                  } catch (_) {}
+                  try {
+                    if (typeof v.mozDecodedFrames === "number") return v.mozDecodedFrames;
+                  } catch (_) {}
+                  try {
+                    if (typeof v.getVideoPlaybackQuality === "function") {
+                      const q = v.getVideoPlaybackQuality();
+                      if (q && typeof q.totalVideoFrames === "number") {
+                        return Math.max(0, q.totalVideoFrames - (q.droppedVideoFrames || 0));
+                      }
+                    }
+                  } catch (_) {}
+                  return -1;
+                };
+
+                const clearStreamTapeChrome = function () {
+                  try {
+                    v.style.setProperty("visibility", "visible", "important");
+                    v.style.setProperty("opacity", "1", "important");
+                    v.style.setProperty("display", "block", "important");
+                    const adb = document.getElementById("adb");
+                    if (adb && adb.clientHeight === 0) {
+                      adb.style.cssText = "display:block!important;visibility:visible!important;position:fixed!important;left:-9999px!important;top:-9999px!important;width:2px!important;height:2px!important;opacity:0.01!important;pointer-events:none!important;";
+                    }
+                    const bads = document.querySelectorAll(".play-overlay, #loading, .adblockblock");
+                    for (let i = 0; i < bads.length; i++) {
+                      bads[i].style.setProperty("display", "none", "important");
+                      bads[i].style.setProperty("pointer-events", "none", "important");
+                    }
+                    const plyrRoot = v.closest(".plyr");
+                    if (plyrRoot && (v.currentTime > 0.05 || (!v.paused && v.readyState >= 2))) {
+                      if (document.documentElement) {
+                        document.documentElement.classList.add("__battv_st_playing");
+                      }
+                      plyrRoot.classList.remove("plyr--stopped", "plyr--loading");
+                      const poster = plyrRoot.querySelector(".plyr__poster");
+                      if (poster) {
+                        poster.style.setProperty("display", "none", "important");
+                        poster.style.setProperty("opacity", "0", "important");
+                      }
+                    }
+                  } catch (_) {}
+                };
+
+                const attemptStreamTapeRecover = function (forceFullReload) {
+                  if (!v.isConnected || v.paused || v.ended) return;
+                  const now = Date.now();
+                  if (stRecoverCount >= 5 || now - lastStRecoverMs < 3000) return;
+                  stRecoverCount++;
+                  lastStRecoverMs = now;
+                  stFreezeTicks = 0;
+                  clearStreamTapeChrome();
+
+                  try {
+                    const resumeAt = Number.isFinite(v.currentTime) ? v.currentTime : 0;
+                    const activeSrc = v.currentSrc || v.src || "";
+                    if (!activeSrc) return;
+
+                    if (!forceFullReload && (stRecoverCount % 2 === 1) && v.readyState >= 2 && (v.videoWidth || 0) > 0) {
+                      v.pause();
+                      const nudgeTarget = (Number.isFinite(v.duration) && resumeAt + 0.12 < v.duration)
+                        ? (resumeAt + 0.05)
+                        : Math.max(0, resumeAt - 0.05);
+                      try { v.currentTime = nudgeTarget; } catch (_) {}
+                      setTimeout(function () {
+                        if (!v.isConnected) return;
+                        clearStreamTapeChrome();
+                        lastStTime = v.currentTime || 0;
+                        lastStPainted = getStPaintedFrames();
+                        try { v.play().catch(function () {}); } catch (_) {}
+                      }, 90);
+                      return;
+                    }
+
+                    const onReadySt = function () {
+                      v.removeEventListener("loadedmetadata", onReadySt);
+                      try {
+                        v.preload = "auto";
+                        if (resumeAt > 0.4 && Number.isFinite(v.duration) && resumeAt < v.duration - 0.5) {
+                          v.currentTime = resumeAt;
+                        }
+                        lastStTime = v.currentTime || 0;
+                        lastStPainted = getStPaintedFrames();
+                        clearStreamTapeChrome();
+                        v.play().catch(function () {});
+                      } catch (_) {}
+                    };
+                    v.pause();
+                    v.preload = "auto";
+                    v.addEventListener("loadedmetadata", onReadySt, { once: true });
+                    v.load();
+                  } catch (_) {}
+                };
+
+                const checkStreamTapeFrameProgress = function () {
+                  if (!v.isConnected) {
+                    if (stHealthTimer) { clearInterval(stHealthTimer); stHealthTimer = null; }
+                    return;
+                  }
+                  if (v.paused || v.ended) {
+                    lastStTime = v.currentTime || 0;
+                    lastStPainted = getStPaintedFrames();
+                    stFreezeTicks = 0;
+                    stBufferingTicks = 0;
+                    return;
+                  }
+                  clearStreamTapeChrome();
+                  const curT = Number.isFinite(v.currentTime) ? v.currentTime : 0;
+                  const curPainted = getStPaintedFrames();
+                  const vw = v.videoWidth || 0;
+
+                  if (v.readyState < 2) {
+                    stBufferingTicks++;
+                    if (stBufferingTicks >= 7) {
+                      stBufferingTicks = 0;
+                      attemptStreamTapeRecover(true);
+                      return;
+                    }
+                  } else {
+                    stBufferingTicks = 0;
+                  }
+
+                  if (lastStTime >= 0 && (curT - lastStTime) >= 0.45) {
+                    const paintFrozen = (vw === 0) || (curPainted >= 0 && curPainted === lastStPainted);
+                    if (paintFrozen) {
+                      stFreezeTicks++;
+                      if (stFreezeTicks >= 2) {
+                        attemptStreamTapeRecover(vw === 0);
+                        return;
+                      }
+                    } else {
+                      stFreezeTicks = 0;
+                      if (stRecoverCount > 0) stRecoverCount = Math.max(0, stRecoverCount - 1);
+                    }
+                  } else if (lastStPainted >= 0 && curPainted > lastStPainted) {
+                    stFreezeTicks = 0;
+                  }
+                  lastStTime = curT;
+                  lastStPainted = curPainted;
+                };
+
+                stHealthTimer = setInterval(checkStreamTapeFrameProgress, 550);
+
+                v.addEventListener("playing", function () {
+                  clearStreamTapeChrome();
+                  lastStTime = v.currentTime || 0;
+                  lastStPainted = getStPaintedFrames();
+                  stFreezeTicks = 0;
+                  setTimeout(checkStreamTapeFrameProgress, 750);
+                });
+                v.addEventListener("seeking", function () {
+                  stFreezeTicks = 0;
+                  lastStPainted = getStPaintedFrames();
+                });
+                v.addEventListener("seeked", function () {
+                  clearStreamTapeChrome();
+                  lastStTime = v.currentTime || 0;
+                  lastStPainted = getStPaintedFrames();
+                  stFreezeTicks = 0;
+                  setTimeout(checkStreamTapeFrameProgress, 450);
+                  setTimeout(checkStreamTapeFrameProgress, 1050);
+                });
+                v.addEventListener("error", function () {
+                  if (!v.paused) {
+                    setTimeout(function () { attemptStreamTapeRecover(true); }, 350);
+                  }
+                });
+                const onStFullscreen = function () {
+                  clearStreamTapeChrome();
+                  lastStTime = v.currentTime || 0;
+                  lastStPainted = getStPaintedFrames();
+                  stFreezeTicks = 0;
+                };
+                document.addEventListener("fullscreenchange", onStFullscreen, true);
+                document.addEventListener("mozfullscreenchange", onStFullscreen, true);
+              } else if (isMixdropEmbed) {
+                try {
+                  if (v.preload === "none") v.preload = "auto";
+                } catch (_) {}
+
+                const cleanMixdropOverlaysAndWakeControls = function () {
+                  try {
+                    v.style.setProperty("visibility", "visible", "important");
+                    v.style.setProperty("opacity", "1", "important");
+                    const shell = v.closest(".video-js");
+                    if (shell) {
+                      shell.classList.remove("not-hover", "vjs-ad-playing");
+                      if (v.readyState >= 2) {
+                        shell.classList.remove("vjs-waiting", "vjs-seeking");
+                      }
+                      if (!v.paused || v.currentTime > 0.05) {
+                        shell.classList.add("vjs-has-started");
+                        const p1 = shell.querySelector(".vjs-poster");
+                        const p2 = shell.querySelector(".vjs-black-poster");
+                        if (p1) p1.style.setProperty("display", "none", "important");
+                        if (p2) p2.style.setProperty("display", "none", "important");
+                      }
+                    }
+                    if (document.body) {
+                      const divs = document.body.children;
+                      for (let i = divs.length - 1; i >= 0; i--) {
+                        const d = divs[i];
+                        if (!d || d === shell || (d.contains && shell && d.contains(shell))) continue;
+                        if (d.querySelector && d.querySelector("video, .video-js")) continue;
+                        const cs = window.getComputedStyle(d);
+                        const z = parseInt(cs.zIndex, 10) || 0;
+                        if (d.id === "k-ov" || z >= 999999 || d.classList.contains("vast-blocker")) {
+                          d.style.cssText = "display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important;";
+                          d.remove();
+                        }
+                      }
+                    }
+                  } catch (_) {}
+                };
+
+                cleanMixdropOverlaysAndWakeControls();
+                setTimeout(cleanMixdropOverlaysAndWakeControls, 350);
+                setTimeout(cleanMixdropOverlaysAndWakeControls, 1200);
+
+                const shellEl = v.closest(".video-js") || document;
+                const wakeMxUi = function () {
+                  cleanMixdropOverlaysAndWakeControls();
+                  try {
+                    const shell = v.closest(".video-js");
+                    if (shell) {
+                      shell.classList.remove("not-hover", "vjs-user-inactive");
+                      shell.classList.add("vjs-user-active");
+                    }
+                    if (window.videojs && typeof window.videojs.getPlayer === "function") {
+                      const p = window.videojs.getPlayer(v.id || "videojs");
+                      if (p && typeof p.userActive === "function") p.userActive(true);
+                    }
+                  } catch (_) {}
+                };
+                shellEl.addEventListener("pointermove", wakeMxUi, true);
+                shellEl.addEventListener("mousemove", wakeMxUi, true);
+                shellEl.addEventListener("pointerdown", wakeMxUi, true);
+                v.addEventListener("playing", cleanMixdropOverlaysAndWakeControls);
+                v.addEventListener("pause", wakeMxUi);
+                v.addEventListener("seeking", wakeMxUi);
+                v.addEventListener("seeked", cleanMixdropOverlaysAndWakeControls);
+                document.addEventListener("fullscreenchange", wakeMxUi, true);
+                document.addEventListener("mozfullscreenchange", wakeMxUi, true);
               }
             }
 
@@ -5205,6 +5790,12 @@ jobs:
               }
               if (isHdFull) {
                 runHdFullLoginAutofillNow();
+              }
+              if (isStreamTapeEmbed || isMixdropEmbed) {
+                const vids = document.querySelectorAll("video");
+                for (let vi = 0; vi < vids.length; vi++) {
+                  attachStreamStabilizer(vids[vi]);
+                }
               }
               if (isChaturbate) {
                 optimizeChaturbateBioImages();
