@@ -25,8 +25,8 @@ class BatTvGeckoViewManager(
     companion object {
         private const val TAG = "BatTvGeckoManager"
 
-        const val BATTV_SHIELD_ID = "shield_v55@battv.browser"
-        const val BATTV_SHIELD_URI = "resource://android/assets/extensions/battv_shield_v55/"
+        const val BATTV_SHIELD_ID = "shield_v56@battv.browser"
+        const val BATTV_SHIELD_URI = "resource://android/assets/extensions/battv_shield_v56/"
 
         const val NATIVE_BRIDGE_NAME = "battv_bridge"
 
@@ -225,6 +225,7 @@ class BatTvGeckoViewManager(
                   media.decoder.recycle.enabled: false
                   media.decoder.skip-to-next-key-frame.enabled: true
                   media.ruin-av-sync.enabled: false
+                  media.audio.audiosink.threshold_ms: 480.0
                   media.av1.enabled: false
                   media.suspend-bkgnd-video.enabled: true
                   media.autoplay.default: 0
@@ -530,6 +531,8 @@ class BatTvGeckoViewManager(
                     line.contains("media.cache_readahead_limit") ||
                     line.contains("media.memory_cache_max_size") ||
                     line.contains("media.cache_size") ||
+                    line.contains("media.audio.audiosink") ||
+                    line.contains("media.cubeb") ||
                     line.contains("media.decoder.recycle") ||
                     line.contains("image.mem.surfacecache.max_size_kb") ||
                     line.contains("image.cache.size") ||
