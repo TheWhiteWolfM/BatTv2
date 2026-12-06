@@ -11,6 +11,11 @@ import android.graphics.Path
 import android.graphics.RectF
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
+import android.media.AudioAttributes
+import android.media.AudioDeviceCallback
+import android.media.AudioDeviceInfo
+import android.media.AudioFocusRequest
+import android.media.AudioManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -150,6 +155,21 @@ class MainActivity : AppCompatActivity() {
   private var lastSavedHistoryUrl: String = ""
   private var lastSavedHistoryTitle: String = ""
   private var pendingNavigationToken: Long = 0L
+
+  private var audioManager: AudioManager? = null
+  private var isBluetoothAudioActive: Boolean = false
+  private var chaturbateAudioFocusRequest: AudioFocusRequest? = null
+  private var hasChaturbateAudioFocus: Boolean = false
+  private val chaturbateAudioFocusListener = AudioManager.OnAudioFocusChangeListener { _ -> }
+  private val audioDeviceCallback = object : AudioDeviceCallback() {
+    override fun onAudioDevicesAdded(addedDevices: Array<out AudioDeviceInfo>?) {
+      refreshBluetoothAudioState(notifyWeb = true)
+    }
+
+    override fun onAudioDevicesRemoved(removedDevices: Array<out AudioDeviceInfo>?) {
+      refreshBluetoothAudioState(notifyWeb = true)
+    }
+  }
 
   private var isDesktopMode: Boolean = false
   private var isCursorModeActive: Boolean = false
@@ -349,6 +369,13 @@ class MainActivity : AppCompatActivity() {
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
 
+    volumeControlStream = AudioManager.STREAM_MUSIC
+    audioManager = getSystemService(Context.AUDIO_SERVICE) as? AudioManager
+    refreshBluetoothAudioState(notifyWeb = false)
+    try {
+      audioManager?.registerAudioDeviceCallback(audioDeviceCallback, mainHandler)
+    } catch (_: Exception) {}
+
     window.addFlags(
       WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON or
         WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED
@@ -501,6 +528,7 @@ class MainActivity : AppCompatActivity() {
     try {
       activeMediaSession?.stop()
     } catch (_: Exception) {}
+    abandonChaturbateMediaAudioFocus()
     sendVideoCommandToWeb("PAUSE_ALL_MEDIA", 0.0)
     geckoSession?.setActive(false)
     geckoSession?.setFocused(false)
@@ -516,6 +544,10 @@ class MainActivity : AppCompatActivity() {
   override fun onDestroy() {
     stopSmoothDpadMovement(immediate = true)
     dismissFullscreenPromptDialog()
+    abandonChaturbateMediaAudioFocus()
+    try {
+      audioManager?.unregisterAudioDeviceCallback(audioDeviceCallback)
+    } catch (_: Exception) {}
     mainHandler.removeCallbacksAndMessages(null)
     if (::geckoManager.isInitialized && !isExitingCompletely) {
       geckoManager.closeSessionCleanly()
@@ -967,12 +999,14 @@ class MainActivity : AppCompatActivity() {
     try {
       activeMediaSession?.stop()
     } catch (_: Exception) {}
+    abandonChaturbateMediaAudioFocus()
     activeMediaSession = null
     sendVideoCommandToWeb("STOP_ALL_MEDIA", 0.0)
     geckoSession?.stop()
     try {
       geckoSession?.loadUri("about:blank")
     } catch (_: Exception) {}
+    abandonChaturbateMediaAudioFocus()
     geckoManager.releasePageMemoryCaches(clearNetworkToo = false)
     geckoSession?.setActive(false)
     cursorOverlay.hideCursorUntilMoved()
@@ -1426,7 +1460,7 @@ class MainActivity : AppCompatActivity() {
       .setItems(extItems) { _, _ ->
         Toast.makeText(
           this,
-          "El escudo nativo v55 est\u00E1 activo y optimizado para Google TV.",
+          "El escudo nativo v56 est\u00E1 activo y optimizado para Google TV.",
           Toast.LENGTH_SHORT
         ).show()
       }
@@ -2059,16 +2093,25 @@ class MainActivity : AppCompatActivity() {
     session.mediaSessionDelegate = object : MediaSession.Delegate {
       override fun onActivated(session: GeckoSession, mediaSession: MediaSession) {
         activeMediaSession = mediaSession
+        if (isCurrentUrlChaturbate()) {
+          requestChaturbateMediaAudioFocus()
+        }
       }
 
       override fun onDeactivated(session: GeckoSession, mediaSession: MediaSession) {
         if (activeMediaSession === mediaSession) {
           activeMediaSession = null
         }
+        abandonChaturbateMediaAudioFocus()
       }
 
       override fun onPlay(session: GeckoSession, mediaSession: MediaSession) {
         activeMediaSession = mediaSession
+        if (isCurrentUrlChaturbate()) {
+          requestChaturbateMediaAudioFocus()
+        } else {
+          abandonChaturbateMediaAudioFocus()
+        }
         runOnUiThread {
           vodIsPlaying = true
           loadingProgressBar.visibility = View.GONE
@@ -2081,10 +2124,12 @@ class MainActivity : AppCompatActivity() {
       }
 
       override fun onPause(session: GeckoSession, mediaSession: MediaSession) {
+        abandonChaturbateMediaAudioFocus()
         runOnUiThread { vodIsPlaying = false }
       }
 
       override fun onStop(session: GeckoSession, mediaSession: MediaSession) {
+        abandonChaturbateMediaAudioFocus()
         runOnUiThread { vodIsPlaying = false }
       }
 
@@ -2232,10 +2277,92 @@ class MainActivity : AppCompatActivity() {
     }
   }
 
+  private fun isCurrentUrlChaturbate(): Boolean {
+    return currentUrl.contains("chaturbate.com", ignoreCase = true)
+  }
+
+  private fun detectBluetoothOutputConnected(): Boolean {
+    val am = audioManager ?: return false
+    return try {
+      val outputs = am.getDevices(AudioManager.GET_DEVICES_OUTPUTS)
+      outputs.any { dev ->
+        val t = dev.type
+        t == AudioDeviceInfo.TYPE_BLUETOOTH_A2DP ||
+          (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P && t == AudioDeviceInfo.TYPE_HEARING_AID) ||
+          (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+            (t == AudioDeviceInfo.TYPE_BLE_HEADSET || t == AudioDeviceInfo.TYPE_BLE_SPEAKER))
+      }
+    } catch (_: Exception) {
+      false
+    }
+  }
+
+  private fun refreshBluetoothAudioState(notifyWeb: Boolean) {
+    val detected = detectBluetoothOutputConnected()
+    isBluetoothAudioActive = detected
+    if (notifyWeb) {
+      val msg = JSONObject().apply {
+        put("type", "AUDIO_OUTPUT_STATE")
+        put("bluetooth", detected)
+      }
+      broadcastToWebPorts(msg)
+    }
+  }
+
+  @Suppress("DEPRECATION")
+  private fun requestChaturbateMediaAudioFocus() {
+    if (hasChaturbateAudioFocus) return
+    val am = audioManager ?: return
+    try {
+      val granted = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        val attrs = AudioAttributes.Builder()
+          .setUsage(AudioAttributes.USAGE_MEDIA)
+          .setContentType(AudioAttributes.CONTENT_TYPE_MOVIE)
+          .build()
+        val req = chaturbateAudioFocusRequest ?: AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
+          .setAudioAttributes(attrs)
+          .setWillPauseWhenDucked(false)
+          .setAcceptsDelayedFocusGain(true)
+          .setOnAudioFocusChangeListener(chaturbateAudioFocusListener, mainHandler)
+          .build().also { chaturbateAudioFocusRequest = it }
+        am.requestAudioFocus(req) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
+      } else {
+        am.requestAudioFocus(
+          chaturbateAudioFocusListener,
+          AudioManager.STREAM_MUSIC,
+          AudioManager.AUDIOFOCUS_GAIN
+        ) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
+      }
+      hasChaturbateAudioFocus = granted
+    } catch (_: Exception) {}
+  }
+
+  @Suppress("DEPRECATION")
+  private fun abandonChaturbateMediaAudioFocus() {
+    if (!hasChaturbateAudioFocus) return
+    val am = audioManager ?: return
+    try {
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        chaturbateAudioFocusRequest?.let { am.abandonAudioFocusRequest(it) }
+      } else {
+        am.abandonAudioFocus(chaturbateAudioFocusListener)
+      }
+    } catch (_: Exception) {}
+    hasChaturbateAudioFocus = false
+  }
+
   private fun createBridgeMessageDelegate(): WebExtension.MessageDelegate {
     return object : WebExtension.MessageDelegate {
       override fun onConnect(port: WebExtension.Port) {
         activeWebPorts.add(port)
+        try {
+          port.postMessage(
+            JSONObject().apply {
+              put("type", "AUDIO_OUTPUT_STATE")
+              put("bluetooth", isBluetoothAudioActive)
+            }
+          )
+        } catch (_: Exception) {}
         port.setDelegate(object : WebExtension.PortDelegate {
           override fun onPortMessage(message: Any, port: WebExtension.Port) {
             val json = message as? JSONObject ?: return
@@ -2624,6 +2751,7 @@ class MainActivity : AppCompatActivity() {
     try {
       activeMediaSession?.stop()
     } catch (_: Exception) {}
+    abandonChaturbateMediaAudioFocus()
     activeMediaSession = null
     sendVideoCommandToWeb("STOP_ALL_MEDIA", 0.0)
     geckoSession?.stop()
@@ -3446,6 +3574,7 @@ class MainActivity : AppCompatActivity() {
     try {
       activeMediaSession?.stop()
     } catch (_: Exception) {}
+    abandonChaturbateMediaAudioFocus()
     activeMediaSession = null
     sendVideoCommandToWeb("STOP_ALL_MEDIA", 0.0)
     try {
