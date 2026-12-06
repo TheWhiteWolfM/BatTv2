@@ -58,11 +58,11 @@ jobs:
           -keep class com.battv.browser.** { *; }
           EOF_PROGUARD
 
-      - name: Generar Motor Nativo Ultraligero v55 (Cursor 1:1, StreamTape, Mixdrop y Movy 1080p)
+      - name: Generar Motor Nativo Ultraligero v56 (Chaturbate 1080p+ y Audio Bluetooth)
         run: |
           set -e
           EXT_BASE="android-geckoview/app/src/main/assets/extensions"
-          SHIELD_DIR="$EXT_BASE/battv_shield_v55"
+          SHIELD_DIR="$EXT_BASE/battv_shield_v56"
           rm -rf "$EXT_BASE"
           mkdir -p "$SHIELD_DIR"
 
@@ -84,11 +84,11 @@ jobs:
           {
             "manifest_version": 2,
             "name": "Bat TV Native Shield & Cinema 60FPS Engine",
-            "version": "55.0.0",
-            "description": "Motor optimizado para Google TV 1080p: cursor 1:1 exacto, StreamTape/Mixdrop/VOE/DOOD/Filemoon, Movy 1080p, SoloLatino y HDFull.",
+            "version": "56.0.0",
+            "description": "Motor optimizado para Google TV 1080p: directos 1080p+ y audio Bluetooth en Chaturbate, cursor 1:1, StreamTape/Mixdrop/VOE/DOOD/Filemoon, Movy 1080p, SoloLatino y HDFull.",
             "browser_specific_settings": {
               "gecko": {
-                "id": "shield_v55@battv.browser",
+                "id": "shield_v56@battv.browser",
                 "strict_min_version": "115.0"
               }
             },
@@ -1209,11 +1209,38 @@ jobs:
                   .chat-list > :nth-last-child(n+21) {
                     display: none !important;
                   }
-                  .chat-holder, .chat-box, #chat, .msg-list-wrapper, .bio-container {
+                  .chat-holder, .chat-box, #chat, .msg-list-wrapper, [data-testid="chat-tab-content"], .bio-container {
+                    contain: layout style paint !important;
                     animation: none !important;
                     transition: none !important;
                     box-shadow: none !important;
                     text-shadow: none !important;
+                  }
+                  [data-testid="chat-message-list"] *, .msg-list-wrapper *, .chat-list *,
+                  .bio-container *, #header *, .room-list * {
+                    animation: none !important;
+                    transition: none !important;
+                    box-shadow: none !important;
+                    text-shadow: none !important;
+                  }
+                  #chat-player, #TheaterModePlayer, #hls_video_player,
+                  [data-testid="video-player"], [data-testid="player-container"], .video-js {
+                    border-radius: 0 !important;
+                    box-shadow: none !important;
+                    filter: none !important;
+                    backdrop-filter: none !important;
+                    clip-path: none !important;
+                    contain: layout style !important;
+                  }
+                  #chat-player video, #TheaterModePlayer video, .video-js video,
+                  [data-testid="video-player"] video, #hls_video_player video {
+                    transform: translateZ(0) !important;
+                    backface-visibility: hidden !important;
+                    filter: none !important;
+                  }
+                  html.__battv_playing_inline .room-list img[src*=".gif" i],
+                  html.__battv_playing_inline .bio-container img[src*=".gif" i] {
+                    visibility: hidden !important;
                   }
                   html.__battv_lock_scroll .bio-container,
                   html.__battv_lock_scroll #tabs_content_container,
@@ -1533,48 +1560,242 @@ jobs:
                         return origCanPlay.apply(this, arguments);
                       };
 
-                      const SAFE_1080P_MEM_OPTS = {
-                        enableWorker: true,
-                        lowLatencyMode: false,
-                        backBufferLength: 2,
-                        maxBufferLength: 20,
-                        maxMaxBufferLength: 32,
-                        maxBufferSize: 28000000,
-                        maxBufferHole: 0.5,
-                        highBufferWatchdogPeriod: 1,
-                        nudgeOffset: 0.25,
-                        nudgeMaxRetry: 10,
-                        liveSyncDurationCount: 4,
-                        liveMaxLatencyDurationCount: 10,
-                        abrEwmaDefaultEstimate: 5000000,
-                        abrBandWidthFactor: 0.85,
-                        abrBandWidthUpFactor: 0.6,
-                        capLevelToPlayerSize: true,
-                        startFragPrefetch: true,
-                        fragLoadingMaxRetry: 10,
-                        manifestLoadingMaxRetry: 10
-                      };
-
-                      function patchHlsMemoryOnly(HlsCtor) {
+                      const cbInstances = new Set();
+                      function readCbBtState() {
                         try {
-                          if (HlsCtor && HlsCtor.DefaultConfig && typeof HlsCtor.DefaultConfig === "object") {
-                            Object.assign(HlsCtor.DefaultConfig, SAFE_1080P_MEM_OPTS);
-                          }
+                          const attr = document.documentElement && document.documentElement.getAttribute("data-battv-bt-audio");
+                          if (attr === "1") return true;
+                          if (attr === "0") return false;
                         } catch (_) {}
+                        return !!window.__battvCbBtAudioActive;
+                      }
+                      window.__battvCbBtAudioActive = readCbBtState();
+
+                      function buildCbHlsOverrides(isBt) {
+                        return {
+                          enableWorker: true,
+                          lowLatencyMode: false,
+                          backBufferLength: 2,
+                          liveBackBufferLength: 2,
+                          frontBufferFlushThreshold: 12,
+                          maxBufferLength: isBt ? 22 : 18,
+                          maxMaxBufferLength: isBt ? 30 : 26,
+                          maxBufferSize: 32 * 1024 * 1024,
+                          maxBufferHole: 0.7,
+                          maxFragLookUpTolerance: 0.35,
+                          highBufferWatchdogPeriod: 0.5,
+                          detectStallWithCurrentTimeMs: 900,
+                          nudgeOffset: 0.22,
+                          nudgeMaxRetry: 12,
+                          liveSyncDuration: isBt ? 4.1 : 3.6,
+                          liveMaxLatencyDuration: isBt ? 12.5 : 11.5,
+                          maxLiveSyncPlaybackRate: 1,
+                          maxAudioFramesDrift: isBt ? 5 : 4,
+                          stretchShortVideoTrack: true,
+                          forceKeyFrameOnDiscontinuity: true,
+                          startOnSegmentBoundary: true,
+                          useMediaCapabilities: false,
+                          abrEwmaFastLive: 3,
+                          abrEwmaSlowLive: 9,
+                          abrEwmaDefaultEstimate: 5500000,
+                          abrBandWidthFactor: 0.85,
+                          abrBandWidthUpFactor: 0.65,
+                          startFragPrefetch: true,
+                          fragLoadingMaxRetry: 10,
+                          manifestLoadingMaxRetry: 10,
+                          levelLoadingMaxRetry: 8,
+                          fragLoadPolicy: {
+                            default: {
+                              maxTimeToFirstByteMs: 5000,
+                              maxLoadTimeMs: 14000,
+                              timeoutRetry: { maxNumRetry: 6, retryDelayMs: 250, maxRetryDelayMs: 1800 },
+                              errorRetry: { maxNumRetry: 8, retryDelayMs: 400, maxRetryDelayMs: 3000 }
+                            }
+                          },
+                          playlistLoadPolicy: {
+                            default: {
+                              maxTimeToFirstByteMs: 3500,
+                              maxLoadTimeMs: 8000,
+                              timeoutRetry: { maxNumRetry: 6, retryDelayMs: 200, maxRetryDelayMs: 1200 },
+                              errorRetry: { maxNumRetry: 8, retryDelayMs: 300, maxRetryDelayMs: 2000 }
+                            }
+                          }
+                        };
                       }
 
-                      let _HlsRef = window.Hls;
-                      if (_HlsRef) patchHlsMemoryOnly(_HlsRef);
+                      function sanitizeCbHlsConfig(cfg, isBt) {
+                        const out = Object.assign({}, cfg || {}, buildCbHlsOverrides(isBt));
+                        try {
+                          delete out.liveSyncDurationCount;
+                          delete out.liveMaxLatencyDurationCount;
+                        } catch (_) {}
+                        return out;
+                      }
+
+                      function attachCbHlsInstanceHooks(inst, HlsCtor) {
+                        if (!inst || inst.__battvCbHooked) return;
+                        inst.__battvCbHooked = true;
+                        cbInstances.add(inst);
+                        try {
+                          if (inst.config) {
+                            Object.assign(inst.config, buildCbHlsOverrides(readCbBtState()));
+                            delete inst.config.liveSyncDurationCount;
+                            delete inst.config.liveMaxLatencyDurationCount;
+                          }
+                        } catch (_) {}
+
+                        const Ev = (HlsCtor && HlsCtor.Events) ? HlsCtor.Events : {};
+                        let lastRecoverMs = 0;
+
+                        const lockPlaybackRate = function () {
+                          try {
+                            const m = inst.media;
+                            if (m && Math.abs((m.playbackRate || 1) - 1) > 0.001) {
+                              m.playbackRate = 1;
+                              m.defaultPlaybackRate = 1;
+                            }
+                          } catch (_) {}
+                        };
+
+                        const tryStepOverHole = function (m) {
+                          try {
+                            if (!m || m.paused || m.ended || !m.buffered || m.buffered.length === 0) return;
+                            const t = m.currentTime || 0;
+                            let aheadLeft = 0;
+                            for (let i = 0; i < m.buffered.length; i++) {
+                              const s = m.buffered.start(i);
+                              const e = m.buffered.end(i);
+                              if (t >= s - 0.04 && t <= e + 0.04) {
+                                aheadLeft = e - t;
+                              }
+                              if (s > t + 0.03 && s - t <= 1.8 && (e - s) >= 0.7) {
+                                if (aheadLeft <= 0.06) {
+                                  m.currentTime = s + 0.12;
+                                }
+                                return;
+                              }
+                            }
+                          } catch (_) {}
+                        };
+
+                        if (typeof inst.on === "function") {
+                          if (Ev.ERROR) {
+                            inst.on(Ev.ERROR, function (_, data) {
+                              try {
+                                if (!data) return;
+                                const det = String(data.details || "");
+                                const now = Date.now();
+                                if (det === "bufferStalledError" || det === "bufferSeekOverHole" || det === "bufferNudgeOnStall") {
+                                  lockPlaybackRate();
+                                  tryStepOverHole(inst.media);
+                                } else if ((det === "bufferFullError" || det === "bufferAppendError") && now - lastRecoverMs > 2800) {
+                                  lastRecoverMs = now;
+                                  if (inst.config) {
+                                    inst.config.backBufferLength = 1;
+                                    inst.config.liveBackBufferLength = 1;
+                                  }
+                                  if (typeof inst.recoverMediaError === "function") {
+                                    inst.recoverMediaError();
+                                  }
+                                } else if (data.fatal && ((HlsCtor && HlsCtor.ErrorTypes && data.type === HlsCtor.ErrorTypes.MEDIA_ERROR) || data.type === "mediaError") && now - lastRecoverMs > 2800) {
+                                  lastRecoverMs = now;
+                                  if (typeof inst.recoverMediaError === "function") {
+                                    inst.recoverMediaError();
+                                  }
+                                }
+                              } catch (_) {}
+                            });
+                          }
+                          if (Ev.FRAG_BUFFERED) {
+                            inst.on(Ev.FRAG_BUFFERED, lockPlaybackRate);
+                          }
+                          if (Ev.LEVEL_SWITCHED) {
+                            inst.on(Ev.LEVEL_SWITCHED, lockPlaybackRate);
+                          }
+                          if (Ev.DESTROYING) {
+                            inst.on(Ev.DESTROYING, function () {
+                              cbInstances.delete(inst);
+                            });
+                          }
+                        }
+                      }
+
+                      function wrapChaturbateHlsCtor(HlsCtor) {
+                        if (typeof HlsCtor !== "function") return HlsCtor;
+                        if (HlsCtor.__battvCbWrapped) return HlsCtor;
+                        try {
+                          if (HlsCtor.DefaultConfig && typeof HlsCtor.DefaultConfig === "object") {
+                            Object.assign(HlsCtor.DefaultConfig, buildCbHlsOverrides(readCbBtState()));
+                          }
+                        } catch (_) {}
+
+                        function BatTvCbHls(userCfg) {
+                          const isBt = readCbBtState();
+                          const tunedCfg = sanitizeCbHlsConfig(userCfg, isBt);
+                          const args = Array.prototype.slice.call(arguments);
+                          args[0] = tunedCfg;
+                          let inst = null;
+                          try {
+                            inst = Reflect.construct(HlsCtor, args);
+                          } catch (_) {
+                            inst = new HlsCtor(tunedCfg);
+                          }
+                          attachCbHlsInstanceHooks(inst, HlsCtor);
+                          return inst;
+                        }
+
+                        try { BatTvCbHls.prototype = HlsCtor.prototype; } catch (_) {}
+                        try { Object.setPrototypeOf(BatTvCbHls, HlsCtor); } catch (_) {}
+                        try {
+                          const keys = Object.getOwnPropertyNames(HlsCtor);
+                          for (let k = 0; k < keys.length; k++) {
+                            const prop = keys[k];
+                            if (prop === "prototype" || prop === "length" || prop === "name" || prop === "arguments" || prop === "caller") continue;
+                            if (!Object.prototype.hasOwnProperty.call(BatTvCbHls, prop)) {
+                              const desc = Object.getOwnPropertyDescriptor(HlsCtor, prop);
+                              if (desc) Object.defineProperty(BatTvCbHls, prop, desc);
+                            }
+                          }
+                        } catch (_) {}
+                        BatTvCbHls.__battvCbWrapped = true;
+                        BatTvCbHls.__battvCbRaw = HlsCtor;
+                        return BatTvCbHls;
+                      }
+
+                      let _HlsRef = window.Hls ? wrapChaturbateHlsCtor(window.Hls) : window.Hls;
+                      try {
+                        if (window.hlsInstance && !window.hlsInstance.__battvCbHooked) {
+                          attachCbHlsInstanceHooks(window.hlsInstance, _HlsRef);
+                        }
+                      } catch (_) {}
+
                       try {
                         Object.defineProperty(window, "Hls", {
                           get: function() { return _HlsRef; },
                           set: function(val) {
-                            _HlsRef = val;
-                            patchHlsMemoryOnly(val);
+                            _HlsRef = wrapChaturbateHlsCtor(val);
                           },
                           configurable: true
                         });
                       } catch (_) {}
+
+                      window.addEventListener("__battv_cb_bt_audio", function() {
+                        const isBt = readCbBtState();
+                        window.__battvCbBtAudioActive = isBt;
+                        try {
+                          if (_HlsRef && _HlsRef.DefaultConfig) {
+                            Object.assign(_HlsRef.DefaultConfig, buildCbHlsOverrides(isBt));
+                          }
+                          cbInstances.forEach(function(inst) {
+                            if (inst && inst.config) {
+                              Object.assign(inst.config, buildCbHlsOverrides(isBt));
+                            }
+                          });
+                          if (window.hlsInstance && !window.hlsInstance.__battvCbHooked) {
+                            attachCbHlsInstanceHooks(window.hlsInstance, _HlsRef);
+                          }
+                        } catch (_) {}
+                      });
 
                       let lastPath = location.pathname;
                       function notifyRouteChangeIfPathChanged() {
@@ -3952,6 +4173,20 @@ jobs:
             let customFsActive = false;
             let cbNativeTheaterActive = false;
             let cbProgrammaticClickInFlight = false;
+            let btAudioOutputActive = false;
+
+            function syncChaturbateBluetoothState(isBt) {
+              btAudioOutputActive = !!isBt;
+              if (!isChaturbate) return;
+              try {
+                const rootEl = document.documentElement;
+                if (rootEl) {
+                  rootEl.setAttribute("data-battv-bt-audio", btAudioOutputActive ? "1" : "0");
+                  rootEl.classList.toggle("__battv_cb_bt_audio", btAudioOutputActive);
+                }
+                window.dispatchEvent(new Event("__battv_cb_bt_audio"));
+              } catch (_) {}
+            }
 
             function ensureBridgeConnected() {
               if (port) return port;
@@ -4613,6 +4848,128 @@ jobs:
                 v.addEventListener("seeked", cleanMixdropOverlaysAndWakeControls);
                 document.addEventListener("fullscreenchange", wakeMxUi, true);
                 document.addEventListener("mozfullscreenchange", wakeMxUi, true);
+              } else if (isChaturbate) {
+                const isThumbPreview = v.closest(".room-list, .bio-container") &&
+                  !v.closest("#chat-player, #TheaterModePlayer, #hls_video_player, .video-js, [data-testid='video-player']");
+                if (!isThumbPreview) {
+                  try {
+                    v.preservesPitch = true;
+                    v.mozPreservesPitch = true;
+                  } catch (_) {}
+
+                  let cbHealthTimer = null;
+                  let lastCbTime = -1;
+                  let cbStallTicks = 0;
+                  let lastCbNudgeMs = 0;
+
+                  const resetCbRate = function () {
+                    try {
+                      const rate = v.playbackRate || 1;
+                      if (Math.abs(rate - 1) > 0.001 && Math.abs(rate - 1) <= 0.25) {
+                        v.playbackRate = 1;
+                        v.defaultPlaybackRate = 1;
+                      }
+                    } catch (_) {}
+                  };
+
+                  const runCbHealthCheck = function () {
+                    if (!v.isConnected || v.paused || v.ended) return;
+                    resetCbRate();
+                    if (v.readyState < 1) return;
+
+                    const now = Date.now();
+                    const t = v.currentTime || 0;
+                    if (lastCbTime >= 0 && Math.abs(t - lastCbTime) < 0.025) {
+                      cbStallTicks++;
+                    } else {
+                      cbStallTicks = 0;
+                    }
+                    lastCbTime = t;
+
+                    if (v.readyState >= 3 && cbStallTicks === 0) {
+                      try {
+                        const shell = v.closest(".video-js");
+                        if (shell) shell.classList.remove("vjs-waiting", "vjs-seeking");
+                      } catch (_) {}
+                      return;
+                    }
+
+                    if (now - lastCbNudgeMs < 2600 || !v.buffered || v.buffered.length === 0) return;
+
+                    try {
+                      let activeEnd = -1;
+                      let nextStart = -1;
+                      let nextEnd = -1;
+                      let lastRangeStart = 0;
+                      let maxBufEnd = 0;
+
+                      for (let i = 0; i < v.buffered.length; i++) {
+                        const s = v.buffered.start(i);
+                        const e = v.buffered.end(i);
+                        if (e > maxBufEnd) {
+                          lastRangeStart = s;
+                          maxBufEnd = e;
+                        }
+                        if (t >= s - 0.05 && t <= e + 0.05) {
+                          activeEnd = e;
+                        } else if (s > t + 0.03 && nextStart < 0 && (e - s) >= 0.65) {
+                          nextStart = s;
+                          nextEnd = e;
+                        }
+                      }
+
+                      const aheadLeft = activeEnd > t ? (activeEnd - t) : 0;
+
+                      if ((cbStallTicks >= 2 || v.readyState <= 2) && nextStart > t + 0.03 && nextStart - t <= 1.8 && aheadLeft <= 0.08 && nextEnd > nextStart + 0.65) {
+                        lastCbNudgeMs = now;
+                        cbStallTicks = 0;
+                        v.currentTime = nextStart + 0.12;
+                        return;
+                      }
+
+                      const driftLimit = btAudioOutputActive ? 13.0 : 11.5;
+                      const targetDepth = btAudioOutputActive ? 3.8 : 3.2;
+                      if (maxBufEnd > 0 && (maxBufEnd - t) > driftLimit && (maxBufEnd - lastRangeStart) >= (targetDepth + 0.4)) {
+                        lastCbNudgeMs = now;
+                        cbStallTicks = 0;
+                        v.currentTime = maxBufEnd - targetDepth;
+                        return;
+                      }
+
+                      if (cbStallTicks >= 3 && aheadLeft >= 2.0 && (btAudioOutputActive || v.readyState <= 2)) {
+                        lastCbNudgeMs = now;
+                        cbStallTicks = 0;
+                        const targetT = Math.min(activeEnd - 1.2, t + 0.06);
+                        if (targetT > t) {
+                          v.currentTime = targetT;
+                        }
+                      }
+                    } catch (_) {}
+                  };
+
+                  const startCbHealthMonitor = function () {
+                    resetCbRate();
+                    if (cbHealthTimer) return;
+                    cbHealthTimer = setInterval(runCbHealthCheck, 750);
+                  };
+
+                  const stopCbHealthMonitor = function () {
+                    if (cbHealthTimer) {
+                      clearInterval(cbHealthTimer);
+                      cbHealthTimer = null;
+                    }
+                    cbStallTicks = 0;
+                  };
+
+                  v.addEventListener("ratechange", resetCbRate);
+                  v.addEventListener("playing", startCbHealthMonitor);
+                  v.addEventListener("play", startCbHealthMonitor);
+                  v.addEventListener("pause", stopCbHealthMonitor);
+                  v.addEventListener("ended", stopCbHealthMonitor);
+                  if (!v.paused && !v.ended) {
+                    startCbHealthMonitor();
+                  }
+                }
               }
             }
 
@@ -5242,6 +5599,10 @@ jobs:
 
             function handleNativeMessage(msg) {
               if (!msg || !msg.type) return;
+              if (msg.type === "AUDIO_OUTPUT_STATE") {
+                syncChaturbateBluetoothState(msg.bluetooth === true);
+                return;
+              }
               if (msg.type === "WEB_INPUT_UPDATE") {
                 const el = findInputById(msg.inputId);
                 setElementValue(el, msg.value || "", msg.submit === true);
@@ -5799,6 +6160,10 @@ jobs:
               }
               if (isChaturbate) {
                 optimizeChaturbateBioImages();
+                const cbVids = document.querySelectorAll("video");
+                for (let cvi = 0; cvi < cbVids.length; cvi++) {
+                  attachStreamStabilizer(cbVids[cvi]);
+                }
               } else if (isOtherProtectedSite) {
                 nukeIsolatedSitesAdsOnce();
               } else if (!isCleanLiveStreamSite) {
