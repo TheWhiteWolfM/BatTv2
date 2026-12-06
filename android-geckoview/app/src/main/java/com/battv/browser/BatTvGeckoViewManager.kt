@@ -25,8 +25,8 @@ class BatTvGeckoViewManager(
     companion object {
         private const val TAG = "BatTvGeckoManager"
 
-        const val BATTV_SHIELD_ID = "shield_v56@battv.browser"
-        const val BATTV_SHIELD_URI = "resource://android/assets/extensions/battv_shield_v56/"
+        const val BATTV_SHIELD_ID = "shield_v57@battv.browser"
+        const val BATTV_SHIELD_URI = "resource://android/assets/extensions/battv_shield_v57/"
 
         const val NATIVE_BRIDGE_NAME = "battv_bridge"
 
@@ -225,7 +225,7 @@ class BatTvGeckoViewManager(
                   media.decoder.recycle.enabled: false
                   media.decoder.skip-to-next-key-frame.enabled: true
                   media.ruin-av-sync.enabled: false
-                  media.audio.audiosink.threshold_ms: 480.0
+                  media.audio.audiosink.threshold_ms: 400.0
                   media.av1.enabled: false
                   media.suspend-bkgnd-video.enabled: true
                   media.autoplay.default: 0
