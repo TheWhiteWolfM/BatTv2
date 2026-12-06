@@ -58,11 +58,11 @@ jobs:
           -keep class com.battv.browser.** { *; }
           EOF_PROGUARD
 
-      - name: Generar Motor Nativo Ultraligero v56 (Chaturbate 1080p+ y Audio Bluetooth)
+      - name: Generar Motor Nativo Ultraligero v57 (Chaturbate LL-HLS 1080p+ sin microparones y Audio Bluetooth)
         run: |
           set -e
           EXT_BASE="android-geckoview/app/src/main/assets/extensions"
-          SHIELD_DIR="$EXT_BASE/battv_shield_v56"
+          SHIELD_DIR="$EXT_BASE/battv_shield_v57"
           rm -rf "$EXT_BASE"
           mkdir -p "$SHIELD_DIR"
 
@@ -84,11 +84,11 @@ jobs:
           {
             "manifest_version": 2,
             "name": "Bat TV Native Shield & Cinema 60FPS Engine",
-            "version": "56.0.0",
-            "description": "Motor optimizado para Google TV 1080p: directos 1080p+ y audio Bluetooth en Chaturbate, cursor 1:1, StreamTape/Mixdrop/VOE/DOOD/Filemoon, Movy 1080p, SoloLatino y HDFull.",
+            "version": "57.0.0",
+            "description": "Motor optimizado para Google TV 1080p: Chaturbate LL-HLS 1080p+ sin microparones y audio Bluetooth estable, cursor 1:1, StreamTape/Mixdrop/VOE/DOOD/Filemoon, Movy 1080p y HDFull.",
             "browser_specific_settings": {
               "gecko": {
-                "id": "shield_v56@battv.browser",
+                "id": "shield_v57@battv.browser",
                 "strict_min_version": "115.0"
               }
             },
@@ -1230,12 +1230,9 @@ jobs:
                     filter: none !important;
                     backdrop-filter: none !important;
                     clip-path: none !important;
-                    contain: layout style !important;
                   }
                   #chat-player video, #TheaterModePlayer video, .video-js video,
                   [data-testid="video-player"] video, #hls_video_player video {
-                    transform: translateZ(0) !important;
-                    backface-visibility: hidden !important;
                     filter: none !important;
                   }
                   html.__battv_playing_inline .room-list img[src*=".gif" i],
@@ -1574,26 +1571,25 @@ jobs:
                       function buildCbHlsOverrides(isBt) {
                         return {
                           enableWorker: true,
-                          lowLatencyMode: false,
-                          backBufferLength: 2,
-                          liveBackBufferLength: 2,
-                          frontBufferFlushThreshold: 12,
-                          maxBufferLength: isBt ? 22 : 18,
-                          maxMaxBufferLength: isBt ? 30 : 26,
+                          lowLatencyMode: true,
+                          backBufferLength: 8,
+                          liveBackBufferLength: 8,
+                          maxBufferLength: isBt ? 20 : 16,
+                          maxMaxBufferLength: isBt ? 28 : 24,
                           maxBufferSize: 32 * 1024 * 1024,
-                          maxBufferHole: 0.7,
-                          maxFragLookUpTolerance: 0.35,
-                          highBufferWatchdogPeriod: 0.5,
-                          detectStallWithCurrentTimeMs: 900,
-                          nudgeOffset: 0.22,
-                          nudgeMaxRetry: 12,
-                          liveSyncDuration: isBt ? 4.1 : 3.6,
-                          liveMaxLatencyDuration: isBt ? 12.5 : 11.5,
+                          maxBufferHole: 0.35,
+                          maxFragLookUpTolerance: 0.25,
+                          highBufferWatchdogPeriod: 2.0,
+                          detectStallWithCurrentTimeMs: 1600,
+                          nudgeOffset: 0.15,
+                          nudgeMaxRetry: 5,
+                          liveSyncDuration: isBt ? 3.5 : 3.1,
+                          liveMaxLatencyDuration: isBt ? 10.5 : 9.5,
                           maxLiveSyncPlaybackRate: 1,
-                          maxAudioFramesDrift: isBt ? 5 : 4,
-                          stretchShortVideoTrack: true,
+                          maxAudioFramesDrift: isBt ? 3 : 2,
+                          stretchShortVideoTrack: false,
                           forceKeyFrameOnDiscontinuity: true,
-                          startOnSegmentBoundary: true,
+                          startOnSegmentBoundary: false,
                           useMediaCapabilities: false,
                           abrEwmaFastLive: 3,
                           abrEwmaSlowLive: 9,
@@ -1601,23 +1597,23 @@ jobs:
                           abrBandWidthFactor: 0.85,
                           abrBandWidthUpFactor: 0.65,
                           startFragPrefetch: true,
-                          fragLoadingMaxRetry: 10,
-                          manifestLoadingMaxRetry: 10,
+                          fragLoadingMaxRetry: 8,
+                          manifestLoadingMaxRetry: 8,
                           levelLoadingMaxRetry: 8,
                           fragLoadPolicy: {
                             default: {
-                              maxTimeToFirstByteMs: 5000,
-                              maxLoadTimeMs: 14000,
-                              timeoutRetry: { maxNumRetry: 6, retryDelayMs: 250, maxRetryDelayMs: 1800 },
-                              errorRetry: { maxNumRetry: 8, retryDelayMs: 400, maxRetryDelayMs: 3000 }
+                              maxTimeToFirstByteMs: 6000,
+                              maxLoadTimeMs: 15000,
+                              timeoutRetry: { maxNumRetry: 5, retryDelayMs: 250, maxRetryDelayMs: 1800 },
+                              errorRetry: { maxNumRetry: 7, retryDelayMs: 400, maxRetryDelayMs: 3000 }
                             }
                           },
                           playlistLoadPolicy: {
                             default: {
-                              maxTimeToFirstByteMs: 3500,
-                              maxLoadTimeMs: 8000,
+                              maxTimeToFirstByteMs: 8000,
+                              maxLoadTimeMs: 12000,
                               timeoutRetry: { maxNumRetry: 6, retryDelayMs: 200, maxRetryDelayMs: 1200 },
-                              errorRetry: { maxNumRetry: 8, retryDelayMs: 300, maxRetryDelayMs: 2000 }
+                              errorRetry: { maxNumRetry: 7, retryDelayMs: 300, maxRetryDelayMs: 2000 }
                             }
                           }
                         };
@@ -1657,27 +1653,6 @@ jobs:
                           } catch (_) {}
                         };
 
-                        const tryStepOverHole = function (m) {
-                          try {
-                            if (!m || m.paused || m.ended || !m.buffered || m.buffered.length === 0) return;
-                            const t = m.currentTime || 0;
-                            let aheadLeft = 0;
-                            for (let i = 0; i < m.buffered.length; i++) {
-                              const s = m.buffered.start(i);
-                              const e = m.buffered.end(i);
-                              if (t >= s - 0.04 && t <= e + 0.04) {
-                                aheadLeft = e - t;
-                              }
-                              if (s > t + 0.03 && s - t <= 1.8 && (e - s) >= 0.7) {
-                                if (aheadLeft <= 0.06) {
-                                  m.currentTime = s + 0.12;
-                                }
-                                return;
-                              }
-                            }
-                          } catch (_) {}
-                        };
-
                         if (typeof inst.on === "function") {
                           if (Ev.ERROR) {
                             inst.on(Ev.ERROR, function (_, data) {
@@ -1687,17 +1662,16 @@ jobs:
                                 const now = Date.now();
                                 if (det === "bufferStalledError" || det === "bufferSeekOverHole" || det === "bufferNudgeOnStall") {
                                   lockPlaybackRate();
-                                  tryStepOverHole(inst.media);
-                                } else if ((det === "bufferFullError" || det === "bufferAppendError") && now - lastRecoverMs > 2800) {
+                                } else if ((det === "bufferFullError" || det === "bufferAppendError") && now - lastRecoverMs > 3500) {
                                   lastRecoverMs = now;
                                   if (inst.config) {
-                                    inst.config.backBufferLength = 1;
-                                    inst.config.liveBackBufferLength = 1;
+                                    inst.config.backBufferLength = 4;
+                                    inst.config.liveBackBufferLength = 4;
                                   }
                                   if (typeof inst.recoverMediaError === "function") {
                                     inst.recoverMediaError();
                                   }
-                                } else if (data.fatal && ((HlsCtor && HlsCtor.ErrorTypes && data.type === HlsCtor.ErrorTypes.MEDIA_ERROR) || data.type === "mediaError") && now - lastRecoverMs > 2800) {
+                                } else if (data.fatal && ((HlsCtor && HlsCtor.ErrorTypes && data.type === HlsCtor.ErrorTypes.MEDIA_ERROR) || data.type === "mediaError") && now - lastRecoverMs > 3500) {
                                   lastRecoverMs = now;
                                   if (typeof inst.recoverMediaError === "function") {
                                     inst.recoverMediaError();
@@ -4920,15 +4894,15 @@ jobs:
 
                       const aheadLeft = activeEnd > t ? (activeEnd - t) : 0;
 
-                      if ((cbStallTicks >= 2 || v.readyState <= 2) && nextStart > t + 0.03 && nextStart - t <= 1.8 && aheadLeft <= 0.08 && nextEnd > nextStart + 0.65) {
+                      if (cbStallTicks >= 4 && nextStart > t + 0.05 && nextStart - t <= 2.0 && aheadLeft <= 0.06 && nextEnd > nextStart + 0.65) {
                         lastCbNudgeMs = now;
                         cbStallTicks = 0;
                         v.currentTime = nextStart + 0.12;
                         return;
                       }
 
-                      const driftLimit = btAudioOutputActive ? 13.0 : 11.5;
-                      const targetDepth = btAudioOutputActive ? 3.8 : 3.2;
+                      const driftLimit = btAudioOutputActive ? 16.0 : 14.5;
+                      const targetDepth = btAudioOutputActive ? 3.5 : 3.1;
                       if (maxBufEnd > 0 && (maxBufEnd - t) > driftLimit && (maxBufEnd - lastRangeStart) >= (targetDepth + 0.4)) {
                         lastCbNudgeMs = now;
                         cbStallTicks = 0;
@@ -4936,10 +4910,10 @@ jobs:
                         return;
                       }
 
-                      if (cbStallTicks >= 3 && aheadLeft >= 2.0 && (btAudioOutputActive || v.readyState <= 2)) {
+                      if (cbStallTicks >= 4 && aheadLeft >= 2.2) {
                         lastCbNudgeMs = now;
                         cbStallTicks = 0;
-                        const targetT = Math.min(activeEnd - 1.2, t + 0.06);
+                        const targetT = Math.min(activeEnd - 1.2, t + 0.08);
                         if (targetT > t) {
                           v.currentTime = targetT;
                         }
@@ -4950,7 +4924,7 @@ jobs:
                   const startCbHealthMonitor = function () {
                     resetCbRate();
                     if (cbHealthTimer) return;
-                    cbHealthTimer = setInterval(runCbHealthCheck, 750);
+                    cbHealthTimer = setInterval(runCbHealthCheck, 900);
                   };
 
                   const stopCbHealthMonitor = function () {
