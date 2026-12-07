@@ -25,8 +25,8 @@ class BatTvGeckoViewManager(
     companion object {
         private const val TAG = "BatTvGeckoManager"
 
-        const val BATTV_SHIELD_ID = "shield_v57@battv.browser"
-        const val BATTV_SHIELD_URI = "resource://android/assets/extensions/battv_shield_v57/"
+        const val BATTV_SHIELD_ID = "shield_v59@battv.browser"
+        const val BATTV_SHIELD_URI = "resource://android/assets/extensions/battv_shield_v59/"
 
         const val NATIVE_BRIDGE_NAME = "battv_bridge"
 
@@ -78,7 +78,11 @@ class BatTvGeckoViewManager(
             "users.vidy.st",
             "soakysecrets.com", "rokavitynagejy.com", "greatdexchange.com",
             "xadsmart.com", "agqhqaqfpiarm.com", "xblunfely.com", "mdstats.info",
-            "d11enq2rymy0yl.cloudfront.net", "greentrafsa.com", "advtpe.com"
+            "d11enq2rymy0yl.cloudfront.net", "greentrafsa.com", "advtpe.com",
+            "rapidadexchange.com", "usrpubtrck.com", "secutorlunts.cfd",
+            "ventagedecreebinnite.cyou", "nwfjkktlhmkvk.online",
+            "ghr5tbb4cvo1gbyetrb866x.cfd", "xalvnqgaundhl.website", "s0-greate.net",
+            "nwr.mmcdn.com", "bam.nr-data.net", "analytics.google.com"
         )
 
         private val SCAM_AND_AD_URL_PATTERNS = listOf(
@@ -89,7 +93,7 @@ class BatTvGeckoViewManager(
             "rotator-marketing", "/adcash-lib.php", "/wp-content/plugins/advanced-ads",
             "/wp-content/ajax-handler.php", "/wp-statistics/assets/js/tracker.js",
             "syfpd=", "gtoastr.min.js", "mtoastr.min.js", "psat.min.js", "tsat.min.js",
-            "/sdk/v1/p.js", "/scripts/movy.js"
+            "/sdk/v1/p.js", "/scripts/movy.js", "/suurl5.php"
         )
 
         private val GECKO_DISPOSABLE_CACHE_DIRS = setOf(
@@ -225,7 +229,10 @@ class BatTvGeckoViewManager(
                   media.decoder.recycle.enabled: false
                   media.decoder.skip-to-next-key-frame.enabled: true
                   media.ruin-av-sync.enabled: false
-                  media.audio.audiosink.threshold_ms: 400.0
+                  media.audio.audiosink.threshold_ms: 900.0
+                  media.video-queue.default-size: 8
+                  media.video-queue.hw-accel-size: 8
+                  media.video-queue.send-to-compositor-size: 4
                   media.av1.enabled: false
                   media.suspend-bkgnd-video.enabled: true
                   media.autoplay.default: 0
@@ -532,6 +539,7 @@ class BatTvGeckoViewManager(
                     line.contains("media.memory_cache_max_size") ||
                     line.contains("media.cache_size") ||
                     line.contains("media.audio.audiosink") ||
+                    line.contains("media.video-queue") ||
                     line.contains("media.cubeb") ||
                     line.contains("media.decoder.recycle") ||
                     line.contains("image.mem.surfacecache.max_size_kb") ||
@@ -601,7 +609,7 @@ class BatTvGeckoViewManager(
                     sub.deleteRecursively()
                 }
             }
-            if (!lowerName.contains("movy") || getFolderSize(originDir) > 32768L) {
+            if ((!lowerName.contains("movy") && !lowerName.contains("vivarium")) || getFolderSize(originDir) > 32768L) {
                 bytes += getFolderSize(originDir)
                 originDir.deleteRecursively()
             }
