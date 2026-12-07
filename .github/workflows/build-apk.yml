@@ -58,11 +58,11 @@ jobs:
           -keep class com.battv.browser.** { *; }
           EOF_PROGUARD
 
-      - name: Generar Motor Nativo Ultraligero v57 (Chaturbate LL-HLS 1080p+ sin microparones y Audio Bluetooth)
+      - name: Generar Motor Nativo Ultraligero v59 (Chaturbate 1080p60 + Bluetooth A2DP sin microparones en Chromecast HD)
         run: |
           set -e
           EXT_BASE="android-geckoview/app/src/main/assets/extensions"
-          SHIELD_DIR="$EXT_BASE/battv_shield_v57"
+          SHIELD_DIR="$EXT_BASE/battv_shield_v59"
           rm -rf "$EXT_BASE"
           mkdir -p "$SHIELD_DIR"
 
@@ -84,11 +84,11 @@ jobs:
           {
             "manifest_version": 2,
             "name": "Bat TV Native Shield & Cinema 60FPS Engine",
-            "version": "57.0.0",
-            "description": "Motor optimizado para Google TV 1080p: Chaturbate LL-HLS 1080p+ sin microparones y audio Bluetooth estable, cursor 1:1, StreamTape/Mixdrop/VOE/DOOD/Filemoon, Movy 1080p y HDFull.",
+            "version": "59.0.0",
+            "description": "Motor optimizado para Google TV 1080p: Chaturbate 1080p60 estable estilo YouTube Live + Bluetooth A2DP sin microparones, Movy y Vivarium 1080p compatible con Chromecast HD, cursor 1:1 y players aislados.",
             "browser_specific_settings": {
               "gecko": {
-                "id": "shield_v57@battv.browser",
+                "id": "shield_v59@battv.browser",
                 "strict_min_version": "115.0"
               }
             },
@@ -184,7 +184,10 @@ jobs:
               "ym.doomsarchaic.com", "users.vidy.st",
               "soakysecrets.com", "rokavitynagejy.com", "greatdexchange.com",
               "xadsmart.com", "agqhqaqfpiarm.com", "xblunfely.com", "mdstats.info",
-              "d11enq2rymy0yl.cloudfront.net", "greentrafsa.com", "advtpe.com"
+              "d11enq2rymy0yl.cloudfront.net", "greentrafsa.com", "advtpe.com",
+              "rapidadexchange.com", "usrpubtrck.com", "secutorlunts.cfd", "ventagedecreebinnite.cyou",
+              "nwfjkktlhmkvk.online", "ghr5tbb4cvo1gbyetrb866x.cfd", "xalvnqgaundhl.website", "s0-greate.net",
+              "nwr.mmcdn.com", "bam.nr-data.net", "analytics.google.com"
             ]);
 
             const PROTECTED_ROOT_SITES = new Set([
@@ -192,7 +195,8 @@ jobs:
               "livecamrips.to", "livecamrips.com", "livecamrips.net", "livecamrip.tl",
               "doramasflix.io", "doramasflix.co", "dramachino.com", "tudorama.com",
               "asialiveaction.com", "kisskh.do", "kisskh.co",
-              "sololatino.net", "movy.sx"
+              "sololatino.net", "movy.sx",
+              "vivarium.st", "vivarium.cx", "vivarium.su", "viv.st", "vivarium.wtf"
             ]);
 
             const STRICT_PLAYER_AD_HOSTS = new Set([
@@ -218,6 +222,12 @@ jobs:
               "doramasflix.io", "doramasflix.co", "dramachino.com", "tudorama.com",
               "asialiveaction.com", "kisskh.do", "kisskh.co", "embedshortener.co",
               "sololatino.net", "movy.sx", "embed69.org", "subtitles.vidy.st", "anime.vidy.st", "wecollege.net",
+              "vivarium.st", "vivarium.cx", "vivarium.su", "viv.st", "vivarium.wtf", "fuckowen.wtf",
+              "vivarium-1gz.pages.dev", "vps.ovh.ca", "vps.ovh.net",
+              "itsmeowenthankyouforyourservice.online",
+              "thereisnotimeforjokingaroundbuddywhentimeisonthelineyougottago.online",
+              "sofknslow.online", "speedtfupbro.online", "nuvviv.aayu5h.workers.dev", "sinya.st",
+              "theintrodb.org", "torrentio.strem.fun", "torbox.app",
               "hdfull.one", "hdfull.sbs", "hdfull.xin", "hdfull.love",
               "livecamrips.to", "livecamrips.com", "livecamrips.net",
               "onlyjerk.net", "onlyjerk.com", "fluidplayer.com", "tailwindcss.com",
@@ -258,7 +268,7 @@ jobs:
 
             const THIRD_PARTY_PUSH_REGEX = /(in-?page[-_.]?push|push[-_.]?(sdk|notif|worker|ad|ads|popup)|popunder|tabunder|clickunder|tag\.min\.js|\/sw\.js(\?|$)|service-?worker\.js(\?|$)|\/ntfc\.php|\/pfe\/current\/|\/invoke\.js|\/on\.js(\?|$))/i;
             const THIRD_PARTY_ROTATING_AD_PATH_REGEX = /^(?:\/[A-Za-z0-9_-]{8,28}\/\d{5,8}|\/\d{1,3}\/[0-9a-f]{24,64})(\?|$)/i;
-            const AD_SCRIPT_REGEX = /(\/[0-9a-f]{2}\/[0-9a-f]{2}\/[0-9a-f]{2}\/[0-9a-f]{32}\.js|\/[0-9a-f]{32}\/invoke\.js|\/invoke\.js|\/fingerprint-sw\.js|\/aclib\.js|\/adcash-lib\.php|\/wp-content\/plugins\/advanced-ads|\/wp-content\/ajax-handler\.php|\/wp-statistics\/assets\/js\/tracker\.js|\/tag\.min\.js|\/ntfc\.php|\/pfe\/current\/|\/popunder|\/tabunder|\/clickunder|\/inpagepush|\/socialbar|\/push-sdk|\/apu\.php|\/afu\.php|\/ciG\.[A-Za-z0-9_-]{8,}|\/b\/[A-Za-z0-9]{2,6}\/0\/P\.|\/splash\.php|[?&#]syfpd=|\/(?:g|m)toastr(?:\.min)?\.js|\/(?:p|t)SAT(?:\.min)?\.js|\/(?:js\/)?sdk\/v1\/p\.js|rotator-marketing|marketingg\.com|utm_source=pop|ad_type=pop|zoneid=|directlink|reclama-tu|felicitaciones|ruleta|1xbet|mostbet|bet365|apuestasroyal|\/scripts\/movy\.js)/i;
+            const AD_SCRIPT_REGEX = /(\/[0-9a-f]{2}\/[0-9a-f]{2}\/[0-9a-f]{2}\/[0-9a-f]{32}\.js|\/[0-9a-f]{32}\/invoke\.js|\/invoke\.js|\/fingerprint-sw\.js|\/aclib\.js|\/adcash-lib\.php|\/wp-content\/plugins\/advanced-ads|\/wp-content\/ajax-handler\.php|\/wp-statistics\/assets\/js\/tracker\.js|\/tag\.min\.js|\/ntfc\.php|\/pfe\/current\/|\/popunder|\/tabunder|\/clickunder|\/inpagepush|\/socialbar|\/push-sdk|\/apu\.php|\/afu\.php|\/suurl5\.php|\/ciG\.[A-Za-z0-9_-]{8,}|\/b\/[A-Za-z0-9]{2,6}\/0\/P\.|\/splash\.php|[?&#]syfpd=|\/(?:g|m)toastr(?:\.min)?\.js|\/(?:p|t)SAT(?:\.min)?\.js|\/(?:js\/)?sdk\/v1\/p\.js|rotator-marketing|marketingg\.com|utm_source=pop|ad_type=pop|zoneid=|directlink|reclama-tu|felicitaciones|ruleta|1xbet|mostbet|bet365|apuestasroyal|\/scripts\/movy\.js)/i;
             const ANTI_DEVTOOL_REGEX = /(disable-devtool|devtools-detector|devtools-detect|fuckadblock|blockadblock)/i;
             const VAST_PREROLL_REGEX = /([?&/](vast|preroll|midroll|postroll|ad_tag|adtag|vmap)([=&/.?_]|$)|syndication\.|splash\.php)/i;
 
@@ -553,6 +563,11 @@ jobs:
 
             const isDramachino = currentHost.includes("dramachino");
             const isMovy = currentHost === "movy.sx" || currentHost.endsWith(".movy.sx");
+            const isVivarium = currentHost === "vivarium.st" || currentHost.endsWith(".vivarium.st") ||
+                               currentHost === "vivarium.cx" || currentHost.endsWith(".vivarium.cx") ||
+                               currentHost === "vivarium.su" || currentHost.endsWith(".vivarium.su") ||
+                               currentHost === "viv.st" || currentHost.endsWith(".viv.st") ||
+                               currentHost === "vivarium.wtf" || currentHost.endsWith(".vivarium.wtf");
             const isSoloLatino = currentHost.includes("sololatino");
             const isHdFull = currentHost === "hdfull.one" || currentHost.endsWith(".hdfull.one");
             const isEmbedShortener = !isTopFrame && currentHost.includes("embedshortener");
@@ -1120,6 +1135,31 @@ jobs:
                   }
                 ` : "";
 
+                const vivariumPerfCss = isVivarium ? `
+                  .barGlass, .barShade, [class*="Glass" i],
+                  header, nav, footer {
+                    backdrop-filter: none !important;
+                    -webkit-backdrop-filter: none !important;
+                    box-shadow: none !important;
+                    text-shadow: none !important;
+                  }
+                  svg filter#liquidGlass, svg filter#liquidGlassStrong,
+                  [filter*="liquidGlass" i], [style*="liquidGlass" i] {
+                    filter: none !important;
+                    -webkit-filter: none !important;
+                  }
+                  video {
+                    transform: translateZ(0) !important;
+                    backface-visibility: hidden !important;
+                    filter: none !important;
+                  }
+                  script[src*="rapidadexchange" i],
+                  iframe[src*="rapidadexchange" i] {
+                    display: none !important;
+                    pointer-events: none !important;
+                  }
+                ` : "";
+
                 const soloLatinoAdCss = isSoloLatino ? `
                   .module_single_ads, .ads_content, .ad-banner, .wp-block-ads,
                   [id^="ads_"], [class^="ads_"], .advads-background,
@@ -1155,6 +1195,7 @@ jobs:
                   ` : ""}
                   ${doramaPerfCss}
                   ${movyPerfCss}
+                  ${vivariumPerfCss}
                   ${soloLatinoAdCss}
                   .DisplayVideo > span {
                     z-index: 99 !important;
@@ -1204,9 +1245,9 @@ jobs:
                     content-visibility: auto !important;
                     contain-intrinsic-size: auto 420px !important;
                   }
-                  [data-testid="chat-message-list"] > :nth-last-child(n+21),
-                  .msg-list-wrapper > :nth-last-child(n+21),
-                  .chat-list > :nth-last-child(n+21) {
+                  [data-testid="chat-message-list"] > :nth-last-child(n+15),
+                  .msg-list-wrapper > :nth-last-child(n+15),
+                  .chat-list > :nth-last-child(n+15) {
                     display: none !important;
                   }
                   .chat-holder, .chat-box, #chat, .msg-list-wrapper, [data-testid="chat-tab-content"], .bio-container {
@@ -1237,7 +1278,7 @@ jobs:
                   }
                   html.__battv_playing_inline .room-list img[src*=".gif" i],
                   html.__battv_playing_inline .bio-container img[src*=".gif" i] {
-                    visibility: hidden !important;
+                    display: none !important;
                   }
                   html.__battv_lock_scroll .bio-container,
                   html.__battv_lock_scroll #tabs_content_container,
@@ -1245,12 +1286,28 @@ jobs:
                   html.__battv_lock_scroll .footer,
                   html.__battv_lock_scroll #header,
                   html.__battv_lock_scroll .nav-bar,
-                  html.__battv_lock_scroll .room-list {
-                    display: none !important;
-                  }
+                  html.__battv_lock_scroll .room-list,
+                  html.__battv_lock_scroll .chat-holder,
+                  html.__battv_lock_scroll .chat-box,
+                  html.__battv_lock_scroll #chat,
                   html.__battv_lock_scroll .msg-list-wrapper,
-                  html.__battv_lock_scroll [data-testid="chat-message-list"] {
-                    visibility: hidden !important;
+                  html.__battv_lock_scroll [data-testid="chat-message-list"],
+                  html.__battv_lock_scroll [data-testid="chat-tab-content"],
+                  html.__battv_cb_fs_clean .bio-container,
+                  html.__battv_cb_fs_clean #tabs_content_container,
+                  html.__battv_cb_fs_clean #footer,
+                  html.__battv_cb_fs_clean .footer,
+                  html.__battv_cb_fs_clean #header,
+                  html.__battv_cb_fs_clean .nav-bar,
+                  html.__battv_cb_fs_clean .room-list,
+                  html.__battv_cb_fs_clean .chat-holder,
+                  html.__battv_cb_fs_clean .chat-box,
+                  html.__battv_cb_fs_clean #chat,
+                  html.__battv_cb_fs_clean .msg-list-wrapper,
+                  html.__battv_cb_fs_clean [data-testid="chat-message-list"],
+                  html.__battv_cb_fs_clean [data-testid="chat-tab-content"] {
+                    display: none !important;
+                    content-visibility: hidden !important;
                     pointer-events: none !important;
                   }
                   ` : `
@@ -1557,6 +1614,92 @@ jobs:
                         return origCanPlay.apply(this, arguments);
                       };
 
+                      function stripCbLlHls(txt) {
+                        try {
+                          if (!txt || (txt.indexOf("#EXT-X-PART") === -1 && txt.indexOf("#EXT-X-SERVER-CONTROL") === -1)) return txt;
+                          const lines = String(txt).split(/\\r?\\n/);
+                          const out = [];
+                          for (let i = 0; i < lines.length; i++) {
+                            const ln = lines[i];
+                            if (/^#EXT-X-(?:PART:|PART-INF:|PRELOAD-HINT:|SERVER-CONTROL:|RENDITION-REPORT:)/i.test(ln)) continue;
+                            out.push(ln);
+                          }
+                          return out.join("\\n");
+                        } catch (_) {
+                          return txt;
+                        }
+                      }
+
+                      if (typeof window.fetch === "function") {
+                        const origCbFetch = window.fetch;
+                        window.fetch = async function(inp) {
+                          const reqUrl = typeof inp === "string" ? inp : (inp && inp.url) || "";
+                          const resp = await origCbFetch.apply(this, arguments);
+                          try {
+                            if (resp && resp.ok && reqUrl.indexOf(".m3u8") !== -1 && !/\\.(?:m4s|mp4|ts|vtt|jpg|png|webp)(?:\\?|$)/i.test(reqUrl)) {
+                              const rawTxt = await resp.clone().text();
+                              const fltTxt = stripCbLlHls(rawTxt);
+                              if (fltTxt !== rawTxt) {
+                                return new Response(fltTxt, { status: resp.status, statusText: resp.statusText, headers: resp.headers });
+                              }
+                            }
+                          } catch (_) {}
+                          return resp;
+                        };
+                      }
+
+                      if (window.XMLHttpRequest && window.XMLHttpRequest.prototype) {
+                        const origCbXhrOpen = window.XMLHttpRequest.prototype.open;
+                        const origCbXhrSend = window.XMLHttpRequest.prototype.send;
+                        const dCbRespText = Object.getOwnPropertyDescriptor(window.XMLHttpRequest.prototype, "responseText");
+                        const dCbResp = Object.getOwnPropertyDescriptor(window.XMLHttpRequest.prototype, "response");
+                        window.XMLHttpRequest.prototype.open = function(_m, u) {
+                          try {
+                            const su = String(u || "");
+                            this.__battvCbM3u8 = su.indexOf(".m3u8") !== -1 && !/\\.(?:m4s|mp4|ts|vtt)(?:\\?|$)/i.test(su);
+                          } catch (_) {}
+                          return origCbXhrOpen.apply(this, arguments);
+                        };
+                        window.XMLHttpRequest.prototype.send = function() {
+                          if (this.__battvCbM3u8 && dCbRespText && dCbRespText.get && !this.__battvCbXhrWrapped) {
+                            this.__battvCbXhrWrapped = true;
+                            const xhr = this;
+                            let cachedTxt = null;
+                            const getCleanPlaylist = function() {
+                              try {
+                                if (xhr.readyState !== 4 || xhr.status < 200 || xhr.status >= 300) return null;
+                                if (xhr.responseType && xhr.responseType !== "text") return null;
+                                if (cachedTxt !== null) return cachedTxt;
+                                cachedTxt = stripCbLlHls(dCbRespText.get.call(xhr));
+                                return cachedTxt;
+                              } catch (_) { return null; }
+                            };
+                            try {
+                              Object.defineProperty(xhr, "responseText", {
+                                configurable: true,
+                                get: function() {
+                                  const f = getCleanPlaylist();
+                                  return f !== null ? f : dCbRespText.get.call(xhr);
+                                }
+                              });
+                              if (dCbResp && dCbResp.get) {
+                                Object.defineProperty(xhr, "response", {
+                                  configurable: true,
+                                  get: function() {
+                                    if (!xhr.responseType || xhr.responseType === "text") {
+                                      const f = getCleanPlaylist();
+                                      if (f !== null) return f;
+                                    }
+                                    return dCbResp.get.call(xhr);
+                                  }
+                                });
+                              }
+                            } catch (_) {}
+                          }
+                          return origCbXhrSend.apply(this, arguments);
+                        };
+                      }
+
                       const cbInstances = new Set();
                       function readCbBtState() {
                         try {
@@ -1571,29 +1714,29 @@ jobs:
                       function buildCbHlsOverrides(isBt) {
                         return {
                           enableWorker: true,
-                          lowLatencyMode: true,
-                          backBufferLength: 8,
-                          liveBackBufferLength: 8,
-                          maxBufferLength: isBt ? 20 : 16,
-                          maxMaxBufferLength: isBt ? 28 : 24,
-                          maxBufferSize: 32 * 1024 * 1024,
-                          maxBufferHole: 0.35,
+                          lowLatencyMode: false,
+                          backBufferLength: 3,
+                          liveBackBufferLength: 3,
+                          maxBufferLength: isBt ? 16 : 14,
+                          maxMaxBufferLength: isBt ? 22 : 18,
+                          maxBufferSize: 18 * 1024 * 1024,
+                          maxBufferHole: 0.5,
                           maxFragLookUpTolerance: 0.25,
-                          highBufferWatchdogPeriod: 2.0,
-                          detectStallWithCurrentTimeMs: 1600,
-                          nudgeOffset: 0.15,
-                          nudgeMaxRetry: 5,
-                          liveSyncDuration: isBt ? 3.5 : 3.1,
-                          liveMaxLatencyDuration: isBt ? 10.5 : 9.5,
+                          highBufferWatchdogPeriod: 2.5,
+                          detectStallWithCurrentTimeMs: 2200,
+                          nudgeOffset: 0.2,
+                          nudgeMaxRetry: 6,
+                          liveSyncDuration: isBt ? 5.0 : 4.5,
+                          liveMaxLatencyDuration: isBt ? 13.5 : 12.0,
                           maxLiveSyncPlaybackRate: 1,
-                          maxAudioFramesDrift: isBt ? 3 : 2,
+                          maxAudioFramesDrift: isBt ? 10 : 6,
                           stretchShortVideoTrack: false,
                           forceKeyFrameOnDiscontinuity: true,
-                          startOnSegmentBoundary: false,
+                          startOnSegmentBoundary: true,
                           useMediaCapabilities: false,
                           abrEwmaFastLive: 3,
                           abrEwmaSlowLive: 9,
-                          abrEwmaDefaultEstimate: 5500000,
+                          abrEwmaDefaultEstimate: 8000000,
                           abrBandWidthFactor: 0.85,
                           abrBandWidthUpFactor: 0.65,
                           startFragPrefetch: true,
@@ -1612,7 +1755,7 @@ jobs:
                             default: {
                               maxTimeToFirstByteMs: 8000,
                               maxLoadTimeMs: 12000,
-                              timeoutRetry: { maxNumRetry: 6, retryDelayMs: 200, maxRetryDelayMs: 1200 },
+                              timeoutRetry: { maxNumRetry: 6, retryDelayMs: 250, maxRetryDelayMs: 1500 },
                               errorRetry: { maxNumRetry: 7, retryDelayMs: 300, maxRetryDelayMs: 2000 }
                             }
                           }
@@ -1662,11 +1805,18 @@ jobs:
                                 const now = Date.now();
                                 if (det === "bufferStalledError" || det === "bufferSeekOverHole" || det === "bufferNudgeOnStall") {
                                   lockPlaybackRate();
-                                } else if ((det === "bufferFullError" || det === "bufferAppendError") && now - lastRecoverMs > 3500) {
+                                } else if (det === "bufferFullError" && now - lastRecoverMs > 2500) {
+                                  lastRecoverMs = now;
+                                  const cur = (inst.media && Number.isFinite(inst.media.currentTime)) ? inst.media.currentTime : 0;
+                                  if (Ev.BUFFER_FLUSHING && typeof inst.trigger === "function" && cur > 2.5) {
+                                    inst.trigger(Ev.BUFFER_FLUSHING, { startOffset: 0, endOffset: cur - 1.5, type: "video" });
+                                    inst.trigger(Ev.BUFFER_FLUSHING, { startOffset: 0, endOffset: cur - 1.5, type: "audio" });
+                                  }
+                                } else if (det === "bufferAppendError" && now - lastRecoverMs > 3500) {
                                   lastRecoverMs = now;
                                   if (inst.config) {
-                                    inst.config.backBufferLength = 4;
-                                    inst.config.liveBackBufferLength = 4;
+                                    inst.config.backBufferLength = 3;
+                                    inst.config.liveBackBufferLength = 3;
                                   }
                                   if (typeof inst.recoverMediaError === "function") {
                                     inst.recoverMediaError();
@@ -2339,6 +2489,306 @@ jobs:
                         } catch (_) {}
                       }
 
+                      if (${isMovy || isVivarium ? "true" : "false"}) {
+                        try {
+                          const origMsIsTypeSupported = (window.MediaSource && typeof window.MediaSource.isTypeSupported === "function")
+                            ? window.MediaSource.isTypeSupported.bind(window.MediaSource)
+                            : null;
+
+                          function isIncompatibleForChromecastHd(w, h, codecStr) {
+                            if (w > 1920 || h > 1088) return true;
+                            if (codecStr) {
+                              const cs = String(codecStr).toLowerCase();
+                              const m = cs.match(/avc1\\.[0-9a-f]{4}([0-9a-f]{2})/);
+                              if (m) {
+                                const lvl = parseInt(m[1], 16);
+                                if (Number.isFinite(lvl) && lvl > 42) return true;
+                              }
+                              const hevc = cs.match(/(?:hvc1|hev1)\\.(\\d+)\\.\\d+\\.[lh](\\d+)/);
+                              if (hevc && parseInt(hevc[2], 10) > 123) return true;
+                              if (/(?:hvc1|hev1)/i.test(cs) && origMsIsTypeSupported) {
+                                try {
+                                  if (!origMsIsTypeSupported('video/mp4; codecs="' + cs + '"')) return true;
+                                } catch (_) {}
+                              }
+                            }
+                            return false;
+                          }
+
+                          function parseMp4InitBoxInfo(buf) {
+                            try {
+                              const u8 = buf instanceof Uint8Array
+                                ? buf
+                                : (ArrayBuffer.isView(buf) ? new Uint8Array(buf.buffer, buf.byteOffset, buf.byteLength) : (buf instanceof ArrayBuffer ? new Uint8Array(buf) : null));
+                              if (!u8 || u8.length < 24) return null;
+                              const readU32 = function(p) {
+                                return ((u8[p] << 24) | (u8[p + 1] << 16) | (u8[p + 2] << 8) | u8[p + 3]) >>> 0;
+                              };
+                              const readType = function(p) {
+                                return String.fromCharCode(u8[p], u8[p + 1], u8[p + 2], u8[p + 3]);
+                              };
+                              const toHex2 = function(n) {
+                                return (n < 16 ? "0" : "") + (n & 255).toString(16);
+                              };
+                              let outW = 0, outH = 0, outCodec = "";
+                              const stack = [[0, u8.length]];
+                              let guard = 0;
+                              while (stack.length > 0 && guard < 512) {
+                                guard++;
+                                const range = stack.pop();
+                                let off = range[0];
+                                const lim = range[1];
+                                while (off + 8 <= lim) {
+                                  let sz = readU32(off);
+                                  const tp = readType(off + 4);
+                                  if (sz === 0) sz = lim - off;
+                                  if (sz < 8 || off + sz > lim) break;
+                                  const boxEnd = off + sz;
+                                  if (tp === "moov" || tp === "trak" || tp === "mdia" || tp === "minf" || tp === "stbl") {
+                                    stack.push([off + 8, boxEnd]);
+                                  } else if (tp === "stsd" && off + 16 < boxEnd) {
+                                    let eOff = off + 16;
+                                    while (eOff + 8 <= boxEnd) {
+                                      let eSz = readU32(eOff);
+                                      const eTp = readType(eOff + 4);
+                                      if (eSz < 8 || eOff + eSz > boxEnd) break;
+                                      if ((eTp === "avc1" || eTp === "avc3" || eTp === "hev1" || eTp === "hvc1") && eOff + 36 <= eOff + eSz) {
+                                        const vw = (u8[eOff + 32] << 8) | u8[eOff + 33];
+                                        const vh = (u8[eOff + 34] << 8) | u8[eOff + 35];
+                                        if (vw > outW) outW = vw;
+                                        if (vh > outH) outH = vh;
+                                        let sOff = eOff + 86;
+                                        while (sOff + 8 <= eOff + eSz) {
+                                          const sSz = readU32(sOff);
+                                          const sTp = readType(sOff + 4);
+                                          if (sSz < 8 || sOff + sSz > eOff + eSz) break;
+                                          if (sTp === "avcC" && sSz >= 12) {
+                                            outCodec = "avc1." + toHex2(u8[sOff + 9]) + toHex2(u8[sOff + 10]) + toHex2(u8[sOff + 11]);
+                                          } else if (sTp === "hvcC" && sSz >= 21) {
+                                            outCodec = "hvc1.1.6.L" + u8[sOff + 20];
+                                          }
+                                          sOff += sSz;
+                                        }
+                                      }
+                                      eOff += eSz;
+                                    }
+                                  }
+                                  off = boxEnd;
+                                }
+                              }
+                              if (outW > 0 || outCodec) return { w: outW, h: outH, codec: outCodec };
+                            } catch (_) {}
+                            return null;
+                          }
+
+                          function filterMasterM3u8ForChromecastHd(txt) {
+                            try {
+                              if (!txt || txt.indexOf("#EXT-X-STREAM-INF") === -1) return txt;
+                              const lines = String(txt).replace(/\\r\\n/g, "\\n").split("\\n");
+                              const prefix = [];
+                              const variants = [];
+                              let sawVariant = false;
+                              for (let i = 0; i < lines.length; i++) {
+                                const ln = lines[i];
+                                if (ln.indexOf("#EXT-X-STREAM-INF:") === 0) {
+                                  sawVariant = true;
+                                  let uri = "";
+                                  while (i + 1 < lines.length) {
+                                    const nxt = lines[++i];
+                                    if (!nxt || nxt.indexOf("#") === 0) {
+                                      if (nxt) prefix.push(nxt);
+                                      continue;
+                                    }
+                                    uri = nxt;
+                                    break;
+                                  }
+                                  const rm = ln.match(/RESOLUTION=(\\d+)x(\\d+)/i);
+                                  const cm = ln.match(/CODECS="([^"]+)"/i);
+                                  const vw = rm ? parseInt(rm[1], 10) : 0;
+                                  const vh = rm ? parseInt(rm[2], 10) : 0;
+                                  const cc = cm ? cm[1] : "";
+                                  const ok = !isIncompatibleForChromecastHd(vw, vh, cc);
+                                  variants.push({ info: ln, uri: uri, ok: ok });
+                                } else if (ln.indexOf("#EXT-X-I-FRAME-STREAM-INF:") === 0) {
+                                  const rm = ln.match(/RESOLUTION=(\\d+)x(\\d+)/i);
+                                  const cm = ln.match(/CODECS="([^"]+)"/i);
+                                  const vw = rm ? parseInt(rm[1], 10) : 0;
+                                  const vh = rm ? parseInt(rm[2], 10) : 0;
+                                  const cc = cm ? cm[1] : "";
+                                  if (!isIncompatibleForChromecastHd(vw, vh, cc)) {
+                                    prefix.push(ln);
+                                  }
+                                } else if (!sawVariant || ln.trim() !== "") {
+                                  prefix.push(ln);
+                                }
+                              }
+                              if (variants.length > 1) {
+                                const compat = variants.filter(function(v) { return v.ok; });
+                                if (compat.length >= 1 && compat.length < variants.length) {
+                                  const out = prefix.slice();
+                                  for (let k = 0; k < compat.length; k++) {
+                                    out.push(compat[k].info);
+                                    if (compat[k].uri) out.push(compat[k].uri);
+                                  }
+                                  return out.join("\\n");
+                                }
+                              }
+                            } catch (_) {}
+                            return txt;
+                          }
+
+                          window.__battvIsIncompatHd = isIncompatibleForChromecastHd;
+                          window.__battvParseMp4Init = parseMp4InitBoxInfo;
+
+                          if (origMsIsTypeSupported) {
+                            try {
+                              window.MediaSource.isTypeSupported = function(mime) {
+                                if (!origMsIsTypeSupported(mime)) return false;
+                                try {
+                                  const s = String(mime || "").toLowerCase();
+                                  const avc = s.match(/avc1\\.[0-9a-f]{4}([0-9a-f]{2})/);
+                                  if (avc && parseInt(avc[1], 16) > 42) return false;
+                                } catch (_) {}
+                                return true;
+                              };
+                            } catch (_) {}
+                          }
+
+                          if (typeof window.fetch === "function") {
+                            const origHdFetch = window.fetch;
+                            window.fetch = async function(inp) {
+                              const reqUrl = typeof inp === "string" ? inp : (inp && inp.url) || "";
+                              const resp = await origHdFetch.apply(this, arguments);
+                              try {
+                                if (resp && resp.ok && (/m3u8|master|playlist|\\\/api\\\/c\\b/i.test(reqUrl) || /mpegurl|m3u8/i.test((resp.headers && resp.headers.get && resp.headers.get("content-type")) || "")) && !/\\.(?:ts|m4s|mp4|webm|jpg|png|webp|vtt)(?:\\?|$)/i.test(reqUrl)) {
+                                  const rawTxt = await resp.clone().text();
+                                  if (rawTxt && rawTxt.indexOf("#EXT-X-STREAM-INF") !== -1) {
+                                    const filtTxt = filterMasterM3u8ForChromecastHd(rawTxt);
+                                    if (filtTxt !== rawTxt) {
+                                      return new Response(filtTxt, { status: resp.status, statusText: resp.statusText, headers: resp.headers });
+                                    }
+                                  }
+                                }
+                              } catch (_) {}
+                              return resp;
+                            };
+                          }
+
+                          if (window.XMLHttpRequest && window.XMLHttpRequest.prototype) {
+                            const origXhrOpenHd = window.XMLHttpRequest.prototype.open;
+                            const origXhrSendHd = window.XMLHttpRequest.prototype.send;
+                            const descRespText = Object.getOwnPropertyDescriptor(window.XMLHttpRequest.prototype, "responseText");
+                            const descResp = Object.getOwnPropertyDescriptor(window.XMLHttpRequest.prototype, "response");
+                            window.XMLHttpRequest.prototype.open = function(m, u) {
+                              try {
+                                this.__battvCheckM3u8 = typeof u === "string" && /m3u8|master|playlist|\\\/api\\\/c\\b/i.test(u) && !/\\.(?:ts|m4s|mp4|webm|vtt)(?:\\?|$)/i.test(u);
+                              } catch (_) {}
+                              return origXhrOpenHd.apply(this, arguments);
+                            };
+                            window.XMLHttpRequest.prototype.send = function() {
+                              if (this.__battvCheckM3u8 && descRespText && descRespText.get && !this.__battvXhrWrapped) {
+                                this.__battvXhrWrapped = true;
+                                const xhr = this;
+                                let cachedFiltered = null;
+                                const getFiltered = function() {
+                                  try {
+                                    if (xhr.readyState !== 4 || xhr.status < 200 || xhr.status >= 300) return null;
+                                    if (xhr.responseType && xhr.responseType !== "text") return null;
+                                    if (cachedFiltered !== null) return cachedFiltered;
+                                    const raw = descRespText.get.call(xhr);
+                                    cachedFiltered = (typeof raw === "string" && raw.indexOf("#EXT-X-STREAM-INF") !== -1) ? filterMasterM3u8ForChromecastHd(raw) : raw;
+                                    return cachedFiltered;
+                                  } catch (_) { return null; }
+                                };
+                                try {
+                                  Object.defineProperty(xhr, "responseText", {
+                                    configurable: true,
+                                    get: function() {
+                                      const f = getFiltered();
+                                      return f !== null ? f : descRespText.get.call(xhr);
+                                    }
+                                  });
+                                  if (descResp && descResp.get) {
+                                    Object.defineProperty(xhr, "response", {
+                                      configurable: true,
+                                      get: function() {
+                                        if (!xhr.responseType || xhr.responseType === "text") {
+                                          const f = getFiltered();
+                                          if (f !== null) return f;
+                                        }
+                                        return descResp.get.call(xhr);
+                                      }
+                                    });
+                                  }
+                                } catch (_) {}
+                              }
+                              return origXhrSendHd.apply(this, arguments);
+                            };
+                          }
+
+                          if (window.SourceBuffer && window.SourceBuffer.prototype && typeof window.SourceBuffer.prototype.appendBuffer === "function") {
+                            const origSbAppend = window.SourceBuffer.prototype.appendBuffer;
+                            window.SourceBuffer.prototype.appendBuffer = function(data) {
+                              try {
+                                const u8 = data instanceof Uint8Array
+                                  ? data
+                                  : (ArrayBuffer.isView(data) ? new Uint8Array(data.buffer, data.byteOffset, data.byteLength) : (data instanceof ArrayBuffer ? new Uint8Array(data) : null));
+                                if (u8 && u8.byteLength >= 36) {
+                                  const tp = String.fromCharCode(u8[4], u8[5], u8[6], u8[7]);
+                                  if (tp === "ftyp" || tp === "moov") {
+                                    const info = parseMp4InitBoxInfo(u8);
+                                    if (info && (info.w > 0 || info.codec) && isIncompatibleForChromecastHd(info.w, info.h, info.codec)) {
+                                      if (typeof window.__battvOnIncompatInitSegment === "function") {
+                                        try { window.__battvOnIncompatInitSegment(info); } catch (_) {}
+                                      }
+                                      throw new DOMException("Chromecast HD incompatible segment: " + info.w + "x" + info.h + " " + info.codec, "NotSupportedError");
+                                    }
+                                  }
+                                }
+                              } catch (err) {
+                                if (err && err.name === "NotSupportedError") throw err;
+                              }
+                              return origSbAppend.apply(this, arguments);
+                            };
+                          }
+                        } catch (_) {}
+                      }
+
+                      if (${isVivarium ? "true" : "false"}) {
+                        try {
+                          const filterVivariumStreamsObj = function(obj) {
+                            try {
+                              if (!obj || typeof obj !== "object") return obj;
+                              if (Array.isArray(obj.streams) && obj.streams.length > 1) {
+                                const safe = obj.streams.filter(function(st) {
+                                  if (!st || typeof st !== "object") return false;
+                                  const q = String(st.quality || "").toLowerCase();
+                                  const r = Number(st.rank) || 0;
+                                  if (st.hevc === true || st.hdr === true) return false;
+                                  if (q.includes("2160") || q.includes("4k") || r >= 2000) return false;
+                                  return true;
+                                });
+                                if (safe.length > 0 && safe.length < obj.streams.length) {
+                                  obj.streams = safe;
+                                }
+                              }
+                            } catch (_) {}
+                            return obj;
+                          };
+                          const origVivJsonParse = JSON.parse;
+                          JSON.parse = function() {
+                            const res = origVivJsonParse.apply(this, arguments);
+                            return filterVivariumStreamsObj(res);
+                          };
+                          if (window.Response && window.Response.prototype && typeof window.Response.prototype.json === "function") {
+                            const origRespJson = window.Response.prototype.json;
+                            window.Response.prototype.json = function() {
+                              return origRespJson.apply(this, arguments).then(filterVivariumStreamsObj);
+                            };
+                          }
+                        } catch (_) {}
+                      }
+
                       if (${isMovy ? "true" : "false"}) {
                         try {
                           try { window.sessionStorage.setItem("ads-enabled-session", "false"); } catch (_) {}
@@ -2369,6 +2819,7 @@ jobs:
                             return st;
                           }
 
+                          window.__battvActiveMovyHls = null;
                           window.__battvMovyPendingSwitch = null;
                           window.__battvMovyLastPlaySnapshot = { time: 0, wasPlaying: false, at: 0 };
                           window.__battvMovyDesiredHeight = { height: 0, at: 0 };
@@ -2376,6 +2827,7 @@ jobs:
                             urlKey: "",
                             failedServers: new Set(),
                             attempts: 0,
+                            steppedDown720: false,
                             lastSwitchAt: 0,
                             lastUserPauseAt: 0,
                             lastAutoSrvAt: 0
@@ -2391,6 +2843,7 @@ jobs:
                               movyFallbackState.urlKey = k;
                               movyFallbackState.failedServers.clear();
                               movyFallbackState.attempts = 0;
+                              movyFallbackState.steppedDown720 = false;
                             }
                           }
 
@@ -2402,14 +2855,15 @@ jobs:
                               capLevelOnFPSDrop: false,
                               useMediaCapabilities: false,
                               enableSoftwareAES: false,
-                              maxBufferLength: 8,
-                              maxMaxBufferLength: 14,
-                              maxBufferSize: 14 * 1024 * 1024,
+                              maxBufferLength: 10,
+                              maxMaxBufferLength: 16,
+                              maxBufferSize: 16 * 1024 * 1024,
                               backBufferLength: 3,
-                              frontBufferFlushThreshold: 16,
+                              frontBufferFlushThreshold: 18,
                               startFragPrefetch: true,
                               testBandwidth: false,
-                              abrEwmaDefaultEstimate: 8000000,
+                              startLevel: -1,
+                              abrEwmaDefaultEstimate: 25000000,
                               nudgeOffset: 0.15,
                               nudgeMaxRetry: 8,
                               maxStarvationDelay: 4,
@@ -2430,7 +2884,23 @@ jobs:
                             return Number.isFinite(n) && n > 0 ? n : 0;
                           }
 
-                          function isIncompatibleForChromecastHd(w, h, codecStr) {
+                          window.__battvMovyPickInitialSource = function(sources, cmpFn) {
+                            try {
+                              if (!Array.isArray(sources) || !sources.length) return sources && sources[0];
+                              const sorted = sources.slice().sort(function(a, b) {
+                                return cmpFn(String(a && a.quality || ""), String(b && b.quality || ""));
+                              });
+                              const compat = sorted.find(function(s) {
+                                const h = parseMovyTargetHeight(s);
+                                return h === 0 || h <= 1088;
+                              });
+                              return compat || sorted[0];
+                            } catch (_) {
+                              return sources && sources[0];
+                            }
+                          };
+
+                          const isIncompatibleForChromecastHd = window.__battvIsIncompatHd || function(w, h, codecStr) {
                             if (w > 1920 || h > 1088) return true;
                             if (codecStr) {
                               const cs = String(codecStr).toLowerCase();
@@ -2439,11 +2909,9 @@ jobs:
                                 const lvl = parseInt(m[1], 16);
                                 if (Number.isFinite(lvl) && lvl > 42) return true;
                               }
-                              const hevc = cs.match(/(?:hvc1|hev1)\\.(\\d+)\\.\\d+\\.[lh](\\d+)/);
-                              if (hevc && parseInt(hevc[2], 10) > 123) return true;
                             }
                             return false;
-                          }
+                          };
 
                           function pickCompatible1080Level(hls) {
                             if (!hls || !hls.levels || !hls.levels.length) return -1;
@@ -2504,12 +2972,56 @@ jobs:
                             return false;
                           }
 
+                          function stepDownMovyTo720(hls) {
+                            try {
+                              if (movyFallbackState.steppedDown720) return false;
+                              movyFallbackState.steppedDown720 = true;
+                              const now = Date.now();
+                              window.__battvMovyDesiredHeight = { height: 720, at: now };
+                              const media = (hls && hls.media) || document.querySelector("#vp-shell video, [data-testid='video-element']");
+                              window.__battvMovyPendingSwitch = {
+                                time: (media && Number.isFinite(media.currentTime) && media.currentTime > 0.5) ? media.currentTime : 0,
+                                wasPlaying: true,
+                                targetHeight: 720,
+                                fromFallback: false,
+                                at: now
+                              };
+                              if (hls) {
+                                try {
+                                  hls.__battvDestroyed = true;
+                                  hls.destroy();
+                                } catch (_) {}
+                              }
+                              const qBtn = Array.from(document.querySelectorAll("button, [role='menuitem'], [role='menuitemradio']"))
+                                .find(function(b) { return /^720p?(?:\\s|$)/i.test((b.textContent || "").trim()); });
+                              if (qBtn) {
+                                qBtn.click();
+                                return true;
+                              }
+                              const srvStore = window.__battvMovyServerStore;
+                              if (srvStore && srvStore.getState && typeof srvStore.getState().setActiveServer === "function") {
+                                srvStore.getState().setActiveServer("Miami");
+                                setTimeout(function() {
+                                  try {
+                                    const b720 = Array.from(document.querySelectorAll("button, [role='menuitem'], [role='menuitemradio']"))
+                                      .find(function(b) { return /^720p?(?:\\s|$)/i.test((b.textContent || "").trim()); });
+                                    if (b720) b720.click();
+                                  } catch (_) {}
+                                }, 1200);
+                                return true;
+                              }
+                            } catch (_) {}
+                            return false;
+                          }
+
                           function triggerMovy1080ServerFallback(hls, _reason) {
                             try {
                               syncMovyEpisodeState();
                               const now = Date.now();
-                              if (now - movyFallbackState.lastSwitchAt < 1200) return false;
-                              if (movyFallbackState.attempts >= 5) return false;
+                              if (now - movyFallbackState.lastSwitchAt < 900) return false;
+                              if (movyFallbackState.attempts >= 7) {
+                                return stepDownMovyTo720(hls);
+                              }
                               const srvStore = window.__battvMovyServerStore;
                               if (!srvStore || !srvStore.getState) return false;
                               const st = srvStore.getState();
@@ -2522,12 +3034,18 @@ jobs:
                                 return s && s.name && String(s.name).toLowerCase() === activeName.toLowerCase();
                               }) || servers[0];
                               const curName = activeName || (curSrv && curSrv.name ? String(curSrv.name) : "");
-                              if (curName) {
-                                movyFallbackState.failedServers.add(curName.toLowerCase());
+                              const curLow = curName.toLowerCase();
+                              const isIncompat = String(_reason || "").indexOf("incompat") !== -1 || String(_reason || "").indexOf("Incompat") !== -1;
+                              if (curLow) {
+                                movyFallbackState.failedServers.add(curLow);
+                                if (isIncompat && (curLow === "miami" || curLow === "boise")) {
+                                  movyFallbackState.failedServers.add("miami");
+                                  movyFallbackState.failedServers.add("boise");
+                                }
                               }
                               const curNote = String((curSrv && curSrv.note) || "").toLowerCase();
                               const isCurSpecialAudio = /spanish|hindi|french|german|dub|sub/i.test(curNote);
-                              const preferred = ["phoenix", "reno", "oakland", "atlanta", "vegas", "seattle", "dallas", "chicago", "denver", "portland", "austin"];
+                              const preferred = ["phoenix", "reno", "oakland", "chicago", "vegas", "seattle", "portland", "nashville", "austin", "atlanta", "dallas"];
                               let nextSrv = null;
                               for (let p = 0; p < preferred.length; p++) {
                                 const want = preferred[p];
@@ -2555,7 +3073,9 @@ jobs:
                                   break;
                                 }
                               }
-                              if (!nextSrv || !nextSrv.name) return false;
+                              if (!nextSrv || !nextSrv.name) {
+                                return stepDownMovyTo720(hls);
+                              }
                               const media = (hls && hls.media) || document.querySelector("#vp-shell video, [data-testid='video-element']");
                               const snap = window.__battvMovyPendingSwitch || window.__battvMovyLastPlaySnapshot;
                               const resumeTime = (media && Number.isFinite(media.currentTime) && media.currentTime > 0.5)
@@ -2603,10 +3123,22 @@ jobs:
                             }
                           }
 
+                          window.__battvOnIncompatInitSegment = function(info) {
+                            try {
+                              const hls = window.__battvActiveMovyHls;
+                              if (hls && !hls.__battvDestroyed && isMovyLoading1080(hls)) {
+                                triggerMovy1080ServerFallback(hls, "sbIncompat:" + info.w + "x" + info.h + ":" + info.codec);
+                              }
+                            } catch (_) {}
+                          };
+
                           function watchMovy1080Health(hls, HlsCls) {
                             try {
-                              if (!hls || hls.__battvHealthWatched) return;
+                              if (!hls) return;
+                              window.__battvActiveMovyHls = hls;
+                              if (hls.__battvHealthWatched) return;
                               hls.__battvHealthWatched = true;
+                              hls.__battvLastActivityAt = Date.now();
                               const origDestroy = typeof hls.destroy === "function" ? hls.destroy : null;
                               if (origDestroy && !hls.__battvDestroyWrapped) {
                                 hls.__battvDestroyWrapped = true;
@@ -2619,16 +3151,22 @@ jobs:
                                   return origDestroy.apply(this, arguments);
                                 };
                               }
+                              const markActive = function() {
+                                if (hls && !hls.__battvDestroyed) hls.__battvLastActivityAt = Date.now();
+                              };
                               const checkTrackCompat = function(data) {
                                 if (!hls || hls.__battvDestroyed || !data) return;
-                                const vTrack = data.video || (data.tracks && data.tracks.video) || null;
-                                if (!vTrack) return;
+                                markActive();
+                                const vTrack = data.video || data.audiovideo || (data.tracks && (data.tracks.video || data.tracks.audiovideo)) || null;
+                                const rawBuf = (vTrack && vTrack.initSegment) || data.data || null;
+                                const boxInfo = (rawBuf && window.__battvParseMp4Init) ? window.__battvParseMp4Init(rawBuf) : null;
+                                if (!vTrack && !boxInfo) return;
                                 const idx = hls.currentLevel >= 0 ? hls.currentLevel : 0;
                                 const curLv = hls.levels && hls.levels[idx] ? hls.levels[idx] : null;
-                                const meta = vTrack.metadata || null;
-                                const w = (meta && meta.width) || (curLv && curLv.width) || 0;
-                                const h = (meta && meta.height) || (curLv && curLv.height) || 0;
-                                const codec = vTrack.codec || vTrack.levelCodec || (curLv && (curLv.videoCodec || curLv.codecs)) || "";
+                                const meta = (vTrack && vTrack.metadata) || null;
+                                const w = (boxInfo && boxInfo.w) || (meta && meta.width) || (curLv && curLv.width) || 0;
+                                const h = (boxInfo && boxInfo.h) || (meta && meta.height) || (curLv && curLv.height) || 0;
+                                const codec = (boxInfo && boxInfo.codec) || (vTrack && (vTrack.codec || vTrack.levelCodec)) || (curLv && (curLv.videoCodec || curLv.codecs)) || "";
                                 if (isIncompatibleForChromecastHd(w, h, codec)) {
                                   if (hls.levels && hls.levels.length > 1) {
                                     const compatIdx = pickCompatible1080Level(hls);
@@ -2641,6 +3179,8 @@ jobs:
                                   if (isMovyLoading1080(hls)) {
                                     triggerMovy1080ServerFallback(hls, "incompat:" + w + "x" + h + ":" + codec);
                                   }
+                                } else if (w > 0) {
+                                  hls.__battvCompatVerified = true;
                                 }
                               };
                               if (HlsCls && HlsCls.Events) {
@@ -2650,33 +3190,54 @@ jobs:
                                 if (HlsCls.Events.FRAG_PARSING_INIT_SEGMENT) {
                                   hls.on(HlsCls.Events.FRAG_PARSING_INIT_SEGMENT, function(_ev, data) { checkTrackCompat(data); });
                                 }
+                                if (HlsCls.Events.BUFFER_APPENDING) {
+                                  hls.on(HlsCls.Events.BUFFER_APPENDING, function(_ev, data) {
+                                    if (data && (data.type === "video" || data.type === "audiovideo")) {
+                                      checkTrackCompat(data);
+                                    }
+                                  });
+                                }
+                                if (HlsCls.Events.FRAG_LOADED) hls.on(HlsCls.Events.FRAG_LOADED, markActive);
+                                if (HlsCls.Events.FRAG_BUFFERED) hls.on(HlsCls.Events.FRAG_BUFFERED, markActive);
+                                if (HlsCls.Events.BUFFER_APPENDED) hls.on(HlsCls.Events.BUFFER_APPENDED, markActive);
                               }
                               if (hls.__battvStallTimer) clearTimeout(hls.__battvStallTimer);
                               const startedAt = Date.now();
-                              hls.__battvStallTimer = setTimeout(function() {
-                                try {
-                                  if (!hls || hls.__battvDestroyed) return;
-                                  if (!isMovyLoading1080(hls)) return;
-                                  if (movyFallbackState.lastUserPauseAt > startedAt) return;
-                                  const v = hls.media || document.querySelector("#vp-shell video, [data-testid='video-element']");
-                                  if (!v || !v.isConnected || v.paused) return;
-                                  const hasProgressed = v.readyState >= 2 && (
-                                    v.currentTime > 0.35 ||
-                                    (v.buffered && v.buffered.length > 0 && v.buffered.end(0) > 1.0 && v.readyState >= 3)
-                                  );
-                                  if (!hasProgressed) {
-                                    triggerMovy1080ServerFallback(hls, "stall7s");
-                                  }
-                                } catch (_) {}
-                              }, 7500);
+                              const scheduleWatchdog = function(delayMs) {
+                                hls.__battvStallTimer = setTimeout(function() {
+                                  try {
+                                    if (!hls || hls.__battvDestroyed) return;
+                                    if (!isMovyLoading1080(hls)) return;
+                                    if (movyFallbackState.lastUserPauseAt > startedAt) return;
+                                    const v = hls.media || document.querySelector("#vp-shell video, [data-testid='video-element']");
+                                    if (!v || !v.isConnected || v.paused) return;
+                                    const hasProgressed = v.videoWidth > 0 || v.readyState >= 2 || (
+                                      v.buffered && v.buffered.length > 0 && v.buffered.end(0) > 0.25
+                                    );
+                                    if (hasProgressed) return;
+                                    const elapsed = Date.now() - startedAt;
+                                    const idleMs = Date.now() - (hls.__battvLastActivityAt || startedAt);
+                                    if (elapsed < 18000 && idleMs < 9000) {
+                                      scheduleWatchdog(4500);
+                                      return;
+                                    }
+                                    triggerMovy1080ServerFallback(hls, "stallTimeout");
+                                  } catch (_) {}
+                                }, delayMs);
+                              };
+                              scheduleWatchdog(11000);
                             } catch (_) {}
                           }
 
                           window.__battvMovySwitchHls = function(hls, qObj, setQ, setSrc, fmtFn) {
                             try {
+                              window.__battvActiveMovyHls = hls || window.__battvActiveMovyHls;
                               const targetH = parseMovyTargetHeight(qObj);
                               if (targetH > 0) {
                                 window.__battvMovyDesiredHeight = { height: targetH, at: Date.now() };
+                                if (targetH < 1000) {
+                                  movyFallbackState.steppedDown720 = false;
+                                }
                               }
                               if (hls && hls.levels && hls.levels.length > 1) {
                                 let idx = hls.levels.findIndex(function(lv) { return lv && lv.uri === qObj.url; });
@@ -2700,6 +3261,30 @@ jobs:
                                     if (targetH >= 1000 && triggerMovy1080ServerFallback(hls, "switchIncompat")) {
                                       return;
                                     }
+                                  }
+                                  const curIdx = hls.currentLevel >= 0 ? hls.currentLevel : 0;
+                                  const curLv = hls.levels[curIdx] || null;
+                                  const oldH = (curLv && curLv.height) ? curLv.height : 0;
+                                  const newH = (lvObj && lvObj.height) ? lvObj.height : 0;
+                                  const mediaEl = (hls && hls.media) || document.querySelector("#vp-shell video, [data-testid='video-element']");
+                                  if (oldH > 0 && newH > 0 && Math.abs(oldH - newH) > 40 && lvObj && lvObj.uri && /^https?:/i.test(lvObj.uri)) {
+                                    if (mediaEl) {
+                                      window.__battvMovyPendingSwitch = {
+                                        time: Number.isFinite(mediaEl.currentTime) ? mediaEl.currentTime : 0,
+                                        wasPlaying: !mediaEl.paused,
+                                        targetHeight: newH,
+                                        fromFallback: false,
+                                        at: Date.now()
+                                      };
+                                    }
+                                    const fmtQ = typeof fmtFn === "function" ? fmtFn(lvObj) : qObj;
+                                    setQ(fmtQ);
+                                    setSrc({
+                                      quality: (fmtQ && fmtQ.quality) || qObj.quality,
+                                      url: lvObj.uri,
+                                      type: qObj.type || "hls"
+                                    });
+                                    return;
                                   }
                                   hls.currentLevel = idx;
                                   hls.loadLevel = idx;
@@ -2777,11 +3362,20 @@ jobs:
                               if (!hls || hls.__battvDestroyed) return;
                               watchMovy1080Health(hls, HlsCls);
                               const pend = window.__battvMovyPendingSwitch;
-                              if (pend && pend.fromFallback && pend.targetHeight >= 1000 && hls.levels && hls.levels.length > 1) {
+                              if (hls.levels && hls.levels.length > 1 && isMovyLoading1080(hls)) {
                                 const compat1080 = pickCompatible1080Level(hls);
-                                if (compat1080 !== -1 && hls.currentLevel !== compat1080) {
-                                  hls.currentLevel = compat1080;
-                                  hls.loadLevel = compat1080;
+                                if (compat1080 !== -1) {
+                                  const cLv = hls.levels[compat1080];
+                                  if (pend && pend.fromFallback && pend.targetHeight >= 1000 && movyFallbackState.attempts < 4 &&
+                                      cLv && (cLv.width || 0) < 1900 && (cLv.height || 0) < 1000) {
+                                    if (triggerMovy1080ServerFallback(hls, "no1080Level")) return;
+                                  }
+                                  hls.startLevel = compat1080;
+                                  hls.nextLoadLevel = compat1080;
+                                  if (hls.currentLevel !== compat1080) {
+                                    hls.currentLevel = compat1080;
+                                    hls.loadLevel = compat1080;
+                                  }
                                 }
                               }
                               if (hls.levels && hls.levels.length === 1) {
@@ -2842,13 +3436,16 @@ jobs:
                                 return;
                               }
                               if (data.type === HlsCls.ErrorTypes.NETWORK_ERROR) {
-                                if (st.net < 6) {
+                                if (st.net < 4) {
                                   st.net++;
                                   setTimeout(function() { try { if (!hls.__battvDestroyed) hls.startLoad(); } catch (_) {} }, 350 * st.net);
                                 } else if (isMovyLoading1080(hls)) {
                                   triggerMovy1080ServerFallback(hls, "netFail");
                                 }
                               } else if (data.type === HlsCls.ErrorTypes.MEDIA_ERROR) {
+                                if (!hls.__battvCompatVerified && isMovyLoading1080(hls)) {
+                                  if (triggerMovy1080ServerFallback(hls, "mediaIncompat")) return;
+                                }
                                 if (st.media < 2) {
                                   st.media++;
                                   if (st.media === 2) {
@@ -2865,6 +3462,20 @@ jobs:
                           function patchTurbopackFactory(fn) {
                             if (typeof fn !== "function") return fn;
                             const src = Function.prototype.toString.call(fn);
+                            if (src.indexOf("compareQualitys") !== -1 && src.indexOf("GlobalStateProvider") !== -1) {
+                              const patchedInit = src.replace(
+                                /let ([A-Za-z0-9_$]+)=null==\\(([A-Za-z0-9_$]+)=([A-Za-z0-9_$]+)\\.value\\.sources\\)\\?void 0:\\2\\.sort\\(\\(([A-Za-z0-9_$]+),([A-Za-z0-9_$]+)\\)=>\\(0,([A-Za-z0-9_$]+)\\.compareQualitys\\)\\(\\4\\.quality\\.toString\\(\\),\\5\\.quality\\.toString\\(\\)\\)\\)\\[0\\]/,
+                                function(m, rVar, tVar, eVar, a1, a2, modVar) {
+                                  return "let " + rVar + "=window.__battvMovyPickInitialSource?window.__battvMovyPickInitialSource(" + eVar + ".value.sources," + modVar + ".compareQualitys):((" + tVar + "=" + eVar + ".value.sources)==null?void 0:" + tVar + ".slice().sort((" + a1 + "," + a2 + ")=>(0," + modVar + ".compareQualitys)(" + a1 + ".quality.toString()," + a2 + ".quality.toString()))[0])";
+                                }
+                              );
+                              if (patchedInit !== src) {
+                                try {
+                                  const compiledInit = (new Function("return (" + patchedInit + ")"))();
+                                  if (typeof compiledInit === "function") return compiledInit;
+                                } catch (_) {}
+                              }
+                            }
                             if (src.indexOf("WatchMediaSources") !== -1 && src.indexOf(".queryClient.") !== -1) {
                               const patchedQc = src.replace(
                                 /([A-Za-z0-9_$]+)\\.queryClient\\.(removeQueries|invalidateQueries)\\(\\{queryKey:\\["WatchMediaSources"\\]/,
@@ -3757,26 +4368,30 @@ jobs:
 
             let sweepPending = false;
             function scheduleSweepDirectBodyAds() {
-              if (sweepPending || isChaturbate || isMovy || isOtherProtectedSite || !document.documentElement) return;
+              if (sweepPending || isChaturbate || isMovy || isVivarium || isOtherProtectedSite || !document.documentElement) return;
               sweepPending = true;
-              setTimeout(function () {
+              try {
+                setTimeout(function () {
+                  sweepPending = false;
+                  try {
+                    if (document.body) {
+                      const children = document.body.children;
+                      for (let i = children.length - 1; i >= 0; i--) {
+                        inspectCandidateAdOverlay(children[i]);
+                      }
+                    }
+                    const htmlChildren = document.documentElement ? document.documentElement.children : [];
+                    for (let j = htmlChildren.length - 1; j >= 0; j--) {
+                      const hc = htmlChildren[j];
+                      if (hc && hc !== document.head && hc !== document.body) {
+                        inspectCandidateAdOverlay(hc);
+                      }
+                    }
+                  } catch (_) {}
+                }, 220);
+              } catch (_) {
                 sweepPending = false;
-                try {
-                  if (document.body) {
-                    const children = document.body.children;
-                    for (let i = children.length - 1; i >= 0; i--) {
-                      inspectCandidateAdOverlay(children[i]);
-                    }
-                  }
-                  const htmlChildren = document.documentElement ? document.documentElement.children : [];
-                  for (let j = htmlChildren.length - 1; j >= 0; j--) {
-                    const hc = htmlChildren[j];
-                    if (hc && hc !== document.head && hc !== document.body) {
-                      inspectCandidateAdOverlay(hc);
-                    }
-                  }
-                } catch (_) {}
-              }, 220);
+              }
             }
 
             // Perfora capas trampa invisibles sobre <video> o botones ANTES de que llegue el evento click
@@ -4359,7 +4974,14 @@ jobs:
             }
 
             function onDomFullscreenChanged() {
-              const isDomFs = !!(document.fullscreenElement || document.mozFullScreenElement || document.webkitFullscreenElement);
+              const fsEl = document.fullscreenElement || document.mozFullScreenElement || document.webkitFullscreenElement || null;
+              const isDomFs = !!fsEl;
+              if (isChaturbate) {
+                document.documentElement.classList.toggle(
+                  "__battv_cb_fs_clean",
+                  !!(fsEl && !fsEl.querySelector("[data-testid='chat-message-list'], .msg-list-wrapper"))
+                );
+              }
               if (!isDomFs && !customFsActive && !cbNativeTheaterActive) {
                 clearCustomFullscreenClasses();
               }
@@ -4894,15 +5516,15 @@ jobs:
 
                       const aheadLeft = activeEnd > t ? (activeEnd - t) : 0;
 
-                      if (cbStallTicks >= 4 && nextStart > t + 0.05 && nextStart - t <= 2.0 && aheadLeft <= 0.06 && nextEnd > nextStart + 0.65) {
+                      if (cbStallTicks >= 5 && v.readyState < 3 && nextStart > t + 0.05 && nextStart - t <= 2.0 && aheadLeft <= 0.06 && nextEnd > nextStart + 0.65) {
                         lastCbNudgeMs = now;
                         cbStallTicks = 0;
                         v.currentTime = nextStart + 0.12;
                         return;
                       }
 
-                      const driftLimit = btAudioOutputActive ? 16.0 : 14.5;
-                      const targetDepth = btAudioOutputActive ? 3.5 : 3.1;
+                      const driftLimit = btAudioOutputActive ? 16.0 : 14.0;
+                      const targetDepth = btAudioOutputActive ? 5.0 : 4.5;
                       if (maxBufEnd > 0 && (maxBufEnd - t) > driftLimit && (maxBufEnd - lastRangeStart) >= (targetDepth + 0.4)) {
                         lastCbNudgeMs = now;
                         cbStallTicks = 0;
@@ -4910,7 +5532,7 @@ jobs:
                         return;
                       }
 
-                      if (cbStallTicks >= 4 && aheadLeft >= 2.2) {
+                      if (cbStallTicks >= 5 && v.readyState < 3 && aheadLeft >= 2.2) {
                         lastCbNudgeMs = now;
                         cbStallTicks = 0;
                         const targetT = Math.min(activeEnd - 1.2, t + 0.08);
@@ -5555,6 +6177,9 @@ jobs:
                 enableIframeFullscreenAndEagerLoad();
                 optimizeImagesAsyncDecoding();
                 cleanDramachinoAdsOnce();
+                if (isVivarium) {
+                  cleanVivariumLiquidGlassOnce();
+                }
                 if (isMovy) {
                   syncMovyScrollControlsNow();
                 }
@@ -5941,6 +6566,29 @@ jobs:
               }, 180);
             }
 
+            let vivariumGlassTimer = null;
+            function cleanVivariumLiquidGlassOnce() {
+              if (!isVivarium) return;
+              try {
+                const filters = document.querySelectorAll("svg filter#liquidGlass, svg filter#liquidGlassStrong");
+                for (let i = 0; i < filters.length; i++) {
+                  const f = filters[i];
+                  if (!f || f.dataset.battvCleaned === "1") continue;
+                  while (f.firstChild) f.removeChild(f.firstChild);
+                  f.dataset.battvCleaned = "1";
+                }
+              } catch (_) {}
+            }
+
+            function scheduleCleanVivariumLiquidGlass() {
+              if (!isVivarium) return;
+              if (vivariumGlassTimer) return;
+              vivariumGlassTimer = setTimeout(function () {
+                vivariumGlassTimer = null;
+                cleanVivariumLiquidGlassOnce();
+              }, 120);
+            }
+
             function setupLightweightRootAdObserver() {
               if (isCleanLiveStreamSite) return;
               try {
@@ -5975,6 +6623,9 @@ jobs:
                   }
                   if (isDramachino) {
                     cleanDramachinoAdsOnce();
+                  }
+                  if (isVivarium) {
+                    cleanVivariumLiquidGlassOnce();
                   }
                   if (isMovy) {
                     scheduleSyncMovyScrollControls();
@@ -6019,6 +6670,9 @@ jobs:
                       }
                     }
                   }
+                  if (isVivarium) {
+                    scheduleCleanVivariumLiquidGlass();
+                  }
                   if (isMovy) {
                     scheduleSyncMovyScrollControls();
                   }
@@ -6038,7 +6692,7 @@ jobs:
                       obs.observe(document.documentElement, { childList: true, subtree: false });
                     }
                     if (document.body) {
-                      obs.observe(document.body, { childList: true, subtree: isDramachino || isDoramaTopSite || isMovy || isHdFull });
+                      obs.observe(document.body, { childList: true, subtree: isDramachino || isDoramaTopSite || isMovy || isHdFull || isVivarium });
                     }
                   };
                   if (document.body) {
@@ -6120,6 +6774,9 @@ jobs:
               removePrimeloadClickOverlay();
               setupPkaaAndDramachinoUnblocker();
               cleanDramachinoAdsOnce();
+              if (isVivarium) {
+                cleanVivariumLiquidGlassOnce();
+              }
               if (isMovy) {
                 syncMovyScrollControlsNow();
               }
