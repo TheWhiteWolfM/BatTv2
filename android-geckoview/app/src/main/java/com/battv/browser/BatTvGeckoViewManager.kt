@@ -25,8 +25,8 @@ class BatTvGeckoViewManager(
     companion object {
         private const val TAG = "BatTvGeckoManager"
 
-        const val BATTV_SHIELD_ID = "shield_v59@battv.browser"
-        const val BATTV_SHIELD_URI = "resource://android/assets/extensions/battv_shield_v59/"
+        const val BATTV_SHIELD_ID = "shield_v60@battv.browser"
+        const val BATTV_SHIELD_URI = "resource://android/assets/extensions/battv_shield_v60/"
 
         const val NATIVE_BRIDGE_NAME = "battv_bridge"
 
@@ -82,6 +82,7 @@ class BatTvGeckoViewManager(
             "rapidadexchange.com", "usrpubtrck.com", "secutorlunts.cfd",
             "ventagedecreebinnite.cyou", "nwfjkktlhmkvk.online",
             "ghr5tbb4cvo1gbyetrb866x.cfd", "xalvnqgaundhl.website", "s0-greate.net",
+            "7xc5wfiyp92v65fy4.cfd", "outboxcharcomopeder.cfd", "hillscodger.qpon",
             "nwr.mmcdn.com", "bam.nr-data.net", "analytics.google.com"
         )
 
