@@ -74,6 +74,7 @@ class MainActivity : AppCompatActivity() {
     private const val KEY_BOOKMARKS_ADDED_V20 = "bookmarks_added_extra_v20"
     private const val KEY_BOOKMARKS_ADDED_V51 = "bookmarks_added_extra_v51"
     private const val KEY_BOOKMARKS_ADDED_V53 = "bookmarks_added_extra_v53"
+    private const val KEY_BOOKMARKS_ADDED_V60 = "bookmarks_added_extra_v60"
     private const val SECRET_FAVORITES_CODE = "4512"
     private const val KEY_SECRET_FAVORITES_UNLOCKED = "secret_favorites_unlocked_v52"
     private const val KEY_HISTORY = "history_json_v2"
@@ -82,8 +83,10 @@ class MainActivity : AppCompatActivity() {
 
     private const val URL_BAR_INDEX = 2
 
-    private const val BASE_CURSOR_FRAME_SPEED_PX = 7.4f
-    private const val MAX_CURSOR_FRAME_SPEED_PX = 21.0f
+    private const val BASE_CURSOR_FRAME_SPEED_PX = 2.0f
+    private const val MAX_CURSOR_FRAME_SPEED_PX = 12.5f
+    private const val CURSOR_PRECISION_HOLD_GRACE_MS = 160L
+    private const val CURSOR_ACCEL_RAMP_MS = 820f
     private const val BASE_SCROLL_STEP_PX = 9.5
     private const val SHORT_TAP_GLIDE_DISTANCE_PX = 38.0
     private const val EDGE_SCROLL_ZONE_PX = 14f
@@ -249,9 +252,11 @@ class MainActivity : AppCompatActivity() {
 
       if (isDpadPhysicallyHeld && activeDpadKeyCode != 0 && (now - lastDpadEventUptimeMs <= DPAD_HOLD_WATCHDOG_MS)) {
         val heldMs = (now - dpadHoldStartUptimeMs).coerceAtLeast(0L)
-        val accelFactor = (heldMs.toFloat() / 520f).coerceIn(0f, 1f)
+        val rampMs = (heldMs - CURSOR_PRECISION_HOLD_GRACE_MS).coerceAtLeast(0L)
+        val accelFactor = (rampMs.toFloat() / CURSOR_ACCEL_RAMP_MS).coerceIn(0f, 1f)
+        val easedFactor = accelFactor * accelFactor * (3f - 2f * accelFactor)
         val cursorSpeed = (BASE_CURSOR_FRAME_SPEED_PX +
-          (MAX_CURSOR_FRAME_SPEED_PX - BASE_CURSOR_FRAME_SPEED_PX) * (accelFactor * accelFactor)) * dtScale.toFloat()
+          (MAX_CURSOR_FRAME_SPEED_PX - BASE_CURSOR_FRAME_SPEED_PX) * easedFactor) * dtScale.toFloat()
 
         val dx = when (activeDpadKeyCode) {
           KeyEvent.KEYCODE_DPAD_LEFT -> -cursorSpeed
@@ -425,6 +430,7 @@ class MainActivity : AppCompatActivity() {
         put(JSONObject().put("title", "SoloLatino").put("url", "https://sololatino.net/"))
         put(JSONObject().put("title", "Movy").put("url", "https://www.movy.sx/"))
         put(JSONObject().put("title", "HDFull").put("url", "https://hdfull.one/"))
+        put(JSONObject().put("title", "Vivarium").put("url", "https://vivarium.st/"))
       }
       prefs.edit()
         .putString(KEY_BOOKMARKS, defaults.toString())
@@ -432,13 +438,15 @@ class MainActivity : AppCompatActivity() {
         .putBoolean(KEY_BOOKMARKS_ADDED_V20, true)
         .putBoolean(KEY_BOOKMARKS_ADDED_V51, true)
         .putBoolean(KEY_BOOKMARKS_ADDED_V53, true)
+        .putBoolean(KEY_BOOKMARKS_ADDED_V60, true)
         .apply()
       return
     }
 
     val needV51 = !prefs.getBoolean(KEY_BOOKMARKS_ADDED_V51, false)
     val needV53 = !prefs.getBoolean(KEY_BOOKMARKS_ADDED_V53, false)
-    if (needV51 || needV53) {
+    val needV60 = !prefs.getBoolean(KEY_BOOKMARKS_ADDED_V60, false)
+    if (needV51 || needV53 || needV60) {
       val currentArr = getBookmarksArray()
       val migratedArr = JSONArray()
       for (i in 0 until currentArr.length()) {
@@ -455,6 +463,9 @@ class MainActivity : AppCompatActivity() {
       }
       if (needV53) {
         extraPublicSites.add("HDFull" to "https://hdfull.one/")
+      }
+      if (needV60) {
+        extraPublicSites.add("Vivarium" to "https://vivarium.st/")
       }
       for ((title, url) in extraPublicSites) {
         val targetHost = url.lowercase()
@@ -484,6 +495,7 @@ class MainActivity : AppCompatActivity() {
         .putBoolean(KEY_BOOKMARKS_ADDED_V20, true)
         .putBoolean(KEY_BOOKMARKS_ADDED_V51, true)
         .putBoolean(KEY_BOOKMARKS_ADDED_V53, true)
+        .putBoolean(KEY_BOOKMARKS_ADDED_V60, true)
         .apply()
     }
   }
@@ -1460,7 +1472,7 @@ class MainActivity : AppCompatActivity() {
       .setItems(extItems) { _, _ ->
         Toast.makeText(
           this,
-          "El escudo nativo v59 est\u00E1 activo y optimizado para Google TV.",
+          "El escudo nativo v60 est\u00E1 activo y optimizado para Google TV.",
           Toast.LENGTH_SHORT
         ).show()
       }
@@ -2892,22 +2904,27 @@ class MainActivity : AppCompatActivity() {
     isDpadPhysicallyHeld = false
     activeDpadKeyCode = 0
 
-    if (heldDurationMs < 195L) {
+    if (heldDurationMs < 185L) {
+      val tapStepPx = when {
+        heldDurationMs < 95L -> 7.0f
+        heldDurationMs < 145L -> 4.5f
+        else -> 2.5f
+      }
       when (releasedKeyCode) {
         KeyEvent.KEYCODE_DPAD_UP -> {
-          remainingShortTapCursorY = -12f
+          remainingShortTapCursorY = -tapStepPx
           if (!isFullScreenVideo && cursorOverlay.cursorY <= EDGE_SCROLL_ZONE_PX) {
             remainingShortTapScrollPx = -SHORT_TAP_GLIDE_DISTANCE_PX
           }
         }
         KeyEvent.KEYCODE_DPAD_DOWN -> {
-          remainingShortTapCursorY = 12f
+          remainingShortTapCursorY = tapStepPx
           if (!isFullScreenVideo && cursorOverlay.cursorY >= (webContainer.height - EDGE_SCROLL_ZONE_PX)) {
             remainingShortTapScrollPx = SHORT_TAP_GLIDE_DISTANCE_PX
           }
         }
-        KeyEvent.KEYCODE_DPAD_LEFT -> remainingShortTapCursorX = -12f
-        KeyEvent.KEYCODE_DPAD_RIGHT -> remainingShortTapCursorX = 12f
+        KeyEvent.KEYCODE_DPAD_LEFT -> remainingShortTapCursorX = -tapStepPx
+        KeyEvent.KEYCODE_DPAD_RIGHT -> remainingShortTapCursorX = tapStepPx
       }
       if (!isSmoothDpadLoopRunning) {
         isSmoothDpadLoopRunning = true
