@@ -58,11 +58,11 @@ jobs:
           -keep class com.battv.browser.** { *; }
           EOF_PROGUARD
 
-      - name: Generar Motor Nativo Ultraligero v59 (Chaturbate 1080p60 + Bluetooth A2DP sin microparones en Chromecast HD)
+      - name: Generar Motor Nativo Ultraligero v60 (Cursor D-pad preciso, Vivarium.st fluido + marcador, Chaturbate 1080p60 + Bluetooth A2DP)
         run: |
           set -e
           EXT_BASE="android-geckoview/app/src/main/assets/extensions"
-          SHIELD_DIR="$EXT_BASE/battv_shield_v59"
+          SHIELD_DIR="$EXT_BASE/battv_shield_v60"
           rm -rf "$EXT_BASE"
           mkdir -p "$SHIELD_DIR"
 
@@ -84,11 +84,11 @@ jobs:
           {
             "manifest_version": 2,
             "name": "Bat TV Native Shield & Cinema 60FPS Engine",
-            "version": "59.0.0",
-            "description": "Motor optimizado para Google TV 1080p: Chaturbate 1080p60 estable estilo YouTube Live + Bluetooth A2DP sin microparones, Movy y Vivarium 1080p compatible con Chromecast HD, cursor 1:1 y players aislados.",
+            "version": "60.0.0",
+            "description": "Motor optimizado para Google TV 1080p: cursor D-pad preciso, Vivarium.st fluido sin lag en men\u00FAs/cap\u00EDtulos/Play, marcador Vivarium, Chaturbate 1080p60 + Bluetooth A2DP, Movy 1080p y players aislados.",
             "browser_specific_settings": {
               "gecko": {
-                "id": "shield_v59@battv.browser",
+                "id": "shield_v60@battv.browser",
                 "strict_min_version": "115.0"
               }
             },
@@ -187,7 +187,12 @@ jobs:
               "d11enq2rymy0yl.cloudfront.net", "greentrafsa.com", "advtpe.com",
               "rapidadexchange.com", "usrpubtrck.com", "secutorlunts.cfd", "ventagedecreebinnite.cyou",
               "nwfjkktlhmkvk.online", "ghr5tbb4cvo1gbyetrb866x.cfd", "xalvnqgaundhl.website", "s0-greate.net",
+              "7xc5wfiyp92v65fy4.cfd", "outboxcharcomopeder.cfd", "hillscodger.qpon",
               "nwr.mmcdn.com", "bam.nr-data.net", "analytics.google.com"
+            ]);
+
+            const VIVARIUM_HOSTS = new Set([
+              "vivarium.st", "vivarium.cx", "vivarium.su", "viv.st", "vivarium.wtf"
             ]);
 
             const PROTECTED_ROOT_SITES = new Set([
@@ -375,12 +380,20 @@ jobs:
                       const reqHost = parsed.host;
                       if (isHostInSet(reqHost, VERIFICATION_DOMAINS)) return {};
 
+                      const docUrl = details.originUrl || details.documentUrl || "";
+                      const docHost = docUrl.charCodeAt(0) === 104
+                        ? extractHostAndPathFast(docUrl).host
+                        : "";
+                      const isVivariumDoc = isHostInSet(docHost, VIVARIUM_HOSTS);
+                      if (details.type === "image" && !isVivariumDoc) {
+                        return {};
+                      }
+
                       if (/\/adblock\.html$/i.test(parsed.path)) {
                         return { cancel: true };
                       }
 
                       if (isHostInSet(reqHost, BLOCKED_AD_DOMAINS) || AD_SCRIPT_REGEX.test(rawUrl) || THIRD_PARTY_PUSH_REGEX.test(rawUrl)) {
-                        const docUrl = details.originUrl || details.documentUrl || "";
                         const isIsolated = docUrl.indexOf("chaturbate.com") !== -1 ||
                                            docUrl.indexOf("jkanime.") !== -1 ||
                                            docUrl.indexOf("jkdesu.") !== -1 ||
@@ -397,7 +410,7 @@ jobs:
                   },
                   {
                     urls: XHR_AD_URL_PATTERNS,
-                    types: ["xmlhttprequest", "beacon", "ping"]
+                    types: ["xmlhttprequest", "beacon", "ping", "image"]
                   },
                   ["blocking"]
                 );
@@ -441,6 +454,13 @@ jobs:
                           docHost.indexOf("onlyjerk.") !== -1 ||
                           isHostInSet(docHost, VERIFICATION_DOMAINS)) {
                         return {};
+                      }
+
+                      if (details.type === "script" &&
+                          isHostInSet(docHost, VIVARIUM_HOSTS) &&
+                          reqHost === "gstatic.com" &&
+                          parsed.path.indexOf("/cv/js/sender/") !== -1) {
+                        return NOOP_JS_URL ? { redirectUrl: NOOP_JS_URL } : { cancel: true };
                       }
 
                       const isSameSite = (reqHost === docHost) ||
@@ -1136,17 +1156,47 @@ jobs:
                 ` : "";
 
                 const vivariumPerfCss = isVivarium ? `
-                  .barGlass, .barShade, [class*="Glass" i],
-                  header, nav, footer {
+                  .barGlass, .barShade, .panelGlass, .frostGlass, .ctrlGlass, .popGlass,
+                  .frostPanel, .vidGlass, .btnHeroGlass, .iconCircleGlass, .bareGlass,
+                  [class*="Glass" i], header, nav, footer {
                     backdrop-filter: none !important;
                     -webkit-backdrop-filter: none !important;
                     box-shadow: none !important;
                     text-shadow: none !important;
                   }
                   svg filter#liquidGlass, svg filter#liquidGlassStrong,
-                  [filter*="liquidGlass" i], [style*="liquidGlass" i] {
+                  svg filter#vivRing, svg filter#glass-filter,
+                  [filter*="liquidGlass" i], [style*="liquidGlass" i], [style*="vivRing" i],
+                  [class*="numeral" i], [class*="logo" i], [class*="backdropImg" i],
+                  .moodLayer, .moodTint, #ld img {
                     filter: none !important;
                     -webkit-filter: none !important;
+                  }
+                  .moodLayer, .moodTint {
+                    animation: none !important;
+                    transition: none !important;
+                    display: none !important;
+                  }
+                  body *:not(video):not([data-cue]):not(.vLoader) {
+                    transition-duration: 0.01ms !important;
+                    transition-delay: 0s !important;
+                    animation-duration: 0.01ms !important;
+                    animation-delay: 0s !important;
+                    animation-iteration-count: 1 !important;
+                    will-change: auto !important;
+                  }
+                  [data-card]:not(:focus-within), [class*="tile" i]:not(:focus),
+                  [class*="epItem" i]:not(:focus), [class*="panel" i], [class*="menu" i] {
+                    box-shadow: none !important;
+                    text-shadow: none !important;
+                  }
+                  [data-card]:focus-within,
+                  [data-card] > a:focus ~ div:first-of-type,
+                  [class*="epItem" i]:focus {
+                    transform: none !important;
+                    box-shadow: none !important;
+                    outline: 2px solid rgba(255, 255, 255, 0.88) !important;
+                    outline-offset: 1px !important;
                   }
                   video {
                     transform: translateZ(0) !important;
@@ -1154,7 +1204,11 @@ jobs:
                     filter: none !important;
                   }
                   script[src*="rapidadexchange" i],
-                  iframe[src*="rapidadexchange" i] {
+                  iframe[src*="rapidadexchange" i],
+                  script[src*="7xc5wfiyp92v65fy4" i],
+                  script[src*="clarity.ms" i],
+                  script[src*="googletagmanager.com" i],
+                  iframe[src*="outboxcharcomopeder" i] {
                     display: none !important;
                     pointer-events: none !important;
                   }
@@ -2756,6 +2810,34 @@ jobs:
 
                       if (${isVivarium ? "true" : "false"}) {
                         try {
+                          try {
+                            const rawVivCfg = localStorage.getItem("vivarium_settings");
+                            const vivCfg = rawVivCfg ? JSON.parse(rawVivCfg) : {};
+                            if (vivCfg && typeof vivCfg === "object" && !vivCfg.__battv_perf_applied_v60) {
+                              vivCfg.lite = true;
+                              vivCfg.noAds = true;
+                              vivCfg.seasonal = false;
+                              vivCfg.background = "off";
+                              vivCfg.bgIntensity = 0;
+                              vivCfg.previews = false;
+                              vivCfg.__battv_perf_applied_v60 = true;
+                              localStorage.setItem("vivarium_settings", JSON.stringify(vivCfg));
+                            }
+                            if (localStorage.getItem("viv_glow") !== "0") {
+                              localStorage.setItem("viv_glow", "0");
+                            }
+                          } catch (_) {}
+                          try {
+                            const applyVivHtmlFlags = function() {
+                              const h = document.documentElement;
+                              if (!h) return;
+                              h.setAttribute("data-perf", "1");
+                              h.setAttribute("data-lite", "1");
+                              h.removeAttribute("data-xmas");
+                            };
+                            if (document.documentElement) applyVivHtmlFlags();
+                            else document.addEventListener("DOMContentLoaded", applyVivHtmlFlags, { once: true });
+                          } catch (_) {}
                           const filterVivariumStreamsObj = function(obj) {
                             try {
                               if (!obj || typeof obj !== "object") return obj;
@@ -6570,12 +6652,18 @@ jobs:
             function cleanVivariumLiquidGlassOnce() {
               if (!isVivarium) return;
               try {
-                const filters = document.querySelectorAll("svg filter#liquidGlass, svg filter#liquidGlassStrong");
+                const filters = document.querySelectorAll("svg filter#liquidGlass, svg filter#liquidGlassStrong, svg filter#vivRing, svg filter#glass-filter");
                 for (let i = 0; i < filters.length; i++) {
                   const f = filters[i];
                   if (!f || f.dataset.battvCleaned === "1") continue;
                   while (f.firstChild) f.removeChild(f.firstChild);
                   f.dataset.battvCleaned = "1";
+                }
+                const rootEl = document.documentElement;
+                if (rootEl) {
+                  if (rootEl.getAttribute("data-perf") !== "1") rootEl.setAttribute("data-perf", "1");
+                  if (rootEl.getAttribute("data-lite") !== "1") rootEl.setAttribute("data-lite", "1");
+                  if (rootEl.hasAttribute("data-xmas")) rootEl.removeAttribute("data-xmas");
                 }
               } catch (_) {}
             }
@@ -6586,7 +6674,7 @@ jobs:
               vivariumGlassTimer = setTimeout(function () {
                 vivariumGlassTimer = null;
                 cleanVivariumLiquidGlassOnce();
-              }, 120);
+              }, 180);
             }
 
             function setupLightweightRootAdObserver() {
@@ -6594,13 +6682,36 @@ jobs:
               try {
                 const pendingNodes = new Set();
                 let flushTimer = null;
+                let vivImgTimer = null;
+                const vivImgContainers = new Set();
+                let vivHasPendingSvg = false;
+
+                const flushVivImgContainers = function () {
+                  vivImgTimer = null;
+                  vivImgContainers.forEach(function (box) {
+                    if (!box || !box.isConnected) return;
+                    try {
+                      const imgs = box.getElementsByTagName ? box.getElementsByTagName("img") : [];
+                      for (let k = 0; k < imgs.length && k < 120; k++) {
+                        const im = imgs[k];
+                        if (im.decoding !== "async") im.decoding = "async";
+                        if (k >= 8 && im.loading !== "lazy") im.loading = "lazy";
+                      }
+                    } catch (_) {}
+                  });
+                  vivImgContainers.clear();
+                  if (vivHasPendingSvg) {
+                    vivHasPendingSvg = false;
+                    scheduleCleanVivariumLiquidGlass();
+                  }
+                };
 
                 const flushPendingNodes = function () {
                   flushTimer = null;
                   let sawIframe = false;
                   pendingNodes.forEach(function (n) {
                     if (!n || !n.isConnected) return;
-                    if (n.tagName === "IFRAME" || (n.querySelector && n.querySelector("iframe"))) {
+                    if (n.tagName === "IFRAME" || (!isVivarium && n.querySelector && n.querySelector("iframe"))) {
                       sawIframe = true;
                     }
                     if (n.id === "sf-overlay") {
@@ -6624,9 +6735,6 @@ jobs:
                   if (isDramachino) {
                     cleanDramachinoAdsOnce();
                   }
-                  if (isVivarium) {
-                    cleanVivariumLiquidGlassOnce();
-                  }
                   if (isMovy) {
                     scheduleSyncMovyScrollControls();
                   }
@@ -6643,6 +6751,7 @@ jobs:
                 ]);
 
                 const obs = new MutationObserver(function (mutations) {
+                  let scheduleVivImgs = false;
                   for (let i = 0; i < mutations.length; i++) {
                     const added = mutations[i].addedNodes;
                     for (let j = 0; j < added.length; j++) {
@@ -6651,6 +6760,18 @@ jobs:
                       const t = n.tagName;
                       if (t === "IMG" && !isCleanLiveStreamSite) {
                         if (n.decoding !== "async") n.decoding = "async";
+                        continue;
+                      }
+                      if (isVivarium) {
+                        if (t === "SVG" || t === "FILTER") {
+                          vivHasPendingSvg = true;
+                          scheduleVivImgs = true;
+                        } else if (t === "DIV" || t === "SECTION" || t === "MAIN" || t === "A" || t === "ARTICLE") {
+                          vivImgContainers.add(n);
+                          scheduleVivImgs = true;
+                        } else if (t === "IFRAME" || (n.hasAttribute && n.hasAttribute("data-battv-shadow"))) {
+                          pendingNodes.add(n);
+                        }
                         continue;
                       }
                       if (isLiveCamRips && t === "SCRIPT" && !n.src) {
@@ -6670,8 +6791,8 @@ jobs:
                       }
                     }
                   }
-                  if (isVivarium) {
-                    scheduleCleanVivariumLiquidGlass();
+                  if (scheduleVivImgs && !vivImgTimer) {
+                    vivImgTimer = setTimeout(flushVivImgContainers, 120);
                   }
                   if (isMovy) {
                     scheduleSyncMovyScrollControls();
