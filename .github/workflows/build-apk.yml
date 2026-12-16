@@ -58,7 +58,7 @@ jobs:
           -keep class com.battv.browser.** { *; }
           EOF_PROGUARD
 
-      - name: Generar Motor Nativo Ultraligero v61 (Bat TV Next: capitulos SPA, anti falsos positivos, StreamTape A/V fluido y adaptacion TV TCL)
+      - name: "Generar Motor Nativo Ultraligero v61 (Bat TV Next - capitulos SPA, anti falsos positivos, StreamTape A/V fluido y adaptacion TV TCL)"
         run: |
           set -e
           EXT_BASE="android-geckoview/app/src/main/assets/extensions"
