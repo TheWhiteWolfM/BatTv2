@@ -4,6 +4,7 @@ import android.app.AlertDialog
 import android.content.ComponentCallbacks2
 import android.content.Context
 import android.content.SharedPreferences
+import android.content.res.Configuration
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
@@ -219,6 +220,17 @@ class MainActivity : AppCompatActivity() {
   private var lastDismissedPlayerKey: String = ""
   private var lastPromptedPlayerKey: String = ""
   private var lastTopNavChangeUptimeMs: Long = 0L
+  private var chapterPromptEpoch: Long = 0L
+  private var pendingFullscreenPromptKey: String = ""
+  private var pendingFullscreenPromptEpoch: Long = 0L
+  private val pendingFullscreenPromptRunnable = Runnable {
+    val queuedKey = pendingFullscreenPromptKey
+    val queuedEpoch = pendingFullscreenPromptEpoch
+    pendingFullscreenPromptKey = ""
+    if (queuedEpoch == chapterPromptEpoch && (hasActiveVodVideo || isLiveStreamVideo) && vodIsPlaying) {
+      promptAutoFullscreenIfEligible(queuedKey)
+    }
+  }
 
   private var activeDpadKeyCode: Int = 0
   private var isDpadPhysicallyHeld: Boolean = false
@@ -531,8 +543,21 @@ class MainActivity : AppCompatActivity() {
     }
   }
 
+  override fun onConfigurationChanged(newConfig: Configuration) {
+    super.onConfigurationChanged(newConfig)
+    if (::geckoView.isInitialized) {
+      geckoView.post {
+        syncGeckoSurfaceOrigin(force = true)
+        if (::cursorOverlay.isInitialized) {
+          cursorOverlay.clampToBounds()
+        }
+      }
+    }
+  }
+
   override fun onPause() {
     stopSmoothDpadMovement(immediate = true)
+    mainHandler.removeCallbacks(pendingFullscreenPromptRunnable)
     super.onPause()
     mainHandler.removeCallbacks(autoHideTopBarRunnable)
     mainHandler.removeCallbacks(hideCursorRunnable)
@@ -936,7 +961,6 @@ class MainActivity : AppCompatActivity() {
     if (isHomeScreenVisible || isFullScreenVideo || isTheaterModeActive) return
     if (fullscreenPromptDialog?.isShowing == true) return
     val now = SystemClock.uptimeMillis()
-    if (now - lastTopNavChangeUptimeMs < 900L) return
 
     val isNewPlayer = playerKey.isNotBlank() &&
       playerKey != lastDismissedPlayerKey &&
@@ -946,9 +970,24 @@ class MainActivity : AppCompatActivity() {
     } else {
       if (fullscreenPromptDismissedForPage) return
       if (playerKey.isNotBlank() && playerKey == lastDismissedPlayerKey) return
-      if (now - lastFullscreenExitUptimeMs < 3500L) return
+      val exitRemainMs = 3500L - (now - lastFullscreenExitUptimeMs)
+      if (exitRemainMs > 0L) return
     }
 
+    val navRemainMs = 900L - (now - lastTopNavChangeUptimeMs)
+    val newPlayerExitRemainMs = if (isNewPlayer) (450L - (now - lastFullscreenExitUptimeMs)) else 0L
+    val deferMs = max(navRemainMs, newPlayerExitRemainMs)
+    if (deferMs > 0L) {
+      // No descartar el aviso de capítulos consecutivos que arrancan rápido: reprogramarlo al vencer la transición.
+      pendingFullscreenPromptKey = playerKey
+      pendingFullscreenPromptEpoch = chapterPromptEpoch
+      mainHandler.removeCallbacks(pendingFullscreenPromptRunnable)
+      mainHandler.postDelayed(pendingFullscreenPromptRunnable, deferMs + 40L)
+      return
+    }
+
+    mainHandler.removeCallbacks(pendingFullscreenPromptRunnable)
+    pendingFullscreenPromptKey = ""
     lastPromptedPlayerKey = playerKey
     stopSmoothDpadMovement(immediate = true)
 
@@ -980,6 +1019,8 @@ class MainActivity : AppCompatActivity() {
   }
 
   private fun dismissFullscreenPromptDialog() {
+    mainHandler.removeCallbacks(pendingFullscreenPromptRunnable)
+    pendingFullscreenPromptKey = ""
     try {
       if (fullscreenPromptDialog?.isShowing == true) {
         fullscreenPromptDialog?.dismiss()
@@ -994,6 +1035,7 @@ class MainActivity : AppCompatActivity() {
   }
 
   private fun showHomeScreen() {
+    chapterPromptEpoch++
     stopSmoothDpadMovement(immediate = true)
     dismissFullscreenPromptDialog()
     if (isFullScreenVideo || isTheaterModeActive) {
@@ -1472,7 +1514,7 @@ class MainActivity : AppCompatActivity() {
       .setItems(extItems) { _, _ ->
         Toast.makeText(
           this,
-          "El escudo nativo v60 est\u00E1 activo y optimizado para Google TV.",
+          "El escudo nativo v61 est\u00E1 activo y optimizado para Android TV.",
           Toast.LENGTH_SHORT
         ).show()
       }
@@ -1971,6 +2013,7 @@ class MainActivity : AppCompatActivity() {
           }
           val changedPage = url.substringBefore('#') != currentUrl.substringBefore('#')
           if (changedPage) {
+            chapterPromptEpoch++
             dismissFullscreenPromptDialog()
             fullscreenPromptDismissedForPage = false
             lastDismissedPlayerKey = ""
@@ -2009,6 +2052,7 @@ class MainActivity : AppCompatActivity() {
             try { geckoSession?.exitFullScreen() } catch (_: Exception) {}
             applyFullScreenState(false)
           }
+          chapterPromptEpoch++
           dismissFullscreenPromptDialog()
           fullscreenPromptDismissedForPage = false
           lastDismissedPlayerKey = ""
@@ -2390,6 +2434,29 @@ class MainActivity : AppCompatActivity() {
                   }
                 }
               }
+              "CHAPTER_CONTEXT_CHANGED" -> {
+                val nextUrl = json.optString("url", "")
+                runOnUiThread {
+                  chapterPromptEpoch++
+                  dismissFullscreenPromptDialog()
+                  fullscreenPromptDismissedForPage = false
+                  lastDismissedPlayerKey = ""
+                  lastPromptedPlayerKey = ""
+                  lastFullscreenExitUptimeMs = 0L
+                  hasActiveVodVideo = false
+                  isLiveStreamVideo = false
+                  vodIsPlaying = false
+                  vodDurationSec = 0.0
+                  if (nextUrl.startsWith("http") && nextUrl.substringBefore('#') != currentUrl.substringBefore('#')) {
+                    currentUrl = nextUrl
+                    if (!isHomeScreenVisible && !isEditingUrlText && !isEditingWebInput) {
+                      suppressWebInputWatcher = true
+                      urlEditText.setText(nextUrl)
+                      suppressWebInputWatcher = false
+                    }
+                  }
+                }
+              }
               "VIDEO_PLAY_STARTED_PROMPT_FS" -> {
                 val dur = json.optDouble("duration", 0.0)
                 val isLive = json.optBoolean("isLive", false)
@@ -2397,6 +2464,7 @@ class MainActivity : AppCompatActivity() {
                 runOnUiThread {
                   isLiveStreamVideo = isLive
                   hasActiveVodVideo = !isLive && dur >= 20.0
+                  vodIsPlaying = true
                   if (dur > 0.0) vodDurationSec = dur
                   loadingProgressBar.visibility = View.GONE
                   if (isCursorModeActive && !isHomeScreenVisible) {
