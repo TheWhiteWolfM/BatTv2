@@ -87,9 +87,11 @@ class MainActivity : AppCompatActivity() {
 
     private const val BASE_CURSOR_FRAME_SPEED_PX = 2.0f
     private const val MAX_CURSOR_FRAME_SPEED_PX = 18.0f
-    private const val CURSOR_PRECISION_HOLD_GRACE_MS = 2300L
-    private const val CURSOR_ACCEL_RAMP_MS = 2600f
-    private const val CURSOR_EXP_CURVE_K = 3.5f
+    // Hasta 1.05 s mantiene movimiento fino constante (2.0 px/frame = 120 px/s) para toques cortos;
+    // a los 2.5 s ya acelera con claridad (~6.2 px/frame) y sigue creciendo exponencialmente hasta 18.0 px/frame.
+    private const val CURSOR_PRECISION_HOLD_GRACE_MS = 1050L
+    private const val CURSOR_ACCEL_RAMP_MS = 2350f
+    private const val CURSOR_EXP_CURVE_K = 3.2f
     private const val BASE_SCROLL_STEP_PX = 9.5
     private const val SHORT_TAP_GLIDE_DISTANCE_PX = 38.0
     private const val EDGE_SCROLL_ZONE_PX = 14f
