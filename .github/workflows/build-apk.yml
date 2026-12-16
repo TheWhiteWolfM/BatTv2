@@ -185,6 +185,7 @@ jobs:
               "soakysecrets.com", "rokavitynagejy.com", "greatdexchange.com",
               "xadsmart.com", "agqhqaqfpiarm.com", "xblunfely.com", "mdstats.info",
               "d11enq2rymy0yl.cloudfront.net", "greentrafsa.com", "advtpe.com",
+              "voltogruels.com", "tybacogytygogi.com",
               "rapidadexchange.com", "usrpubtrck.com", "secutorlunts.cfd", "ventagedecreebinnite.cyou",
               "nwfjkktlhmkvk.online", "ghr5tbb4cvo1gbyetrb866x.cfd", "xalvnqgaundhl.website", "s0-greate.net",
               "7xc5wfiyp92v65fy4.cfd", "outboxcharcomopeder.cfd", "hillscodger.qpon",
@@ -3877,6 +3878,7 @@ jobs:
                         try {
                           window.googleAd = window.googleAd || { loaded: true };
                           window.ym = function() {};
+                          window.pbjs = { que: { push: function() {} } };
                           const ensureAdbBaitVisible = function() {
                             try {
                               const adb = document.getElementById("adb");
@@ -3915,7 +3917,7 @@ jobs:
                                     get: function() { return origSrcDesc.get.call(this); },
                                     set: function(v) {
                                       const s = String(v || "");
-                                      if (/greentrafsa|subgumgutwise|lumbarssweepup|advtpe|yandex/i.test(s)) return v;
+                                      if (/greentrafsa|subgumgutwise|lumbarssweepup|voltogruels|tybacogytygogi|advtpe|yandex/i.test(s)) return v;
                                       return origSrcDesc.set.call(this, v);
                                     },
                                     configurable: true
@@ -5960,15 +5962,18 @@ jobs:
                   if (v.readyState < 2) {
                     stBufferingTicks++;
                     stZeroDimTicks = 0;
-                    if (stBufferingTicks >= 4) {
+                    // No destruir el buffer HTTP Range con v.load() mientras StreamTape esta descargando fragmentos.
+                    if (v.error || (v.networkState === 3 && stBufferingTicks >= 4)) {
                       attemptStreamTapeRecover(true);
+                    } else if (stBufferingTicks === 4) {
+                      attemptStreamTapeRecover(false);
                     }
                     return;
                   }
                   stBufferingTicks = 0;
                   if (vw === 0) {
                     stZeroDimTicks++;
-                    if (stZeroDimTicks >= 3) {
+                    if (stZeroDimTicks >= 5) {
                       attemptStreamTapeRecover(true);
                     }
                     return;
