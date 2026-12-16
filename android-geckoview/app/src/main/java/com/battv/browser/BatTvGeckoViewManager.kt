@@ -25,8 +25,8 @@ class BatTvGeckoViewManager(
     companion object {
         private const val TAG = "BatTvGeckoManager"
 
-        const val BATTV_SHIELD_ID = "shield_v60@battv.browser"
-        const val BATTV_SHIELD_URI = "resource://android/assets/extensions/battv_shield_v60/"
+        const val BATTV_SHIELD_ID = "shield_v61@battv.browser"
+        const val BATTV_SHIELD_URI = "resource://android/assets/extensions/battv_shield_v61/"
 
         const val NATIVE_BRIDGE_NAME = "battv_bridge"
 
@@ -193,7 +193,12 @@ class BatTvGeckoViewManager(
                     .remoteDebuggingEnabled(false)
                     .aboutConfigEnabled(false)
                     .doubleTapZoomingEnabled(false)
+                    .inputAutoZoomEnabled(false)
                     .automaticFontSizeAdjustment(false)
+
+                resolveAdaptiveTvDensityOverride(appContext)?.let { adaptiveDensity ->
+                    builder.displayDensityOverride(adaptiveDensity)
+                }
 
                 runCatching {
                     builder.javaClass
@@ -213,10 +218,34 @@ class BatTvGeckoViewManager(
     }
 
     /**
-     * Perfil optimizado para Chromecast con Google TV 1080p (1.5 GB RAM, Cortex-A35, Mali-G31 MP2):
-     * - Decodificacion por hardware (MediaCodec) con skip-to-next-key-frame activo y recycle desactivado para evitar pantalla negra en seek/replay MP4 (DOOD).
-     * - Picture caching + OMTP + texture uploads por lotes en WebRender para mayor fluidez fuera de pantalla completa.
-     * - Proceso unico de contenido y caches controlados para abrir rapido y no saturar RAM.
+     * Calcula una densidad lógica adaptativa únicamente en pantallas TV que reportan un ancho CSS
+     * excesivamente estrecho (p. ej. 640px CSS en TCL 720p@2.0 o 1080p@3.0) sin alterar pantallas
+     * ya amplias ni reducir globalmente el zoom en todos los dispositivos.
+     */
+    private fun resolveAdaptiveTvDensityOverride(appContext: Context): Float? {
+        return try {
+            val dm = appContext.resources.displayMetrics
+            val maxPx = maxOf(dm.widthPixels, dm.heightPixels)
+            val minPx = minOf(dm.widthPixels, dm.heightPixels)
+            val reportedDensity = dm.density
+            if (maxPx <= 0 || minPx <= 0 || reportedDensity <= 0f) return null
+            val cssWidth = maxPx / reportedDensity
+            if (maxPx >= 1100 && cssWidth < 920f && reportedDensity > 1.25f) {
+                val targetDensity = (maxPx / 960f).coerceIn(1.0f, reportedDensity)
+                if (reportedDensity - targetDensity >= 0.1f) targetDensity else null
+            } else {
+                null
+            }
+        } catch (_: Exception) {
+            null
+        }
+    }
+
+    /**
+     * Perfil optimizado para Chromecast con Google TV y Android TV (TCL, Cortex-A35/A55, Mali-G31):
+     * - Decodificacion por hardware (MediaCodec) con cola equilibrada (default=4, hw-accel=3, compositor=1) para evitar retencion de buffers y desincronizacion A/V.
+     * - AudioSink con margen seguro (450 ms) para audio Bluetooth sin introducir desfase excesivo en VOD.
+     * - Escalado adaptativo de viewport permitido via APZ (allow_zooming=true) manteniendo desactivado double-tap e input auto-zoom.
      */
     private fun writeHighPerformanceTvGeckoConfig(appContext: Context): File? {
         return try {
@@ -230,10 +259,10 @@ class BatTvGeckoViewManager(
                   media.decoder.recycle.enabled: false
                   media.decoder.skip-to-next-key-frame.enabled: true
                   media.ruin-av-sync.enabled: false
-                  media.audio.audiosink.threshold_ms: 900.0
-                  media.video-queue.default-size: 8
-                  media.video-queue.hw-accel-size: 8
-                  media.video-queue.send-to-compositor-size: 4
+                  media.audio.audiosink.threshold_ms: 450.0
+                  media.video-queue.default-size: 4
+                  media.video-queue.hw-accel-size: 3
+                  media.video-queue.send-to-compositor-size: 1
                   media.av1.enabled: false
                   media.suspend-bkgnd-video.enabled: true
                   media.autoplay.default: 0
@@ -287,7 +316,9 @@ class BatTvGeckoViewManager(
                   datareporting.healthreport.uploadEnabled: false
                   toolkit.telemetry.enabled: false
                   apz.overscroll.enabled: false
-                  apz.allow_zooming: false
+                  apz.allow_zooming: true
+                  apz.allow_zooming_out: true
+                  formhelper.autozoom: false
                   ui.touch.radius.enabled: false
                   ui.touch.radius.topmm: 0
                   ui.touch.radius.rightmm: 0
@@ -543,6 +574,8 @@ class BatTvGeckoViewManager(
                     line.contains("media.video-queue") ||
                     line.contains("media.cubeb") ||
                     line.contains("media.decoder.recycle") ||
+                    line.contains("apz.allow_zooming") ||
+                    line.contains("formhelper.autozoom") ||
                     line.contains("image.mem.surfacecache.max_size_kb") ||
                     line.contains("image.cache.size") ||
                     line.contains("javascript.options.compact_on_user_inactive") ||
