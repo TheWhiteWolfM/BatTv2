@@ -83,6 +83,7 @@ class BatTvGeckoViewManager(
             "ventagedecreebinnite.cyou", "nwfjkktlhmkvk.online",
             "ghr5tbb4cvo1gbyetrb866x.cfd", "xalvnqgaundhl.website", "s0-greate.net",
             "7xc5wfiyp92v65fy4.cfd", "outboxcharcomopeder.cfd", "hillscodger.qpon",
+            "sxlzbz.com", "antsyunboned.com", "ozotypealisp.com",
             "nwr.mmcdn.com", "bam.nr-data.net", "analytics.google.com"
         )
 
