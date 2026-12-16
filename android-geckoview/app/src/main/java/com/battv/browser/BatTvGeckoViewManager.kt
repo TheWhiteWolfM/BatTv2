@@ -79,6 +79,7 @@ class BatTvGeckoViewManager(
             "soakysecrets.com", "rokavitynagejy.com", "greatdexchange.com",
             "xadsmart.com", "agqhqaqfpiarm.com", "xblunfely.com", "mdstats.info",
             "d11enq2rymy0yl.cloudfront.net", "greentrafsa.com", "advtpe.com",
+            "voltogruels.com", "tybacogytygogi.com",
             "rapidadexchange.com", "usrpubtrck.com", "secutorlunts.cfd",
             "ventagedecreebinnite.cyou", "nwfjkktlhmkvk.online",
             "ghr5tbb4cvo1gbyetrb866x.cfd", "xalvnqgaundhl.website", "s0-greate.net",
@@ -273,11 +274,11 @@ class BatTvGeckoViewManager(
                   media.mediasource.enabled: true
                   media.mediasource.mp4.enabled: true
                   media.mediasource.webm.enabled: true
-                  media.cache_size: 32768
-                  media.memory_cache_max_size: 16384
-                  media.memory_caches_combined_limit_kb: 24576
-                  media.cache_readahead_limit: 45
-                  media.cache_resume_threshold: 25
+                  media.cache_size: 65536
+                  media.memory_cache_max_size: 24576
+                  media.memory_caches_combined_limit_kb: 32768
+                  media.cache_readahead_limit: 90
+                  media.cache_resume_threshold: 45
                   gfx.webrender.all: true
                   gfx.webrender.software: false
                   gfx.webrender.picture-caching: true
@@ -570,11 +571,14 @@ class BatTvGeckoViewManager(
                     line.contains("media.cache_resume_threshold") ||
                     line.contains("media.cache_readahead_limit") ||
                     line.contains("media.memory_cache_max_size") ||
+                    line.contains("media.memory_caches_combined_limit_kb") ||
                     line.contains("media.cache_size") ||
                     line.contains("media.audio.audiosink") ||
                     line.contains("media.video-queue") ||
                     line.contains("media.cubeb") ||
                     line.contains("media.decoder.recycle") ||
+                    line.contains("gfx.webrender.batched-texture-uploads") ||
+                    line.contains("gfx.webrender.pbo-uploads") ||
                     line.contains("apz.allow_zooming") ||
                     line.contains("formhelper.autozoom") ||
                     line.contains("image.mem.surfacecache.max_size_kb") ||
