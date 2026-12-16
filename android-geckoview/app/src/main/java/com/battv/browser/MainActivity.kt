@@ -62,6 +62,7 @@ import org.mozilla.geckoview.StorageController
 import org.mozilla.geckoview.WebExtension
 import java.util.Collections
 import kotlin.math.abs
+import kotlin.math.exp
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.system.exitProcess
@@ -85,9 +86,10 @@ class MainActivity : AppCompatActivity() {
     private const val URL_BAR_INDEX = 2
 
     private const val BASE_CURSOR_FRAME_SPEED_PX = 2.0f
-    private const val MAX_CURSOR_FRAME_SPEED_PX = 12.5f
-    private const val CURSOR_PRECISION_HOLD_GRACE_MS = 160L
-    private const val CURSOR_ACCEL_RAMP_MS = 820f
+    private const val MAX_CURSOR_FRAME_SPEED_PX = 18.0f
+    private const val CURSOR_PRECISION_HOLD_GRACE_MS = 2300L
+    private const val CURSOR_ACCEL_RAMP_MS = 2600f
+    private const val CURSOR_EXP_CURVE_K = 3.5f
     private const val BASE_SCROLL_STEP_PX = 9.5
     private const val SHORT_TAP_GLIDE_DISTANCE_PX = 38.0
     private const val EDGE_SCROLL_ZONE_PX = 14f
@@ -264,11 +266,15 @@ class MainActivity : AppCompatActivity() {
 
       if (isDpadPhysicallyHeld && activeDpadKeyCode != 0 && (now - lastDpadEventUptimeMs <= DPAD_HOLD_WATCHDOG_MS)) {
         val heldMs = (now - dpadHoldStartUptimeMs).coerceAtLeast(0L)
-        val rampMs = (heldMs - CURSOR_PRECISION_HOLD_GRACE_MS).coerceAtLeast(0L)
-        val accelFactor = (rampMs.toFloat() / CURSOR_ACCEL_RAMP_MS).coerceIn(0f, 1f)
-        val easedFactor = accelFactor * accelFactor * (3f - 2f * accelFactor)
-        val cursorSpeed = (BASE_CURSOR_FRAME_SPEED_PX +
-          (MAX_CURSOR_FRAME_SPEED_PX - BASE_CURSOR_FRAME_SPEED_PX) * easedFactor) * dtScale.toFloat()
+        val cursorSpeed = if (heldMs <= CURSOR_PRECISION_HOLD_GRACE_MS) {
+          BASE_CURSOR_FRAME_SPEED_PX * dtScale.toFloat()
+        } else {
+          val rampFraction = ((heldMs - CURSOR_PRECISION_HOLD_GRACE_MS).toFloat() / CURSOR_ACCEL_RAMP_MS).coerceIn(0f, 1f)
+          val expDenom = (exp(CURSOR_EXP_CURVE_K) - 1f).coerceAtLeast(1e-4f)
+          val expFactor = ((exp(CURSOR_EXP_CURVE_K * rampFraction) - 1f) / expDenom).coerceIn(0f, 1f)
+          (BASE_CURSOR_FRAME_SPEED_PX +
+            (MAX_CURSOR_FRAME_SPEED_PX - BASE_CURSOR_FRAME_SPEED_PX) * expFactor) * dtScale.toFloat()
+        }
 
         val dx = when (activeDpadKeyCode) {
           KeyEvent.KEYCODE_DPAD_LEFT -> -cursorSpeed
@@ -353,6 +359,7 @@ class MainActivity : AppCompatActivity() {
 
   private val hideCursorRunnable = Runnable {
     cursorOverlay.hideCursorUntilMoved()
+    dispatchHoverExitIfNeeded()
   }
 
   private val activateNativeWebInputRunnable = Runnable {
@@ -2263,6 +2270,7 @@ class MainActivity : AppCompatActivity() {
         isFullScreenVideo = true
         isTheaterModeActive = false
         cursorOverlay.hideCursorUntilMoved()
+        dispatchHoverExitIfNeeded()
       }
       geckoView.requestFocus()
     } else {
@@ -2939,6 +2947,7 @@ class MainActivity : AppCompatActivity() {
     urlEditText.isFocusable = false
     urlEditText.isFocusableInTouchMode = false
     cursorOverlay.hideCursorUntilMoved()
+    dispatchHoverExitIfNeeded()
     updateToolbarSelectionVisuals()
   }
 
@@ -3451,6 +3460,32 @@ class MainActivity : AppCompatActivity() {
         geckoView.dispatchGenericMotionEvent(hoverEvent)
       }
       hoverEvent.recycle()
+    } catch (_: Exception) {}
+  }
+
+  private fun dispatchHoverExitIfNeeded() {
+    if (!hasSentHoverEnter) return
+    hasSentHoverEnter = false
+    try {
+      val now = SystemClock.uptimeMillis()
+      mousePointerCoords[0].apply {
+        clear()
+        this.x = if (lastSentHoverX >= 0f) lastSentHoverX else 0f
+        this.y = if (lastSentHoverY >= 0f) lastSentHoverY else 0f
+      }
+      val exitEvent = MotionEvent.obtain(
+        now, now, MotionEvent.ACTION_HOVER_EXIT,
+        1, scrollPointerProps, mousePointerCoords,
+        0, 0, 1f, 1f, 0, 0,
+        InputDevice.SOURCE_MOUSE, 0
+      )
+      val pzc = geckoSession?.panZoomController
+      if (pzc != null) {
+        pzc.onMotionEvent(exitEvent)
+      } else {
+        geckoView.dispatchGenericMotionEvent(exitEvent)
+      }
+      exitEvent.recycle()
     } catch (_: Exception) {}
   }
 
