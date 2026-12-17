@@ -87,13 +87,13 @@ class MainActivity : AppCompatActivity() {
 
     private const val BASE_CURSOR_FRAME_SPEED_PX = 2.0f
     private const val CURSOR_MID_FAST_SPEED_PX = 30.0f
-    private const val MAX_CURSOR_FRAME_SPEED_PX = 50.0f
-    // Clics individuales/repetidos (< 185 ms) y toques cortos (<= 1.2 s) conservan exactamente 2.0 px/frame.
-    // Al mantener presionado: alrededor de 1.5 s ya acelera con claridad (~8.8 px/frame), cerca de 2.0 s
-    // alcanza velocidad rapida (~30 px/frame en 1080p) y sigue subiendo progresivamente hasta ~50 px/frame.
-    private const val CURSOR_PRECISION_HOLD_GRACE_MS = 1200L
-    private const val CURSOR_MID_FAST_RAMP_MS = 800f
-    private const val CURSOR_HIGH_RAMP_MS = 1200f
+    private const val MAX_CURSOR_FRAME_SPEED_PX = 52.0f
+    // Clics individuales/repetidos (< 185 ms) y toques cortos (<= 450 ms) conservan exactamente 2.0 px/frame.
+    // Al mantener presionado (> 450 ms): en 1.0 s ya alcanza 30 px/frame (1800 px/s en 1080p)
+    // y sigue subiendo progresivamente hasta 52 px/frame a los 2.0 s.
+    private const val CURSOR_PRECISION_HOLD_GRACE_MS = 450L
+    private const val CURSOR_MID_FAST_RAMP_MS = 550f
+    private const val CURSOR_HIGH_RAMP_MS = 1000f
     private const val BASE_SCROLL_STEP_PX = 9.5
     private const val SHORT_TAP_GLIDE_DISTANCE_PX = 38.0
     private const val EDGE_SCROLL_ZONE_PX = 14f
@@ -2962,7 +2962,7 @@ class MainActivity : AppCompatActivity() {
     val afterGraceMs = (heldMs - CURSOR_PRECISION_HOLD_GRACE_MS).toFloat()
     return if (afterGraceMs <= CURSOR_MID_FAST_RAMP_MS) {
       val f = (afterGraceMs / CURSOR_MID_FAST_RAMP_MS).coerceIn(0f, 1f)
-      BASE_CURSOR_FRAME_SPEED_PX + (midFastSpeed - BASE_CURSOR_FRAME_SPEED_PX) * f.pow(1.45f)
+      BASE_CURSOR_FRAME_SPEED_PX + (midFastSpeed - BASE_CURSOR_FRAME_SPEED_PX) * f.pow(1.1f)
     } else {
       val f2 = ((afterGraceMs - CURSOR_MID_FAST_RAMP_MS) / CURSOR_HIGH_RAMP_MS).coerceIn(0f, 1f)
       midFastSpeed + (maxHighSpeed - midFastSpeed) * f2.pow(0.85f)
