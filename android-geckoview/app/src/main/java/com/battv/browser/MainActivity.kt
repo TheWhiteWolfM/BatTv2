@@ -62,7 +62,7 @@ import org.mozilla.geckoview.StorageController
 import org.mozilla.geckoview.WebExtension
 import java.util.Collections
 import kotlin.math.abs
-import kotlin.math.exp
+import kotlin.math.pow
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.system.exitProcess
@@ -86,19 +86,21 @@ class MainActivity : AppCompatActivity() {
     private const val URL_BAR_INDEX = 2
 
     private const val BASE_CURSOR_FRAME_SPEED_PX = 2.0f
-    private const val MAX_CURSOR_FRAME_SPEED_PX = 18.0f
-    // Hasta 1.05 s mantiene movimiento fino constante (2.0 px/frame = 120 px/s) para toques cortos;
-    // a los 2.5 s ya acelera con claridad (~6.2 px/frame) y sigue creciendo exponencialmente hasta 18.0 px/frame.
-    private const val CURSOR_PRECISION_HOLD_GRACE_MS = 1050L
-    private const val CURSOR_ACCEL_RAMP_MS = 2350f
-    private const val CURSOR_EXP_CURVE_K = 3.2f
+    private const val CURSOR_MID_FAST_SPEED_PX = 30.0f
+    private const val MAX_CURSOR_FRAME_SPEED_PX = 50.0f
+    // Clics individuales/repetidos (< 185 ms) y toques cortos (<= 1.2 s) conservan exactamente 2.0 px/frame.
+    // Al mantener presionado: alrededor de 1.5 s ya acelera con claridad (~8.8 px/frame), cerca de 2.0 s
+    // alcanza velocidad rapida (~30 px/frame en 1080p) y sigue subiendo progresivamente hasta ~50 px/frame.
+    private const val CURSOR_PRECISION_HOLD_GRACE_MS = 1200L
+    private const val CURSOR_MID_FAST_RAMP_MS = 800f
+    private const val CURSOR_HIGH_RAMP_MS = 1200f
     private const val BASE_SCROLL_STEP_PX = 9.5
     private const val SHORT_TAP_GLIDE_DISTANCE_PX = 38.0
     private const val EDGE_SCROLL_ZONE_PX = 14f
     private const val CURSOR_AUTO_HIDE_MS = 5000L
     private const val CURSOR_VIDEO_INLINE_HIDE_MS = 2600L
     private const val HOVER_DISPATCH_THROTTLE_MS = 16L
-    private const val DPAD_HOLD_WATCHDOG_MS = 750L
+    private const val DPAD_HOLD_WATCHDOG_MS = 1800L
   }
 
   private lateinit var prefs: SharedPreferences
@@ -268,15 +270,7 @@ class MainActivity : AppCompatActivity() {
 
       if (isDpadPhysicallyHeld && activeDpadKeyCode != 0 && (now - lastDpadEventUptimeMs <= DPAD_HOLD_WATCHDOG_MS)) {
         val heldMs = (now - dpadHoldStartUptimeMs).coerceAtLeast(0L)
-        val cursorSpeed = if (heldMs <= CURSOR_PRECISION_HOLD_GRACE_MS) {
-          BASE_CURSOR_FRAME_SPEED_PX * dtScale.toFloat()
-        } else {
-          val rampFraction = ((heldMs - CURSOR_PRECISION_HOLD_GRACE_MS).toFloat() / CURSOR_ACCEL_RAMP_MS).coerceIn(0f, 1f)
-          val expDenom = (exp(CURSOR_EXP_CURVE_K) - 1f).coerceAtLeast(1e-4f)
-          val expFactor = ((exp(CURSOR_EXP_CURVE_K * rampFraction) - 1f) / expDenom).coerceIn(0f, 1f)
-          (BASE_CURSOR_FRAME_SPEED_PX +
-            (MAX_CURSOR_FRAME_SPEED_PX - BASE_CURSOR_FRAME_SPEED_PX) * expFactor) * dtScale.toFloat()
-        }
+        val cursorSpeed = computeHoldCursorSpeedPx(heldMs) * dtScale.toFloat()
 
         val dx = when (activeDpadKeyCode) {
           KeyEvent.KEYCODE_DPAD_LEFT -> -cursorSpeed
@@ -2953,15 +2947,40 @@ class MainActivity : AppCompatActivity() {
     updateToolbarSelectionVisuals()
   }
 
-  private fun startSmoothDpadMovement(keyCode: Int, isInitialTap: Boolean) {
+  private fun computeHoldCursorSpeedPx(heldMs: Long): Float {
+    if (heldMs <= CURSOR_PRECISION_HOLD_GRACE_MS) {
+      return BASE_CURSOR_FRAME_SPEED_PX
+    }
+    val widthPx = if (::webContainer.isInitialized && webContainer.width > 0) {
+      webContainer.width.toFloat()
+    } else {
+      resources.displayMetrics.widthPixels.toFloat().coerceAtLeast(1280f)
+    }
+    val screenScale = (widthPx / 1920f).coerceIn(0.75f, 1.75f)
+    val midFastSpeed = CURSOR_MID_FAST_SPEED_PX * screenScale
+    val maxHighSpeed = MAX_CURSOR_FRAME_SPEED_PX * screenScale
+    val afterGraceMs = (heldMs - CURSOR_PRECISION_HOLD_GRACE_MS).toFloat()
+    return if (afterGraceMs <= CURSOR_MID_FAST_RAMP_MS) {
+      val f = (afterGraceMs / CURSOR_MID_FAST_RAMP_MS).coerceIn(0f, 1f)
+      BASE_CURSOR_FRAME_SPEED_PX + (midFastSpeed - BASE_CURSOR_FRAME_SPEED_PX) * f.pow(1.45f)
+    } else {
+      val f2 = ((afterGraceMs - CURSOR_MID_FAST_RAMP_MS) / CURSOR_HIGH_RAMP_MS).coerceIn(0f, 1f)
+      midFastSpeed + (maxHighSpeed - midFastSpeed) * f2.pow(0.85f)
+    }
+  }
+
+  private fun startSmoothDpadMovement(keyCode: Int) {
     val now = SystemClock.uptimeMillis()
     lastDpadEventUptimeMs = now
     lastCursorInteractionUptimeMs = now
+    val startedNewHold = !isDpadPhysicallyHeld || activeDpadKeyCode != keyCode
     isDpadPhysicallyHeld = true
     cursorOverlay.showCursorAndScheduleFade()
     scheduleCursorAutoHide()
 
-    if (isInitialTap || activeDpadKeyCode != keyCode) {
+    // No reiniciar dpadHoldStartUptimeMs si ya se mantiene presionada la misma direccion aunque el
+    // control envie eventos repetidos sin incrementar repeatCount.
+    if (startedNewHold) {
       activeDpadKeyCode = keyCode
       dpadHoldStartUptimeMs = now
       remainingShortTapScrollPx = 0.0
@@ -3306,7 +3325,7 @@ class MainActivity : AppCompatActivity() {
             activateToolbarMode()
             return true
           }
-          startSmoothDpadMovement(keyCode, isInitialTap = (event.repeatCount == 0))
+          startSmoothDpadMovement(keyCode)
         } else if (action == KeyEvent.ACTION_UP) {
           handleDpadKeyRelease(keyCode)
           scheduleCursorAutoHide()
