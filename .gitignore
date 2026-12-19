@@ -6,3 +6,7 @@ coverage/
 *.log
 .env*
 !.env.example
+.gradle/
+android-geckoview/.gradle/
+android-geckoview/local.properties
+*.apk

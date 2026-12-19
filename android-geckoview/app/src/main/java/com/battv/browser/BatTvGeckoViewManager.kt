@@ -295,14 +295,14 @@ class BatTvGeckoViewManager(
                   nglayout.initialpaint.delay_in_oopif: 0
                   browser.sessionhistory.max_total_viewers: 0
                   browser.cache.memory.enable: true
-                  browser.cache.memory.capacity: 20480
+                  browser.cache.memory.capacity: 32768
                   browser.cache.disk.enable: true
                   browser.cache.disk.capacity: 8192
                   browser.cache.disk.smart_size.enabled: false
                   browser.cache.offline.enable: false
                   dom.ipc.processCount: 1
-                  javascript.options.compact_on_user_inactive: true
-                  javascript.options.compact_on_user_inactive_delay: 8000
+                  javascript.options.compact_on_user_inactive: false
+                  javascript.options.compact_on_user_inactive_delay: 120000
                   image.cache.size: 4194304
                   image.decode-immediately.enabled: false
                   image.mem.decode_bytes_at_a_time: 16384
